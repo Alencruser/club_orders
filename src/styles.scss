@@ -3763,20 +3763,28 @@ $da-texture:
 
 // « Lié quand ramassé » on Grimoire cards: the tooltip line in red, a chip by the name, a note above the
 // order buttons (the artisan cannot hand the item over)
-.tt-line .bop,
 .bop-note {
   color: #ff4a3d;
   font-weight: 800;
   font-size: 1.12em;
 }
-// « Niveau 30 requis » on Grimoire cards: bigger and bold, red when the character chosen in « Commander
-// pour » is below that level
+// « Niveau 30 requis » on Grimoire cards: bigger and bold
 .tt-line .req-level {
   font-weight: 800;
   font-size: 1.12em;
 }
+// the two warnings of the tooltip (« Lié quand ramassé », and « Niveau 30 requis » when the character chosen
+// in « Commander pour » is below it): red on a dark badge, readable on the red card
+.tt-line .bop,
 .tt-line .req-level.too-high {
-  color: #ff4a3d;
+  display: inline-block;
+  color: #ff5a4d;
+  background: #1a0b06;
+  border: 2px solid #1a0b06;
+  border-radius: 6px;
+  padding: 1px 8px;
+  font-weight: 800;
+  font-size: 1.12em;
 }
 .bop-chip {
   align-self: flex-start;
