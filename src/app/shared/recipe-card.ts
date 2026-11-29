@@ -46,7 +46,14 @@ import { DotComponent, IconComponent, MaterialsComponent, classColor } from './u
               <div class="tt-line">
                 <span>
                   @for (p of l.left; track $index) {
-                    <span class="{{ p.cls }}" [class.bop]="isBop(l)">{{ p.text }}</span>
+                    <span
+                      class="{{ p.cls }}"
+                      [class.bop]="isBop(l)"
+                      [class.req-level]="levelOf(l) !== null"
+                      [class.too-high]="tooHigh(l)"
+                      [attr.title]="tooHigh(l) ? (session.buyer()?.name ?? 'Ton perso') + ' est niveau ' + session.buyer()?.level : null"
+                      >{{ p.text }}</span
+                    >
                   }
                 </span>
                 @if (l.right.length) {
@@ -149,7 +156,7 @@ export class RecipeCardComponent {
   private api = inject(ApiService);
   private cart = inject(CartService);
   private orders = inject(OrdersService);
-  private session = inject(SessionService);
+  protected session = inject(SessionService);
   private toast = inject(ToastService);
   protected readonly Math = Math;
   protected readonly classColor = classColor;
@@ -175,6 +182,17 @@ export class RecipeCardComponent {
     return /^(Lié quand ramassé|Binds when picked up)/i.test(l.left.map((p) => p.text).join('').trim());
   }
   readonly bop = computed(() => this.lines().some((l) => this.isBop(l)));
+  // « Niveau 30 requis » / « Requires Level 30 »: the level, else null
+  protected levelOf(l: { left: { text: string }[] }) {
+    const m = l.left.map((p) => p.text).join('').match(/(?:Niveau (\d+) requis|Requires Level (\d+))/i);
+    return m ? Number(m[1] ?? m[2]) : null;
+  }
+  // the character chosen in « Commander pour » is below the level the item asks
+  protected tooHigh(l: { left: { text: string }[] }) {
+    const need = this.levelOf(l);
+    const have = this.session.buyer()?.level;
+    return need !== null && Boolean(have) && need > (have as number);
+  }
   readonly materials = computed(() =>
     this.data.materials([{ spell: this.spell(), qty: Math.max(1, this.recipe()?.o?.[1] ?? 1) }]),
   );
