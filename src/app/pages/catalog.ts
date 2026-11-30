@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataService } from '../core/data.service';
@@ -23,6 +23,7 @@ const PROF_ICONS: Record<number, string> = {
   633: 'spell_nature_moonkey', // lockpicking (rogues)
 };
 const LOCKPICKING = 633;
+const ALCHEMY = 171;
 const PAGE = 24;
 
 // « Type » filter: the armor's material or the weapon's kind (item class 4 armor / 2 weapon and its
@@ -437,6 +438,9 @@ export class CatalogPage {
       if (this.session.status() === 'in' && !this.data.catalog() && !this.data.loading())
         this.data.load();
     });
+    // Alchemy recipes: the page's background turns Slytherin green (styles.scss, body.bg-alchimie)
+    effect(() => document.body.classList.toggle('bg-alchimie', this.profession() === ALCHEMY));
+    inject(DestroyRef).onDestroy(() => document.body.classList.remove('bg-alchimie'));
   }
 
   artisansOf(skill: number) {

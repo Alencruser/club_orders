@@ -1495,6 +1495,13 @@ body::before {
     var(--bg);
   pointer-events: none;
 }
+// Grimoire, Alchemy recipes: the same parchment in Slytherin green (pages/catalog.ts)
+body.bg-alchimie::before {
+  background:
+    linear-gradient(180deg, rgba(7, 8, 13, 0.15), rgba(7, 8, 13, 0.35)),
+    url('/serpentard-nuit.webp') center / 100% 100% no-repeat,
+    var(--bg);
+}
 
 // =====================================================================================================
 // Themes, set on <main> by the page (app.ts): the forge for the crafting pages (grimoire, cart, orders,
