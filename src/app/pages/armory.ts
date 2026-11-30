@@ -3,7 +3,9 @@ import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService, errorText } from '../core/api.service';
+import { ToastService } from '../core/toast.service';
 import {
+  ArmoryCrit,
   ArmoryDetail,
   ArmoryGear,
   ArmoryItem,
@@ -728,6 +730,22 @@ function ago(at: number | null) {
               </dd>
               <dt>iLvl moyen</dt>
               <dd>{{ c.ilvl !== null ? fmt(c.ilvl, 1) : '—' }}</dd>
+              <dt>Records</dt>
+              <dd>
+                @if (c.crit?.d || c.crit?.h) {
+                  @if (c.crit?.d; as r) {
+                    <span [title]="'Plus gros coup critique : ' + r.spell">💥 {{ fmt(r.amount, 0) }}</span>
+                  }
+                  @if (c.crit?.d && c.crit?.h) {
+                    ·
+                  }
+                  @if (c.crit?.h; as r) {
+                    <span [title]="'Plus gros soin critique : ' + r.spell">✚ {{ fmt(r.amount, 0) }}</span>
+                  }
+                } @else {
+                  —
+                }
+              </dd>
               <dt>Membre</dt>
               <dd>
                 {{ c.member ?? '—' }}
@@ -859,6 +877,41 @@ function ago(at: number | null) {
                     <ng-container *ngTemplateOutlet="slotTpl; context: { $implicit: s }" />
                   }
                 </div>
+                <div class="crits">
+                  @for (k of critKinds; track k.kind) {
+                    <section [class.heal]="k.kind === 'h'">
+                      <h3>{{ k.title }}</h3>
+                      @if (d.crits?.[k.kind]?.length) {
+                        <ol>
+                          @for (r of d.crits?.[k.kind] ?? []; track r.id) {
+                            <li>
+                              <span class="amt">{{ fmt(r.amount, 0) }}</span>
+                              <span class="what"
+                                >{{ r.spell }}{{ r.target ? ' sur ' + r.target : '' }}
+                                <small
+                                  >{{ r.level ? 'niv. ' + r.level + ' · ' : '' }}{{ r.zone ? r.zone + ' · ' : ''
+                                  }}{{ ago(r.time) }}</small
+                                ></span
+                              >
+                              @if (d.canDeleteCrits) {
+                                <button
+                                  type="button"
+                                  class="btn ghost del"
+                                  title="Supprimer ce record (admin)"
+                                  (click)="deleteCrit(d.key, k.kind, r)"
+                                >
+                                  🗑️
+                                </button>
+                              }
+                            </li>
+                          }
+                        </ol>
+                      } @else {
+                        <p class="muted small">Aucun pour l’instant.</p>
+                      }
+                    </section>
+                  }
+                </div>
                 <p class="updated">
                   Équipement envoyé par l’addon {{ ago(d.updatedAt) }}. Caractéristiques telles que
                   le jeu les affiche (buffs compris), bonus des objets en vert.
@@ -988,6 +1041,7 @@ function ago(at: number | null) {
 })
 export class ArmoryPage {
   private api = inject(ApiService);
+  private toast = inject(ToastService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private vcr = inject(ViewContainerRef);
@@ -1014,6 +1068,10 @@ export class ArmoryPage {
   readonly right = RIGHT;
   readonly weapons = WEAPONS;
   readonly fmt = nf;
+  readonly critKinds = [
+    { kind: 'd' as const, title: '💥 Plus gros coups critiques' },
+    { kind: 'h' as const, title: '✚ Plus gros soins critiques' },
+  ];
   readonly ago = ago;
   readonly color = classColor;
   private retry: ReturnType<typeof setTimeout> | null = null;
@@ -1125,6 +1183,18 @@ export class ArmoryPage {
       .catch((err) => {
         if (this.openKey() === key) this.detailError.set(`Fiche indisponible : ${errorText(err)}`);
       });
+  }
+  // Site admins: a crit record is deleted, never edited; the next one takes its place
+  async deleteCrit(key: string, kind: 'd' | 'h', r: ArmoryCrit) {
+    if (!confirm(`Supprimer le record ${this.fmt(r.amount, 0)} (${r.spell}) ?`)) return;
+    try {
+      await this.api.armoryDeleteCrit(key, kind, r.id);
+      this.toast.ok('🗑️ Record supprimé.');
+      this.fetchDetail(key);
+      this.load();
+    } catch (err) {
+      this.toast.error(`❌ ${errorText(err)}`);
+    }
   }
   setTab(t: 'sheet' | 'talents') {
     this.tab.set(t);

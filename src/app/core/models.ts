@@ -839,7 +839,19 @@ export interface ArmoryRow {
   race: string | null;
   ilvl: number | null;
   spec: { name: string; split: string } | null;
+  crit?: { d: ArmoryCrit | null; h: ArmoryCrit | null }; // biggest crit and heal crit (addon 0.9.7)
   updatedAt: number | null; // s; null: the addon never sent this character's gear
+}
+
+// A crit record (Crits.lua → bot crits.js): the 5 best of each kind per character
+export interface ArmoryCrit {
+  id: string;
+  amount: number;
+  spell: string;
+  target: string | null;
+  zone: string | null;
+  level: number | null;
+  time: number; // s
 }
 
 export interface ArmoryList {
@@ -882,5 +894,7 @@ export interface ArmoryDetail extends ArmoryRow {
   items: Record<string, ArmoryItem>; // by "item:enchant:suffix"
   spells: Record<string, { icon: string; lines: { left: TextPiece[]; right: TextPiece[] }[] }>;
   craftable: Record<string, { profession: string | null; level?: number | null; artisans: string[] }>;
+  crits?: { d: ArmoryCrit[]; h: ArmoryCrit[] };
+  canDeleteCrits?: boolean; // site admin: may delete a record (never edit it)
   missing: string[]; // tooltips Wowhead has not given yet: ask again a moment later
 }
