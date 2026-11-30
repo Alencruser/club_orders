@@ -349,11 +349,6 @@ export class ApiService {
     return this.get<ArmoryDetail>(`/api/armory/${encodeURIComponent(key)}`);
   }
 
-  // Site admins: deletes a crit record, the next one takes its place
-  armoryDeleteCrit(key: string, kind: 'd' | 'h', id: string) {
-    return this.post<{ ok: boolean }>('/api/armory-crits/delete', { key, kind, id });
-  }
-
   home() {
     return this.get<HomeData>('/api/home');
   }
