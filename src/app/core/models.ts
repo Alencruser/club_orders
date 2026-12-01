@@ -10,6 +10,28 @@ export interface Me {
   siteAdmin?: boolean; // SITE_ADMINS: may use the hidden /admin page
   // the player's addon and companion versions (bot: version-nag.js); null: not in the directory
   versions?: MyVersions | null;
+  pairing?: boolean; // companion pairing open (bot on PostgreSQL): « Mon compagnon » page
+}
+
+// Companion pairing (bot: pairing.js): a 6-character code, the player's paired PCs
+export interface PairingCode {
+  code: string; // K7P-Q2M
+  expiresAt: number; // ms
+}
+
+export interface PairedDevice {
+  id: string;
+  userId: string;
+  name: string;
+  createdAt: number; // ms
+  lastUsedAt: number | null;
+}
+
+export interface AdminCompanions {
+  available: boolean; // false: bot still on JSON files, no pairing
+  sharedKey?: boolean; // the guild's shared swf1. code still accepted
+  paired?: { userId: string; name: string; devices: PairedDevice[] }[];
+  unpaired?: { userId: string; name: string; battletag: string }[];
 }
 
 export interface MyVersions {

@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import {
   AchievementsSummary,
   AdminBank,
+  AdminCompanions,
   AdminChannel,
   AdminDirectory,
   AdminMemberHit,
@@ -37,6 +38,8 @@ import {
   NpcInfo,
   PatternSources,
   Order,
+  PairedDevice,
+  PairingCode,
   Tooltip,
 } from './models';
 
@@ -52,6 +55,32 @@ export class ApiService {
   // One of the player's own characters, deleted in game: forgotten for good (the addon would send it back)
   forgetMyCharacter(name: string, realm: string) {
     return this.post<{ name: string }>('/api/me/characters/forget', { name, realm });
+  }
+
+  // 🔗 Companion pairing: a code for me, my paired PCs, cut one
+  pairingCode() {
+    return this.post<PairingCode>('/api/me/pairing-code', {});
+  }
+
+  async myDevices() {
+    return (await this.get<{ devices: PairedDevice[] }>('/api/me/devices')).devices;
+  }
+
+  revokeMyDevice(id: string) {
+    return this.post<{ ok: boolean }>(`/api/me/devices/${id}/revoke`, {});
+  }
+
+  // 🔗 Jumelage tab of /admin: who is paired, the shared guild code, cut a member's PC
+  adminCompanions() {
+    return this.get<AdminCompanions>('/api/admin/companions');
+  }
+
+  adminSetSharedKey(enabled: boolean) {
+    return this.post<AdminCompanions>('/api/admin/companions/shared-key', { enabled });
+  }
+
+  adminRevokeDevice(id: string) {
+    return this.post<AdminCompanions>(`/api/admin/companions/devices/${id}/revoke`, {});
   }
 
   // the player's addon and companion versions (Nono's reminder), re-read on every page change

@@ -16,6 +16,7 @@ import { ToastService } from '../core/toast.service';
 import { AdminDataComponent } from './admin-data';
 import { AdminToolsComponent } from './admin-tools';
 import { AdminScoreComponent } from './admin-score';
+import { AdminPairingComponent } from './admin-pairing';
 import { AdminBankComponent } from './admin-bank';
 import { AdminDirectoryComponent } from './admin-directory';
 import { AdminSpyComponent } from './admin-spy';
@@ -24,8 +25,8 @@ import { AdminFollowComponent } from './admin-follow';
 import { AdminSettingsComponent } from './admin-settings';
 import { AdminLogComponent } from './admin-log';
 
-type Tab = 'status' | 'channels' | 'anomalies' | 'versions' | 'bank' | 'directory' | 'spy' | 'follow' | 'tiers' | 'score' | 'settings' | 'data' | 'tools';
-const TABS: Tab[] = ['status', 'channels', 'anomalies', 'versions', 'bank', 'directory', 'spy', 'follow', 'tiers', 'score', 'settings', 'data', 'tools'];
+type Tab = 'status' | 'channels' | 'anomalies' | 'versions' | 'bank' | 'directory' | 'pairing' | 'spy' | 'follow' | 'tiers' | 'score' | 'settings' | 'data' | 'tools';
+const TABS: Tab[] = ['status', 'channels', 'anomalies', 'versions', 'bank', 'directory', 'pairing', 'spy', 'follow', 'tiers', 'score', 'settings', 'data', 'tools'];
 
 // The tabs in 5 menus, each with a plain-French help (❓): who reads it isn't always a developer
 interface TabInfo {
@@ -53,6 +54,7 @@ const GROUPS: TabGroup[] = [
     label: '👥 Joueurs',
     tabs: [
       { key: 'directory', label: '📇 Annuaire', help: 'Les joueurs, leur battletag et leurs persos. Relie un perso à son joueur, délie un perso qui n’est pas à lui, mets à la corbeille un perso supprimé en jeu (on peut toujours le rétablir), repère les persos 💤 inactifs.' },
+      { key: 'pairing', label: '🔗 Jumelage', help: 'Qui a jumelé son compagnon (son PC envoie à son nom) et qui ne l’a pas encore fait. Coupe le code de guilde partagé quand tout le monde est jumelé, ou coupe le PC d’un membre (perdu, prêté).' },
       { key: 'follow', label: '🚶 Suivi', help: 'Le temps passé à suivre un guildeux en /follow, session par session. Ignore une session anormale (AFK) pour qu’elle ne compte plus, ou supprime-la.' },
     ],
   },
@@ -112,7 +114,7 @@ const AUTO_REFRESH_MS = 60 * 1000;
       max-width: 60rem;
     }
   `,
-  imports: [DatePipe, FormsModule, AdminDataComponent, AdminToolsComponent, AdminBankComponent, AdminDirectoryComponent, AdminSpyComponent, AdminFollowComponent, AdminTiersComponent, AdminSettingsComponent, AdminLogComponent, AdminScoreComponent],
+  imports: [DatePipe, FormsModule, AdminDataComponent, AdminToolsComponent, AdminBankComponent, AdminDirectoryComponent, AdminSpyComponent, AdminFollowComponent, AdminTiersComponent, AdminSettingsComponent, AdminLogComponent, AdminScoreComponent, AdminPairingComponent],
   template: `
     @if (state(); as s) {
       <div class="page-head">
@@ -465,6 +467,9 @@ const AUTO_REFRESH_MS = 60 * 1000;
       }
       @if (tab() === 'follow') {
         <app-admin-follow />
+      }
+      @if (tab() === 'pairing') {
+        <app-admin-pairing />
       }
       @if (tab() === 'settings') {
         <app-admin-settings />

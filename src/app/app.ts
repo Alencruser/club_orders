@@ -73,6 +73,17 @@ const LOGIN_ERRORS: Record<string, string> = {
           >
             💡
           </button>
+          @if (session.me()?.pairing) {
+            <a
+              routerLink="/appareils"
+              routerLinkActive="active"
+              class="icon-btn feedback-link"
+              title="Mon compagnon : jumeler un PC, voir et couper mes appareils"
+              aria-label="Mon compagnon"
+            >
+              🔗
+            </a>
+          }
           @if (session.me()?.siteAdmin) {
             <a
               routerLink="/admin"
