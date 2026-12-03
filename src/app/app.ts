@@ -138,7 +138,6 @@ const LOGIN_ERRORS: Record<string, string> = {
                 <span class="badge dim">{{ orders.placedPending().length }}</span>
               }
             </a>
-            <a routerLink="/importer" routerLinkActive="active" class="nav-text" title="Importer mon addon, sans compagnon">📤 Importer mon addon</a>
           </nav>
         </section>
         <section class="nav-section">
@@ -147,7 +146,7 @@ const LOGIN_ERRORS: Record<string, string> = {
             <a routerLink="/banque" routerLinkActive="active" title="Banque de guilde"><img src="/nav/banque.webp" alt="Banque" /></a>
             <a routerLink="/suivi" routerLinkActive="active" title="Suivi"><img src="/nav/suivi.webp" alt="Suivi" /></a>
             <a routerLink="/armurerie" routerLinkActive="active" title="Armurerie"><img src="/nav/armurerie.webp" alt="Armurerie" /></a>
-            <a routerLink="/entraide" routerLinkActive="active" class="nav-text" title="Le score d’entraide de la guilde">🤝 Entraide</a>
+            <a routerLink="/tableau-d-honneur" routerLinkActive="active" class="nav-text" title="Le score d’entraide de la guilde : classement et détail">🎖️ Tableau d’honneur</a>
             <a routerLink="/defis" routerLinkActive="active" title="Défis de guilde"><img src="/nav/defis.webp" alt="Défis" /></a>
           </nav>
         </section>
@@ -155,6 +154,7 @@ const LOGIN_ERRORS: Record<string, string> = {
           <h3>🎉 Perso &amp; fun</h3>
           <nav class="nav-drawer">
             <a routerLink="/hauts-faits" routerLinkActive="active" title="Hauts faits"><img src="/nav/hauts-faits.webp" alt="Hauts faits" /></a>
+            <a routerLink="/importer" routerLinkActive="active" class="nav-text" title="Importer mon addon, sans compagnon">📤 Importer mon addon</a>
             @if (session.me()?.pairing) {
               <a routerLink="/appareils" routerLinkActive="active" class="nav-text" title="Jumeler un PC, voir et couper mes appareils">🔗 Mon compagnon</a>
             }

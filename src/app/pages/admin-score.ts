@@ -178,7 +178,7 @@ const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts:
     <section class="tooltip admin-card">
       <h2>🏅 Score d’entraide</h2>
       <p class="muted small">
-        Les joueurs le voient aussi : page 🤝 Entraide du site (sans les rôles), /entraide et le tableau du salon 🤝 Entraide.
+        Les joueurs le voient aussi : page 🎖️ Tableau d’honneur du site (sans les rôles), /entraide et le tableau du salon 🤝 Entraide.
         Ici en plus : les lignes non comptées, les rôles et la pondération.
         Recalculé à chaque chargement depuis l’historique (dons des demandes, banque, commandes, suivi). Les
         activités ne comptent pas. Un score négatif (en rouge) : à voir pour les droits en jeu.

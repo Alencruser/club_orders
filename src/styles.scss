@@ -1484,20 +1484,24 @@ input[type='checkbox'] {
 // --- Background: bordeaux parchment ---
 // A fixed layer behind the page (works on phones too, unlike background-attachment: fixed). A plain
 // texture: it is stretched to the whole window. A light veil keeps the texts outside the panels readable.
+// --site-bg : le fond du site, partagé par la page et le menu ☰ (un thème choisi n'aura qu'à le changer).
+body {
+  --site-bg:
+    linear-gradient(180deg, rgba(7, 8, 13, 0.15), rgba(7, 8, 13, 0.35)),
+    url('/parchemin-bordeaux.webp') center / 100% 100% no-repeat,
+    var(--bg);
+}
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
-  background:
-    linear-gradient(180deg, rgba(7, 8, 13, 0.15), rgba(7, 8, 13, 0.35)),
-    url('/parchemin-bordeaux.webp') center / 100% 100% no-repeat,
-    var(--bg);
+  background: var(--site-bg);
   pointer-events: none;
 }
 // Grimoire, Alchemy recipes: the same parchment in Slytherin green (pages/catalog.ts)
-body.bg-alchimie::before {
-  background:
+body.bg-alchimie {
+  --site-bg:
     linear-gradient(180deg, rgba(7, 8, 13, 0.15), rgba(7, 8, 13, 0.35)),
     url('/serpentard-nuit.webp') center / 100% 100% no-repeat,
     var(--bg);
@@ -3890,4 +3894,11 @@ body.bg-alchimie .theme-forge .card.tooltip:hover {
   .topbar .nav-images img {
     height: 22px;
   }
+}
+// the ☰ menu on the site's own background (--site-bg), not the iron plates: it follows the page and a future theme
+.drawer {
+  background: var(--site-bg);
+  box-shadow:
+    inset -2px 0 0 #a87b2a,
+    6px 0 24px rgba(0, 0, 0, 0.7);
 }

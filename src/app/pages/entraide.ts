@@ -7,7 +7,7 @@ import { SessionService } from '../core/session.service';
 const CATS: Record<string, string> = { items: '🎁', gold: '💰', crafts: '🔨', follow: '🧭' };
 const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts: 'fabrications' };
 
-// 🤝 Entraide (/entraide): the guild help score for every member, recomputed by the bot from the history
+// 🏆 Tableau d'honneur (/tableau-d-honneur, formerly /entraide): the guild help score for every member, recomputed by the bot from the history
 // (score.js): my score and rank, the whole ranking, each member's counted lines with their calculation, and
 // how it works. Without the Discord roles (/entraide on Discord gives the tier). Admins tune it in /admin.
 @Component({
@@ -20,6 +20,13 @@ const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts:
       container-type: inline-size;
       max-width: 1100px;
       margin: 0 auto 1rem;
+    }
+    .honor-title {
+      margin: 0;
+      padding: 0;
+      line-height: 0;
+      background: none;
+      box-shadow: none;
     }
     .honor-top {
       display: block;
@@ -109,11 +116,8 @@ const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts:
     }
   `,
   template: `
-    <div class="page-head">
-      <h1>🤝 Entraide</h1>
-    </div>
     <div class="honor">
-      <img class="honor-top" src="/honneur-haut.webp" alt="Le tableau d’honneur" width="1536" height="190" />
+      <h1 class="honor-title"><img class="honor-top" src="/honneur-haut.webp" alt="Le tableau d’honneur" width="1536" height="190" /></h1>
       <div class="honor-body">
         @if (data(); as d) {
           @if (me(); as m) {
