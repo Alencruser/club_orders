@@ -18,6 +18,8 @@ const LOGIN_ERRORS: Record<string, string> = {
 
 @Component({
   selector: 'app-root',
+  // Échap ferme le menu ☰, où que soit le focus
+  host: { '(document:keydown.escape)': 'menuOpen.set(false)' },
   imports: [RouterOutlet, RouterLink, RouterLinkActive, FeedbackDialogComponent],
   template: `
     <header class="topbar">
@@ -25,41 +27,25 @@ const LOGIN_ERRORS: Record<string, string> = {
         <img src="/bagarre-club.webp" alt="Bagarre club" />
       </a>
       @if (session.status() === 'in') {
+        <button
+          type="button"
+          class="burger"
+          [attr.aria-expanded]="menuOpen()"
+          aria-controls="site-menu"
+          title="Menu : métiers, guilde, perso & fun"
+          aria-label="Menu"
+          (click)="menuOpen.set(!menuOpen())"
+        >
+          <span></span><span></span><span></span>
+          @if (orders.receivedPending().length) {
+            <span class="badge">{{ orders.receivedPending().length }}</span>
+          }
+        </button>
         <nav class="nav nav-images">
-          <a routerLink="/grimoire" routerLinkActive="active" title="Grimoire des recettes">
-            <img src="/nav/grimoire.webp" alt="Grimoire" />
-          </a>
-          <a routerLink="/banque" routerLinkActive="active" title="Banque de guilde">
-            <img src="/nav/banque.webp" alt="Banque" />
-          </a>
-          <a routerLink="/suivi" routerLinkActive="active" title="Suivi">
-            <img src="/nav/suivi.webp" alt="Suivi" />
-          </a>
-          <a routerLink="/hauts-faits" routerLinkActive="active" title="Hauts faits">
-            <img src="/nav/hauts-faits.webp" alt="Hauts faits" />
-          </a>
-          <a routerLink="/armurerie" routerLinkActive="active" title="Armurerie">
-            <img src="/nav/armurerie.webp" alt="Armurerie" />
-          </a>
-          <a routerLink="/atelier" routerLinkActive="active" title="Mon atelier">
-            <img src="/nav/atelier.webp" alt="Atelier" />
-            @if (orders.receivedPending().length) {
-              <span class="badge">{{ orders.receivedPending().length }}</span>
-            }
-          </a>
-          <a routerLink="/defis" routerLinkActive="active" title="Défis de guilde">
-            <img src="/nav/defis.webp" alt="Défis" />
-          </a>
           <a routerLink="/panier" routerLinkActive="active" title="Panier">
             <img src="/nav/panier.webp" alt="Panier" />
             @if (cart.count()) {
               <span class="badge">{{ cart.count() }}</span>
-            }
-          </a>
-          <a routerLink="/commandes" routerLinkActive="active" title="Mes commandes">
-            <img src="/nav/commandes.webp" alt="Mes commandes" />
-            @if (orders.placedPending().length) {
-              <span class="badge dim">{{ orders.placedPending().length }}</span>
             }
           </a>
         </nav>
@@ -73,26 +59,6 @@ const LOGIN_ERRORS: Record<string, string> = {
           >
             💡
           </button>
-          <a
-            routerLink="/entraide"
-            routerLinkActive="active"
-            class="icon-btn feedback-link"
-            title="Entraide : le score d’entraide de la guilde, le classement et le détail"
-            aria-label="Entraide"
-          >
-            🤝
-          </a>
-          @if (session.me()?.pairing) {
-            <a
-              routerLink="/appareils"
-              routerLinkActive="active"
-              class="icon-btn feedback-link"
-              title="Mon compagnon : jumeler un PC, voir et couper mes appareils"
-              aria-label="Mon compagnon"
-            >
-              🔗
-            </a>
-          }
           @if (session.me()?.siteAdmin) {
             <a
               routerLink="/admin"
@@ -142,6 +108,60 @@ const LOGIN_ERRORS: Record<string, string> = {
         </div>
       }
     </header>
+
+    @if (session.status() === 'in') {
+      <div class="drawer-backdrop" [class.open]="menuOpen()" (click)="menuOpen.set(false)"></div>
+      <aside id="site-menu" class="drawer" [class.open]="menuOpen()" [attr.aria-hidden]="!menuOpen()" (keydown.escape)="menuOpen.set(false)">
+        <div class="drawer-head">
+          <strong>Menu</strong>
+          <button type="button" class="icon-btn" aria-label="Fermer le menu" (click)="menuOpen.set(false)">✕</button>
+        </div>
+        <section class="nav-section">
+          <h3>⚒️ Métiers</h3>
+          <nav class="nav-drawer">
+            <a routerLink="/grimoire" routerLinkActive="active" title="Grimoire des recettes"><img src="/nav/grimoire.webp" alt="Grimoire" /></a>
+            <a routerLink="/atelier" routerLinkActive="active" title="Mon atelier">
+              <img src="/nav/atelier.webp" alt="Mon atelier" />
+              @if (orders.receivedPending().length) {
+                <span class="badge">{{ orders.receivedPending().length }}</span>
+              }
+            </a>
+            <a routerLink="/panier" routerLinkActive="active" title="Panier">
+              <img src="/nav/panier.webp" alt="Panier" />
+              @if (cart.count()) {
+                <span class="badge">{{ cart.count() }}</span>
+              }
+            </a>
+            <a routerLink="/commandes" routerLinkActive="active" title="Mes commandes">
+              <img src="/nav/commandes.webp" alt="Mes commandes" />
+              @if (orders.placedPending().length) {
+                <span class="badge dim">{{ orders.placedPending().length }}</span>
+              }
+            </a>
+            <a routerLink="/importer" routerLinkActive="active" class="nav-text" title="Importer mon addon, sans compagnon">📤 Importer mon addon</a>
+          </nav>
+        </section>
+        <section class="nav-section">
+          <h3>🏰 Guilde</h3>
+          <nav class="nav-drawer">
+            <a routerLink="/banque" routerLinkActive="active" title="Banque de guilde"><img src="/nav/banque.webp" alt="Banque" /></a>
+            <a routerLink="/suivi" routerLinkActive="active" title="Suivi"><img src="/nav/suivi.webp" alt="Suivi" /></a>
+            <a routerLink="/armurerie" routerLinkActive="active" title="Armurerie"><img src="/nav/armurerie.webp" alt="Armurerie" /></a>
+            <a routerLink="/entraide" routerLinkActive="active" class="nav-text" title="Le score d’entraide de la guilde">🤝 Entraide</a>
+            <a routerLink="/defis" routerLinkActive="active" title="Défis de guilde"><img src="/nav/defis.webp" alt="Défis" /></a>
+          </nav>
+        </section>
+        <section class="nav-section">
+          <h3>🎉 Perso &amp; fun</h3>
+          <nav class="nav-drawer">
+            <a routerLink="/hauts-faits" routerLinkActive="active" title="Hauts faits"><img src="/nav/hauts-faits.webp" alt="Hauts faits" /></a>
+            @if (session.me()?.pairing) {
+              <a routerLink="/appareils" routerLinkActive="active" class="nav-text" title="Jumeler un PC, voir et couper mes appareils">🔗 Mon compagnon</a>
+            }
+          </nav>
+        </section>
+      </aside>
+    }
 
     <main [class]="'theme-' + theme()">
       @switch (session.status()) {
@@ -227,6 +247,8 @@ export class App {
   protected toast = inject(ToastService);
   protected api = inject(ApiService);
   readonly feedbackOpen = signal(false);
+  // ☰ menu (drawer on the left), closed on every page change
+  readonly menuOpen = signal(false);
   // FEEDBACK_ADMINS only: count of the suggestions and bugs still « À voir »
   readonly feedbackNew = signal(0);
 
@@ -246,6 +268,7 @@ export class App {
     this.router.events.subscribe((e) => {
       if (e instanceof NavigationEnd) {
         this.theme.set(this.themeOf(e.urlAfterRedirects));
+        this.menuOpen.set(false);
         this.countFeedback();
         this.refreshVersions();
       }
