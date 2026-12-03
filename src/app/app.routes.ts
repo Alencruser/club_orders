@@ -11,7 +11,8 @@ import { MyOrdersPage } from './pages/my-orders';
 
 export const routes: Routes = [
   { path: '', component: HomePage, title: 'Bagarre club' },
-  { path: 'grimoire', component: CatalogPage, title: 'Grimoire · Bagarre club' },
+  { path: 'metiers', component: CatalogPage, title: 'Métiers · Bagarre club' },
+  { path: 'grimoire', redirectTo: 'metiers' }, // ancienne adresse (favoris, liens du bot), garde ?recherche=
   { path: 'panier', component: CartPage, title: 'Panier · Bagarre club' },
   { path: 'commandes', component: MyOrdersPage, title: 'Mes commandes · Bagarre club' },
   { path: 'atelier', component: ArtisanPage, title: 'Atelier · Bagarre club' },

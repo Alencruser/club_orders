@@ -67,7 +67,7 @@ import { AddonImportComponent } from '../shared/addon-import';
           🔒 Seuls tes métiers et tes recettes sont envoyés. Le reste du fichier ne quitte pas ton PC.
         </p>
         <p class="small">
-          🔁 Tu apprends de nouvelles recettes ? Refais l’import : le Grimoire n’est à jour qu’à ce moment-là. Avec
+          🔁 Tu apprends de nouvelles recettes ? Refais l’import : la page Métiers n’est à jour qu’à ce moment-là. Avec
           le compagnon, c’est automatique.
         </p>
         <p class="small">

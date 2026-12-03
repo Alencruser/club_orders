@@ -20,7 +20,7 @@ import { IconComponent, MaterialsComponent, classColor } from '../shared/ui';
     @if (!cart.lines().length) {
       <div class="tooltip empty">
         <p>Ton panier est vide.</p>
-        <a routerLink="/grimoire" class="btn gold">Ouvrir le grimoire</a>
+        <a routerLink="/metiers" class="btn gold">Ouvrir les métiers</a>
       </div>
     } @else {
       <div class="two-cols">

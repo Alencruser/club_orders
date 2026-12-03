@@ -100,11 +100,11 @@ function slotGroup(item: { slot: number; c: number | null } | null): string {
   imports: [FormsModule, RecipeCardComponent],
   template: `
     <div class="page-head">
-      <h1 class="page-banner"><img src="/titles/grimoire.webp" alt="Grimoire" /></h1>
+      <h1>📖 Métiers</h1>
     </div>
     <div class="book">
       <nav class="book-index tooltip" aria-label="Métiers">
-        <h2>Grimoire</h2>
+        <h2>Métiers</h2>
         @for (block of data.catalog()?.blocks ?? []; track block.key) {
           <h3>{{ block.title }}</h3>
           @for (skill of block.skills; track skill) {
@@ -252,7 +252,7 @@ function slotGroup(item: { slot: number; c: number | null } | null): string {
           <div class="welcome tooltip">
             <h2>Bienvenue au comptoir des artisans</h2>
             <p>
-              Choisis un métier dans le grimoire, puis un artisan, ou cherche un objet. Chaque fiche
+              Choisis un métier dans la liste, puis un artisan, ou cherche un objet. Chaque fiche
               montre ses composants et qui peut la fabriquer ; commande d’un clic ou remplis ton
               panier.
             </p>

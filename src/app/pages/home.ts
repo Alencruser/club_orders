@@ -367,9 +367,9 @@ export class HomePage {
   }
 
   constructor() {
-    // old links to the grimoire (/?metier=…): it moved to /grimoire
+    // old links to the grimoire (/?metier=…): it moved to /metiers (formerly /grimoire)
     if (new URLSearchParams(location.search).has('metier')) {
-      this.router.navigate(['/grimoire'], { queryParamsHandling: 'preserve', replaceUrl: true });
+      this.router.navigate(['/metiers'], { queryParamsHandling: 'preserve', replaceUrl: true });
       return;
     }
     this.load();

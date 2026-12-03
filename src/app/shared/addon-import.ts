@@ -34,8 +34,8 @@ export function slimAddonFile(text: string): string | null {
 }
 
 const STATUS: Record<AddonImportRow['status'], { icon: string; text: string }> = {
-  mine: { icon: '✅', text: 'à toi : ajouté au Grimoire à l’enregistrement' },
-  link: { icon: '🔗', text: 'sera relié à ce joueur et ajouté au Grimoire' },
+  mine: { icon: '✅', text: 'à toi : ajouté aux Métiers à l’enregistrement' },
+  link: { icon: '🔗', text: 'sera relié à ce joueur et ajouté aux Métiers' },
   pending: { icon: '⏳', text: 'pas encore relié à toi : un admin devra le valider dans l’Annuaire' },
   other: { icon: '⛔', text: 'relié à un autre joueur : ignoré' },
   trashed: { icon: '🪦', text: 'à la corbeille : ignoré' },
@@ -128,7 +128,7 @@ const STATUS: Record<AddonImportRow['status'], { icon: string; text: string }> =
       </ul>
       @if (done(); as d) {
         <p class="ok">
-          ✅ {{ d.saved }} perso(s) ajouté(s) au Grimoire
+          ✅ {{ d.saved }} perso(s) ajouté(s) aux Métiers
           @if (d.waiting) {
             · ⏳ {{ d.waiting }} en attente d’un admin
           }

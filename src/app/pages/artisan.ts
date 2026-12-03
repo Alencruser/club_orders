@@ -88,7 +88,7 @@ import { AchievementsSummary } from '../core/models';
     </form>
     <p class="muted small">
       Pas de compagnon ? <a routerLink="/importer">📤 Importe ton fichier d’addon</a> pour que tes recettes apparaissent
-      dans le Grimoire.
+      dans Métiers.
     </p>
 
     @if (orders.error(); as error) {

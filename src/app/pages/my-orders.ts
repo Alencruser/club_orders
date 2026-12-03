@@ -54,7 +54,7 @@ import { MaterialsComponent } from '../shared/ui';
       } @else if (orders.loaded() && !orders.placedReady().length) {
         <div class="tooltip empty">
           <p>Aucune commande en cours.</p>
-          <a routerLink="/grimoire" class="btn gold">Ouvrir le grimoire</a>
+          <a routerLink="/metiers" class="btn gold">Ouvrir les métiers</a>
         </div>
       }
     } @else {

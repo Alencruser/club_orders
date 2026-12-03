@@ -32,7 +32,7 @@ const LOGIN_ERRORS: Record<string, string> = {
           class="burger"
           [attr.aria-expanded]="menuOpen()"
           aria-controls="site-menu"
-          title="Menu : métiers, guilde, perso & fun"
+          title="Menu : artisanat, guilde, perso & fun"
           aria-label="Menu"
           (click)="menuOpen.set(!menuOpen())"
         >
@@ -117,9 +117,9 @@ const LOGIN_ERRORS: Record<string, string> = {
           <button type="button" class="icon-btn" aria-label="Fermer le menu" (click)="menuOpen.set(false)">✕</button>
         </div>
         <section class="nav-section">
-          <h3>⚒️ Métiers</h3>
+          <h3>⚒️ Artisanat</h3>
           <nav class="nav-drawer">
-            <a routerLink="/grimoire" routerLinkActive="active" title="Grimoire des recettes"><img src="/nav/grimoire.webp" alt="Grimoire" /></a>
+            <a routerLink="/metiers" routerLinkActive="active" class="nav-text" title="Métiers : les recettes et les artisans de la guilde">📖 Métiers</a>
             <a routerLink="/atelier" routerLinkActive="active" title="Mon atelier">
               <img src="/nav/atelier.webp" alt="Mon atelier" />
               @if (orders.receivedPending().length) {
@@ -200,7 +200,7 @@ const LOGIN_ERRORS: Record<string, string> = {
               <button type="button" class="btn ghost" (click)="data.load()">Réessayer</button>
             </p>
           } @else if (!data.catalog()) {
-            <p class="center muted">Ouverture du grimoire…</p>
+            <p class="center muted">Ouverture des métiers…</p>
           } @else {
             <router-outlet />
           }

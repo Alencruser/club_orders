@@ -208,7 +208,7 @@ interface Mob {
               } @else {
                 · aucun artisan de la guilde relevé
               }
-              · <a href="/grimoire" (click)="goGrimoire($event)">voir la recette au Grimoire</a>
+              · <a href="/metiers" (click)="goGrimoire($event)">voir la recette dans Métiers</a>
             </p>
           }
           @if (recipe()?.scroll; as sc) {
@@ -634,7 +634,7 @@ export class ObtainDialogComponent implements OnDestroy {
     e.preventDefault();
     const name = this.item()?.name;
     this.closed.emit();
-    this.router.navigate(['/grimoire'], { queryParams: { recherche: name } });
+    this.router.navigate(['/metiers'], { queryParams: { recherche: name } });
   }
 
   place(n: NpcInfo | null, zone: string | null = null) {

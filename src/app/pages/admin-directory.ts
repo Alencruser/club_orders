@@ -334,7 +334,7 @@ const IDLE_DAYS = 30; // 💤 after this long without anything received
           <p class="muted small">
             Pour un joueur sans compagnon : il t'envoie son fichier WallOfShameForever.lua (dossier
             WTF\Account\…\SavedVariables), tu choisis le joueur puis le fichier. Ses persos lui sont reliés et leurs métiers
-            entrent dans le Grimoire. Il peut aussi le faire lui-même sur la page /importer.
+            entrent dans Métiers. Il peut aussi le faire lui-même sur la page /importer.
           </p>
           <select [(ngModel)]="importFor">
             <option [ngValue]="null">Joueur…</option>
