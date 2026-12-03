@@ -14,6 +14,32 @@ const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts:
   selector: 'app-entraide',
   imports: [DatePipe],
   styles: `
+    /* Le tableau d'honneur : la bannière (haut, entière) et le corps étiré à la hauteur du classement, bordures
+       à la même échelle que la bannière (unités du conteneur : 60 px de l'image de 1536 px de large) */
+    .honor {
+      container-type: inline-size;
+      max-width: 1100px;
+      margin: 0 auto 1rem;
+    }
+    .honor-top {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .honor-body {
+      --side: calc(60 / 1536 * 100cqw);
+      --foot: calc(80 / 1536 * 100cqw);
+      margin-top: -1px;
+      min-height: 10rem;
+      padding: 0.2rem 0.8rem 0.6rem;
+      border-style: solid;
+      border-width: 0 var(--side) var(--foot);
+      border-image: url('/honneur-corps.webp') 0 60 80 60 fill / 0 var(--side) var(--foot) stretch;
+      color: #f6e7c8;
+    }
+    .medal {
+      font-size: 1.15rem;
+    }
     .en-me {
       display: flex;
       flex-wrap: wrap;
@@ -86,8 +112,9 @@ const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts:
     <div class="page-head">
       <h1>🤝 Entraide</h1>
     </div>
-    <div class="two-cols">
-      <section class="tooltip">
+    <div class="honor">
+      <img class="honor-top" src="/honneur-haut.webp" alt="Le tableau d’honneur" width="1536" height="190" />
+      <div class="honor-body">
         @if (data(); as d) {
           @if (me(); as m) {
             <div class="en-me">
@@ -124,7 +151,7 @@ const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts:
               <tbody>
                 @for (m of d.members; track m.userId) {
                   <tr class="row" [class.open]="open() === m.userId" [class.mine]="m.userId === session.userId()" (click)="toggle(m)">
-                    <td>{{ m.rank }}</td>
+                    <td>@if (m.rank <= 3) {<span class="medal">{{ medals[m.rank - 1] }}</span>} @else {{{ m.rank }}}</td>
                     <td>{{ m.name }}</td>
                     <td class="cat" [title]="capTitle(m, 'items')">{{ n(m.items) }}{{ m.capped.includes('items') ? ' ⛔' : '' }}</td>
                     <td class="cat" [title]="capTitle(m, 'gold')">{{ n(m.gold) }}{{ m.capped.includes('gold') ? ' ⛔' : '' }}</td>
@@ -163,9 +190,10 @@ const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts:
         } @else {
           <p class="center muted">Calcul…</p>
         }
-      </section>
+      </div>
+    </div>
 
-      <aside class="tooltip">
+    <section class="tooltip">
         <h2>Comment ça marche</h2>
         <ul class="small">
           <li>🎁 <b>Objets donnés</b> aux demandes de la guilde : selon leur qualité et la quantité, et l’effort qu’ils représentent (niveau de l’objet comparé au tien). Un don « Pas reçu » ne compte pas.</li>
@@ -176,8 +204,7 @@ const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts:
           <li>Rien ne compte entre les persos d’un même compte, et un perso relié à personne ne compte pas.</li>
         </ul>
         <p class="small">Le score peut baisser, et même devenir négatif. Sur Discord, <b>/entraide</b> te donne ton score et ton palier.</p>
-      </aside>
-    </div>
+    </section>
   `,
 })
 export class EntraidePage {
@@ -188,6 +215,7 @@ export class EntraidePage {
   protected data = signal<HelpScore | null>(null);
   protected error = signal<string | null>(null);
   protected open = signal<string | null>(null);
+  protected readonly medals = ['🥇', '🥈', '🥉'];
   protected me = computed(() => this.data()?.members.find((m) => m.userId === this.session.userId()) ?? null);
 
   constructor() {
