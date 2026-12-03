@@ -320,6 +320,25 @@ export interface AdminScoreMember {
   role: string | null; // tier reached by the all-time score (Discord role)
   lines: AdminScoreLine[];
 }
+// 🤝 Entraide (players' page): the same score without the roles nor the lines left out
+export interface HelpScoreMember {
+  rank: number;
+  userId: string;
+  name: string;
+  items: number;
+  gold: number;
+  crafts: number;
+  follow: number;
+  total: number;
+  capped: ('items' | 'gold' | 'crafts')[];
+  lines: AdminScoreLine[];
+}
+export interface HelpScore {
+  period: 'month' | 'all';
+  since: number;
+  weights: ScoreWeights;
+  members: HelpScoreMember[];
+}
 export interface ScoreRoleTier {
   key: string;
   name: string;

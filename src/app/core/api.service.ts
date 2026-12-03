@@ -12,6 +12,7 @@ import {
   AdminTiers,
   AdminFollow,
   AdminScore,
+  HelpScore,
   ScoreWeights,
   ScoreRolesSync,
   AdminLogEntry,
@@ -262,6 +263,11 @@ export class ApiService {
   }
 
   // 🏅 Score (test) tab: recomputed at each call; weights saved as integers (see ScoreWeights)
+  // 🤝 Entraide: the guild help score for every member, ranking and detail, without the roles
+  helpScore(period: 'month' | 'all') {
+    return this.get<HelpScore>(`/api/score?period=${period}`);
+  }
+
   adminScore(period: 'month' | 'all') {
     return this.get<AdminScore>(`/api/admin/score?period=${period}`);
   }
@@ -269,7 +275,7 @@ export class ApiService {
     return this.post<{ weights: ScoreWeights }>('/api/admin/score/weights', { values });
   }
   // 🏅 Score: Discord roles of the tiers, set right away by the bot
-  adminScoreRoles(body: { enabled?: boolean; tiers?: { key: string; min: number; roleId: string | null }[] }) {
+  adminScoreRoles(body: { enabled?: boolean; tiers?: { key: string; name?: string; min: number; roleId: string | null }[] }) {
     return this.post<{ sync: ScoreRolesSync }>('/api/admin/score/roles', body);
   }
   adminScoreRolesCreate() {

@@ -63,7 +63,7 @@ const GROUPS: TabGroup[] = [
     label: '💰 Guilde',
     tabs: [
       { key: 'bank', label: '🏦 Banque', help: 'L’objectif de la barre de la banque (nom et montant) et la liste « Jamais donné » : depuis combien de jours, et qui ne doit pas y apparaître.' },
-      { key: 'score', label: '🏅 Score (test)', help: 'Le score d’entraide en test, visible des admins seulement : dons d’objets pondérés par l’effort (niveau de l’objet ÷ niveau du donneur), or à la banque selon la tranche de niveau, fabrications. Clique un membre pour voir le détail du calcul, et règle la pondération en bas.' },
+      { key: 'score', label: '🏅 Score', help: 'Le score d’entraide (les joueurs le voient sur la page 🤝 Entraide, sans les rôles) : dons d’objets pondérés par l’effort (niveau de l’objet ÷ niveau du donneur), or à la banque selon la tranche de niveau, fabrications. Clique un membre pour voir le détail du calcul, et règle la pondération en bas.' },
       { key: 'tiers', label: '🏆 Paliers', help: 'Ajoute un haut fait sur ce que le bot mesure déjà (ex. un dépôt de 10 po). Ceux qui l’ont déjà le débloquent tout de suite, dans une seule annonce.' },
     ],
   },

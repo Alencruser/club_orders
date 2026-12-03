@@ -73,6 +73,15 @@ const LOGIN_ERRORS: Record<string, string> = {
           >
             💡
           </button>
+          <a
+            routerLink="/entraide"
+            routerLinkActive="active"
+            class="icon-btn feedback-link"
+            title="Entraide : le score d’entraide de la guilde, le classement et le détail"
+            aria-label="Entraide"
+          >
+            🤝
+          </a>
           @if (session.me()?.pairing) {
             <a
               routerLink="/appareils"

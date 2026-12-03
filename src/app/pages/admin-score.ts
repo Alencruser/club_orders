@@ -71,7 +71,7 @@ const WEIGHT_GROUPS: { title: string; hint: string; fields: WeightField[] }[] = 
 const CATS: Record<string, string> = { items: '🎁', gold: '💰', crafts: '🔨', follow: '🧭' };
 const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts: 'fabrications' };
 
-// 🏅 Score (test) tab of /admin (pages/admin.ts): the guild help score, admins only, to judge the weights
+// 🏅 Score tab of /admin (pages/admin.ts): the guild help score, admins only, to judge the weights
 // before players see anything. The bot recomputes it from the history at each load (score.js): ranking,
 // each member's counted lines with their calculation, lines left out and why, and the weights to tune.
 @Component({
@@ -134,6 +134,9 @@ const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts:
       margin: 0.4rem 0;
       cursor: pointer;
     }
+    .sc-name {
+      width: 14rem !important;
+    }
     .sc-roles {
       tbody tr {
         cursor: default;
@@ -173,9 +176,10 @@ const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts:
   `,
   template: `
     <section class="tooltip admin-card">
-      <h2>🏅 Score d’entraide (test)</h2>
+      <h2>🏅 Score d’entraide</h2>
       <p class="muted small">
-        Visible des admins seulement : rien n’est montré aux joueurs (hors rôles Discord, s’ils sont actifs).
+        Les joueurs le voient aussi : page 🤝 Entraide du site (sans les rôles), /entraide et le tableau du salon 🤝 Entraide.
+        Ici en plus : les lignes non comptées, les rôles et la pondération.
         Recalculé à chaque chargement depuis l’historique (dons des demandes, banque, commandes, suivi). Les
         activités ne comptent pas. Un score négatif (en rouge) : à voir pour les droits en jeu.
         Garde-fous : rien entre les persos d’un même compte, un don « Pas reçu » vaut 0, un perso relié à
@@ -278,7 +282,7 @@ const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts:
           <table class="sc-table sc-roles">
             <thead>
               <tr>
-                <th>Palier</th>
+                <th title="Le renommer renomme aussi le rôle Discord">Palier (nom du rôle)</th>
                 <th>Dès (points)</th>
                 <th>Rôle Discord</th>
               </tr>
@@ -286,7 +290,7 @@ const CAT_NAMES: Record<string, string> = { items: 'objets', gold: 'or', crafts:
             <tbody>
               @for (t of r.tiers; track t.key) {
                 <tr>
-                  <td>{{ t.name }}</td>
+                  <td><input type="text" maxlength="100" class="sc-name" [ngModel]="t.name" (ngModelChange)="editTier(t.key, 'name', $event)" /></td>
                   <td><input type="number" step="1" [ngModel]="t.min" (ngModelChange)="editTier(t.key, 'min', $event)" /></td>
                   <td>
                     <select [ngModel]="t.roleId ?? ''" (ngModelChange)="editTier(t.key, 'roleId', $event)">
@@ -428,12 +432,14 @@ export class AdminScoreComponent {
     return m.capped.includes(c) ? `Plafonné : ${this.n(raw)} avant le plafond des ${CAT_NAMES[c]}` : '';
   }
 
-  editTier(key: string, field: 'min' | 'roleId', value: number | string | null) {
+  editTier(key: string, field: 'name' | 'min' | 'roleId', value: number | string | null) {
     this.rolesDraft.update(
       (r) =>
         r && {
           ...r,
-          tiers: r.tiers.map((t) => (t.key === key ? { ...t, [field]: field === 'min' ? Math.round(Number(value)) : value || null } : t)),
+          tiers: r.tiers.map((t) =>
+            t.key !== key ? t : { ...t, [field]: field === 'min' ? Math.round(Number(value)) : field === 'name' ? String(value ?? '') : value || null },
+          ),
         },
     );
   }
@@ -444,7 +450,7 @@ export class AdminScoreComponent {
   async saveRoles() {
     const r = this.rolesDraft();
     if (!r) return;
-    const tiers = r.tiers.map(({ key, min, roleId }) => ({ key, min, roleId }));
+    const tiers = r.tiers.map(({ key, name, min, roleId }) => ({ key, name: name.trim(), min, roleId }));
     await this.rolesCall(() => this.api.adminScoreRoles({ enabled: r.enabled, tiers }), '💾 Rôles enregistrés');
   }
   // the bot creates the tiers' missing roles (no permission) and links them; « Rôles actifs » stays as it is
