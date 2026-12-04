@@ -1647,129 +1647,6 @@ $rivet: radial-gradient(circle, #d8cfc2 0 1.5px, #6a625a 2.5px, #262220 4.5px, t
 // --- Museum: paintings in carved wooden frames with a gilt liner, brass cartels ---
 $wood: linear-gradient(135deg, #8a5a2a, #4a2a12 35%, #7a4a22 55%, #3a200c);
 
-.theme-museum {
-  --panel-top: #5a1a12;
-  --panel-bottom: #2a0b07;
-  --border: #e9c46a;
-  --border-soft: rgba(233, 196, 106, 0.25);
-  --gold: #ffd36b;
-  --gold-dim: #e9c46a;
-  --radius: 0;
-
-  h1,
-  h2 {
-    font-family: Rye, Georgia, serif;
-    font-weight: 400;
-    color: #ffd36b;
-    text-shadow:
-      0 2px 0 #2a1406,
-      0 0 16px rgba(255, 180, 60, 0.3);
-  }
-  h4 {
-    font-family: Oswald, 'Alegreya Sans', sans-serif;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-  }
-  .tooltip {
-    border: 16px solid transparent;
-    border-image: $wood 1;
-    border-radius: 0;
-    background:
-      radial-gradient(ellipse at 30% 15%, rgba(255, 190, 110, 0.18), transparent 55%),
-      radial-gradient(ellipse at 80% 100%, rgba(0, 0, 0, 0.5), transparent 60%),
-      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 4px),
-      linear-gradient(160deg, var(--panel-top), var(--panel-bottom));
-    box-shadow:
-      inset 0 0 0 3px #e9c46a,
-      inset 0 0 0 5px #6a4512,
-      inset 0 0 40px rgba(0, 0, 0, 0.6),
-      0 16px 30px rgba(0, 0, 0, 0.65);
-    padding: 1.1rem 1.3rem;
-  }
-  .cartel {
-    display: inline-block;
-    padding: 0.45rem 1rem;
-    background: linear-gradient(180deg, #efd48a, #b88a30 55%, #8a6214);
-    color: #2a1606;
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.6),
-      0 4px 10px rgba(0, 0, 0, 0.6);
-  }
-  .btn {
-    border: 0;
-    border-radius: 0;
-    font-family: Oswald, 'Alegreya Sans', sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #ffd36b;
-    background: linear-gradient(180deg, #6b3f1c, #3a200c);
-    box-shadow:
-      inset 0 0 0 2px #e9c46a,
-      inset 0 0 0 4px #3a200c,
-      0 4px 8px rgba(0, 0, 0, 0.5);
-    &:hover:not(:disabled) {
-      background: linear-gradient(180deg, #7a4a22, #4a2a12);
-    }
-    &.gold {
-      background: linear-gradient(180deg, #efd48a, #b88a30 55%, #8a6214);
-      color: #2a1606;
-      text-shadow: none;
-    }
-  }
-  .tabs {
-    gap: 0;
-    button {
-      border: 0;
-      border-radius: 0;
-      border-right: 1px solid #2a1406;
-      font-family: Oswald, 'Alegreya Sans', sans-serif;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      background: #4a2a12;
-      color: #e9d6b0;
-      box-shadow: inset 0 -3px 0 #2a1406;
-      &.active {
-        background: linear-gradient(180deg, #e9c46a, #b8862c);
-        color: #2a1406;
-        box-shadow: none;
-      }
-    }
-  }
-  .goal-bar {
-    border-radius: 0;
-    border-color: rgba(233, 196, 106, 0.45);
-    background: #1a0804;
-  }
-  .goal-fill {
-    border-radius: 0;
-    background: repeating-linear-gradient(-45deg, #f0c870 0 7px, #b48a3c 7px 14px);
-    box-shadow: 0 0 14px rgba(255, 200, 90, 0.5);
-  }
-  .rank-gauge,
-  .rank-gauge > span {
-    border-radius: 0;
-  }
-  .rank-gauge > span:not(.neg) {
-    background: repeating-linear-gradient(-45deg, #e9c46a 0 5px, #b48a3c 5px 10px);
-  }
-  .ranking li {
-    border-radius: 0;
-    &.open {
-      outline-color: rgba(233, 196, 106, 0.6);
-    }
-  }
-  .chip,
-  input,
-  select,
-  textarea {
-    border-radius: 0;
-  }
-  .highlight.patron,
-  .highlight.rat {
-    border-image: $wood 1;
-  }
-}
 
 // =====================================================================================================
 // Game feel, on top of both themes: rounded corners, chunky buttons that press down, panels and rows
@@ -1824,82 +1701,9 @@ $wood: linear-gradient(135deg, #8a5a2a, #4a2a12 35%, #7a4a22 55%, #3a200c);
 // --- Museum: rounded carved frames (two backgrounds: canvas inside, wood in the border) ---
 $frame-wood: linear-gradient(135deg, #9a6630, #4a2a12 35%, #8a5428 55%, #3a200c);
 
-.theme-museum {
-  .tooltip {
-    border: 14px solid transparent;
-    border-image: none;
-    border-radius: 14px;
-    background:
-      radial-gradient(ellipse at 30% 15%, rgba(255, 190, 110, 0.18), transparent 55%) padding-box,
-      radial-gradient(ellipse at 80% 100%, rgba(0, 0, 0, 0.5), transparent 60%) padding-box,
-      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 4px)
-        padding-box,
-      linear-gradient(160deg, var(--panel-top), var(--panel-bottom)) padding-box,
-      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0 2px, transparent 2px 7px) border-box,
-      $frame-wood border-box;
-    box-shadow:
-      inset 0 0 0 3px #e9c46a,
-      inset 0 0 0 5px #6a4512,
-      inset 0 0 40px rgba(0, 0, 0, 0.6),
-      0 0 0 1px #1a0a02,
-      0 16px 30px rgba(0, 0, 0, 0.65);
-    transition:
-      transform 0.18s ease,
-      box-shadow 0.18s ease;
-  }
-  .highlight.tooltip:hover {
-    transform: translateY(-3px);
-    box-shadow:
-      inset 0 0 0 3px #ffd36b,
-      inset 0 0 0 5px #6a4512,
-      inset 0 0 40px rgba(0, 0, 0, 0.55),
-      0 0 0 1px #1a0a02,
-      0 20px 34px rgba(0, 0, 0, 0.7),
-      0 0 22px rgba(255, 200, 90, 0.3);
-  }
-  .highlight.patron,
-  .highlight.rat {
-    border-image: none;
-  }
-  .cartel {
-    border-radius: 6px;
-  }
-  .btn {
-    border-radius: 8px;
-    box-shadow:
-      inset 0 0 0 2px #e9c46a,
-      inset 0 0 0 4px #3a200c,
-      0 4px 0 #1e0f04,
-      0 6px 10px rgba(0, 0, 0, 0.5);
-  }
-  .tabs {
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 4px 0 #1e0f04;
-  }
-  .goal-bar,
-  .chip,
-  input,
-  select,
-  textarea {
-    border-radius: 999px;
-  }
-  .goal-fill {
-    border-radius: 999px;
-    background-size: 19.8px 19.8px; // one stripe period (14px) across the diagonal: seamless
-  }
-  .rank-gauge,
-  .rank-gauge > span {
-    border-radius: 999px;
-  }
-  .ranking li {
-    border-radius: 8px;
-  }
-}
 
 // --- Both: buttons that press, rows that light up, XP bars, first place glow ---
-.theme-forge,
-.theme-museum {
+.theme-forge {
   .btn {
     transition:
       transform 0.08s ease,
@@ -1943,8 +1747,7 @@ $frame-wood: linear-gradient(135deg, #9a6630, #4a2a12 35%, #8a5428 55%, #3a200c)
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .theme-forge,
-  .theme-museum {
+  .theme-forge {
     // panels arrive in cascade
     .tooltip:not(.dialog) {
       animation: panel-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
@@ -1965,9 +1768,6 @@ $frame-wood: linear-gradient(135deg, #9a6630, #4a2a12 35%, #8a5428 55%, #3a200c)
     .medal.m0::after {
       animation: glow-pulse 2.4s ease-in-out infinite alternate;
     }
-  }
-  .theme-museum .goal-fill {
-    animation: rope-run 1.6s linear infinite;
   }
 }
 @keyframes panel-in {
@@ -2002,11 +1802,6 @@ $frame-wood: linear-gradient(135deg, #9a6630, #4a2a12 35%, #8a5428 55%, #3a200c)
 }
 .trophy-icon {
   position: relative;
-}
-@keyframes rope-run {
-  to {
-    background-position: 19.8px 0;
-  }
 }
 
 // --- Titles and trophies (pages/trophies.ts, titles in the rankings) ---
@@ -2830,19 +2625,10 @@ h1.page-banner,
   flex-basis: auto;
   justify-content: center;
 }
-// narrower screens: the account block shrinks so the banners and the account stay on one row
-@media (max-width: 1600px) {
-  .user .user-label {
-    display: none;
-  }
-}
 
 // Top bar: banners right after the icon; the account block reduced to icons (titles explain them)
 .topbar {
   gap: 0.6rem;
-}
-.topbar .nav-images {
-  justify-content: flex-start;
 }
 .icon-btn {
   display: inline-grid;
@@ -2919,6 +2705,18 @@ h1.page-banner,
 }
 
 // =====================================================================================================
+// Couleurs des cadres et des rubans (direction artistique du 21/11/2026), en variables : un thème n'aura qu'à
+// les changer (thème choisi par l'admin d'un serveur, couleur d'un métier…).
+:root {
+  --frame-ink: #1a0b06; // contour noir, liseré intérieur
+  --frame-gold: #f0c46e; // bande crème dorée, boutons
+  --frame-title: #f7d38a; // lettres des titres
+  --frame-text: #f6deb0; // texte des cadres
+  --frame-ribbon: #c9361d; // ruban, onglet actif
+  --frame-bg-1: #7e2214; // fond moucheté : clair, moyen, sombre
+  --frame-bg-2: #5a140b;
+  --frame-bg-3: #3a0906;
+}
 // Frames like the menu vignettes, from our art director (bagarre-club-cadres.css, 21/11/2026):
 // thick black outline, cream band, black inner line, speckled blood-red background, cream titles on a
 // red ribbon. Mapped on the site: .panel = .tooltip, .panel-title = panel h2 (h4 on small cards),
@@ -2927,8 +2725,8 @@ h1.page-banner,
 // =====================================================================================================
 
 $da-frame-shadow:
-  inset 0 0 0 7px #f0c46e,
-  inset 0 0 0 12px #1a0b06,
+  inset 0 0 0 7px var(--frame-gold),
+  inset 0 0 0 12px var(--frame-ink),
   0 0 0 2px rgba(240, 196, 110, 0.35),
   0 12px 26px rgba(0, 0, 0, 0.6);
 
@@ -2946,7 +2744,7 @@ $da-vignette:
 $da-texture:
     $da-noise,
     $da-vignette,
-    radial-gradient(ellipse at 40% 30%, #7e2214, #5a140b 55%, #3a0906 100%);
+    radial-gradient(ellipse at 40% 30%, var(--frame-bg-1), var(--frame-bg-2) 55%, var(--frame-bg-3) 100%);
 
 .theme-forge .tooltip,
 .theme-forge .order.tooltip:hover,
@@ -2955,7 +2753,7 @@ $da-texture:
 .theme-forge .highlight.rat {
   position: relative;
   border-radius: 30px;
-  border: 5px solid #1a0b06;
+  border: 5px solid var(--frame-ink);
   box-shadow: $da-frame-shadow;
   background:
     $da-strokes,
@@ -2963,19 +2761,10 @@ $da-texture:
   // a frame that scrolls (large windows): the strokes and the texture stay at the top of the frame, they do
   // not follow the scroll
   background-attachment: local;
-  color: #f6deb0;
+  color: var(--frame-text);
 }
 .theme-forge .tooltip {
   padding: 30px 32px;
-}
-// Grimoire, Alchemy recipes (body.bg-alchimie, pages/catalog.ts): the frames turn Slytherin green like the page
-body.bg-alchimie .theme-forge .tooltip,
-body.bg-alchimie .theme-forge .card.tooltip:hover {
-  background:
-    $da-strokes,
-    $da-noise,
-    radial-gradient(ellipse at 40% 30%, #1d5a36, #12402a 55%, #082417 100%);
-  background-attachment: local;
 }
 // rows and cards in lists: same frame, less padding
 .theme-forge .order.tooltip,
@@ -3005,10 +2794,10 @@ body.bg-alchimie .theme-forge .card.tooltip:hover {
   line-height: 1.1;
   letter-spacing: 0;
   text-transform: none;
-  color: #f7d38a;
-  -webkit-text-stroke: 6px #1a0b06;
+  color: var(--frame-title);
+  -webkit-text-stroke: 6px var(--frame-ink);
   paint-order: stroke fill;
-  text-shadow: 3px 4px 0 #1a0b06;
+  text-shadow: 3px 4px 0 var(--frame-ink);
 }
 // small cards (patron, rat, records, never gave, titles…): a smaller title
 .theme-forge .bank-side .tooltip h4,
@@ -3029,25 +2818,25 @@ body.bg-alchimie .theme-forge .card.tooltip:hover {
 .theme-forge .tooltip .muted.small {
   font-family: 'Sansita', Georgia, serif;
   font-style: italic;
-  color: #f0c46e;
-  text-shadow: 2px 2px 0 #1a0b06;
+  color: var(--frame-gold);
+  text-shadow: 2px 2px 0 var(--frame-ink);
 }
 
 // « Partager » and the other buttons in frames, and the matching tabs
 .theme-forge .tooltip .btn {
-  background: #f0c46e;
-  color: #1a0b06;
-  border: 3px solid #1a0b06;
+  background: var(--frame-gold);
+  color: var(--frame-ink);
+  border: 3px solid var(--frame-ink);
   border-radius: 999px;
-  box-shadow: 0 3px 0 #1a0b06;
+  box-shadow: 0 3px 0 var(--frame-ink);
   font-weight: 800;
   font-family: 'Sansita', Georgia, serif;
   text-shadow: none;
 }
 .theme-forge .tooltip .tabs button.active {
-  background: #c9361d;
-  color: #f7d38a;
-  border: 3px solid #1a0b06;
+  background: var(--frame-ribbon);
+  color: var(--frame-title);
+  border: 3px solid var(--frame-ink);
   box-shadow: none;
 }
 // the goal frame shows the target top right: no decorative rays there
@@ -3964,8 +3753,8 @@ body::before {
 .theme-forge .cart-line.tooltip,
 .theme-forge .feedback.tooltip {
   box-shadow:
-    inset 0 0 0 7px #f0c46e,
-    inset 0 0 0 12px #1a0b06,
+    inset 0 0 0 7px var(--frame-gold),
+    inset 0 0 0 12px var(--frame-ink),
     0 0 0 2px rgba(240, 196, 110, 0.35),
     0 6px 12px rgba(0, 0, 0, 0.55);
   content-visibility: auto;
