@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataService } from '../core/data.service';
 import { charKey, SessionService } from '../core/session.service';
+import { PALETTE, overrideTheme } from '../core/themes';
 import { RecipeCardComponent } from '../shared/recipe-card';
 import { CLASS_NAMES, classColor } from '../shared/ui';
 
@@ -442,16 +443,21 @@ export class CatalogPage {
       if (this.session.status() === 'in' && !this.data.catalog() && !this.data.loading())
         this.data.load();
     });
-    // The chosen profession tints the page's background (Guild Club palette, styles.scss: body.bg-prof)
+    // The chosen profession dresses the page as chosen in /admin for it (core/themes.ts): its own colour
+    // (Guild Club palette, styles.scss: body.bg-prof, background and cards) or one of the site themes
     effect(() => {
       const color = PROFESSION_COLORS[this.profession() ?? -1];
-      document.body.classList.toggle('bg-prof', Boolean(color));
-      if (color) document.body.style.setProperty('--prof-color', `var(--${color})`);
+      const choice = color ? (this.session.me()?.professionThemes?.[color] ?? PALETTE) : null;
+      const palette = choice === PALETTE;
+      document.body.classList.toggle('bg-prof', palette);
+      if (palette) document.body.style.setProperty('--prof-color', `var(--${color})`);
       else document.body.style.removeProperty('--prof-color');
+      overrideTheme(palette ? null : choice);
     });
     inject(DestroyRef).onDestroy(() => {
       document.body.classList.remove('bg-prof');
       document.body.style.removeProperty('--prof-color');
+      overrideTheme(null);
     });
   }
 

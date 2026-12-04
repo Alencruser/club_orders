@@ -20,15 +20,47 @@ export const SITE_THEMES: SiteTheme[] = [
   { id: 'gris-charbon', name: 'Charbon', bg: ['#2e2a28', '#201d1b', '#120f0e'], ribbon: '#4e4844' },
 ];
 export const DEFAULT_THEME = SITE_THEMES[0].id;
+
+// Page Métiers : par métier (nom de la palette, styles.scss :root), « palette » = sa couleur, ou un des thèmes
+export const PROFESSIONS: { key: string; name: string }[] = [
+  { key: 'alchemy', name: 'Alchimie' },
+  { key: 'blacksmithing', name: 'Forge' },
+  { key: 'enchanting', name: 'Enchantement' },
+  { key: 'engineering', name: 'Ingénierie' },
+  { key: 'leatherworking', name: 'Travail du cuir' },
+  { key: 'tailoring', name: 'Couture' },
+  { key: 'cooking', name: 'Cuisine' },
+  { key: 'first-aid', name: 'Secourisme' },
+  { key: 'fishing', name: 'Pêche' },
+  { key: 'mining', name: 'Minage' },
+  { key: 'herbalism', name: 'Herboristerie' },
+  { key: 'skinning', name: 'Dépeçage' },
+];
+export const PALETTE = 'palette';
 const KEY = 'co.theme'; // le dernier thème vu : posé avant la réponse de /api/me (pas d'éclair rouge)
 
-export function applyTheme(id: string | null | undefined) {
-  const theme = SITE_THEMES.some((t) => t.id === id) ? (id as string) : DEFAULT_THEME;
+const valid = (id: string | null | undefined) => (SITE_THEMES.some((t) => t.id === id) ? (id as string) : DEFAULT_THEME);
+let site = DEFAULT_THEME;
+let override: string | null = null;
+function paint() {
+  const theme = override ?? site;
   if (theme === DEFAULT_THEME) delete document.body.dataset['theme'];
   else document.body.dataset['theme'] = theme;
+}
+
+// le thème du site (gardé pour la prochaine visite)
+export function applyTheme(id: string | null | undefined) {
+  site = valid(id);
+  paint();
   try {
-    localStorage.setItem(KEY, theme);
+    localStorage.setItem(KEY, site);
   } catch {}
+}
+
+// un thème posé par une page à la place de celui du site (null : celui du site revient)
+export function overrideTheme(id: string | null) {
+  override = id ? valid(id) : null;
+  paint();
 }
 
 export function savedTheme(): string | null {

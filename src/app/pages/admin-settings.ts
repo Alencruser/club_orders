@@ -3,10 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { ApiService, errorText } from '../core/api.service';
 import { AdminSettings, AdminSettingsValues } from '../core/models';
 import { SessionService } from '../core/session.service';
-import { DEFAULT_THEME, SITE_THEMES, SiteTheme, applyTheme } from '../core/themes';
+import { DEFAULT_THEME, PALETTE, PROFESSIONS, SITE_THEMES, SiteTheme, applyTheme } from '../core/themes';
 import { ToastService } from '../core/toast.service';
 
-type Section = Exclude<keyof AdminSettingsValues, 'site'>;
+type Section = Exclude<keyof AdminSettingsValues, 'site' | 'professionThemes'>;
 
 // One field of a settings block: the bot's key, its label and a hint
 interface Field {
@@ -236,6 +236,7 @@ export class AdminSettingsBlockComponent {
 // « Enregistrer » keeps it for everyone (bot settings.js, section site), leaving without saving puts it back.
 @Component({
   selector: 'app-admin-theme',
+  imports: [FormsModule],
   styles: `
     .themes {
       display: grid;
@@ -272,6 +273,21 @@ export class AdminSettingsBlockComponent {
       width: 70%;
       border: 2px solid var(--frame-ink);
     }
+    .prof-row {
+      display: grid;
+      grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+      gap: 0.6rem;
+      align-items: center;
+      padding: 0.3rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .dot {
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 50%;
+      border: 2px solid var(--frame-ink);
+      box-shadow: 0 0 0 2px var(--frame-gold);
+    }
   `,
   template: `
     <section class="tooltip admin-card">
@@ -299,6 +315,29 @@ export class AdminSettingsBlockComponent {
         <button type="button" class="btn gold" [disabled]="busy() || picked() === saved()" (click)="save()">Enregistrer</button>
         <button type="button" class="btn ghost" [disabled]="busy() || picked() === saved()" (click)="pick(saved())">Annuler</button>
       </div>
+
+      <h2>⚒️ Page Métiers</h2>
+      <p class="muted small">
+        Pour chaque métier : sa couleur (fond et cartes, rubans du thème du site) ou un des thèmes (fond, cartes,
+        rubans et onglets). Le fond reste lisse, les cartes gardent leurs paillettes. Pour voir le résultat, ouvre le
+        métier sur la page Métiers après avoir enregistré.
+      </p>
+      @for (p of professions; track p.key) {
+        <div class="prof-row">
+          <span class="dot" [style.background]="dot(p.key, profs[p.key])"></span>
+          <span>{{ p.name }}</span>
+          <select [ngModel]="profs[p.key]" (ngModelChange)="setProf(p.key, $event)">
+            <option [ngValue]="palette">Couleur du métier</option>
+            @for (t of themes; track t.id) {
+              <option [ngValue]="t.id">{{ t.name }}</option>
+            }
+          </select>
+        </div>
+      }
+      <div class="admin-actions">
+        <button type="button" class="btn gold" [disabled]="busy() || !profsChanged()" (click)="saveProfs()">Enregistrer</button>
+        <button type="button" class="btn ghost" [disabled]="busy() || !profsChanged()" (click)="resetProfs()">Annuler</button>
+      </div>
     </section>
   `,
 })
@@ -312,8 +351,56 @@ export class AdminThemeComponent {
   readonly picked = signal(this.saved());
   readonly busy = signal(false);
 
+  readonly professions = PROFESSIONS;
+  readonly palette = PALETTE;
+  private savedProfs = signal<Record<string, string>>(this.withDefaults(this.session.me()?.professionThemes));
+  profs: Record<string, string> = { ...this.savedProfs() };
+  private tick = signal(0); // profs is a plain object: re-check profsChanged() after each edit
+
   constructor() {
     inject(DestroyRef).onDestroy(() => applyTheme(this.saved()));
+  }
+
+  private withDefaults(v?: Record<string, string>) {
+    return Object.fromEntries(PROFESSIONS.map((p) => [p.key, v?.[p.key] ?? PALETTE]));
+  }
+
+  // the profession's own colour, or the chosen theme's frame colours
+  dot(key: string, choice: string) {
+    const t = SITE_THEMES.find((x) => x.id === choice);
+    return t ? this.swatch(t) : `var(--${key})`;
+  }
+
+  setProf(key: string, value: string) {
+    this.profs[key] = value;
+    this.tick.update((x) => x + 1);
+  }
+
+  profsChanged() {
+    this.tick();
+    const saved = this.savedProfs();
+    return PROFESSIONS.some((p) => this.profs[p.key] !== saved[p.key]);
+  }
+
+  resetProfs() {
+    this.profs = { ...this.savedProfs() };
+    this.tick.update((x) => x + 1);
+  }
+
+  async saveProfs() {
+    this.busy.set(true);
+    try {
+      const all = await this.api.adminSaveSettings('professionThemes', { ...this.profs });
+      const v = this.withDefaults(all.settings.professionThemes);
+      this.savedProfs.set(v);
+      this.profs = { ...v };
+      this.session.me.update((me) => (me ? { ...me, professionThemes: v } : me));
+      this.toast.ok('✅ Thèmes des métiers enregistrés.');
+    } catch (err) {
+      this.toast.error(`❌ ${errorText(err)}`);
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   swatch(t: SiteTheme) {

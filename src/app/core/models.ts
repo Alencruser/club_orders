@@ -12,6 +12,7 @@ export interface Me {
   versions?: MyVersions | null;
   pairing?: boolean; // companion pairing open (bot on PostgreSQL): « Mon compagnon » page
   theme?: string; // site colour theme chosen in /admin (core/themes.ts)
+  professionThemes?: Record<string, string>; // Métiers page, per profession: 'palette' or a theme id
 }
 
 // Companion pairing (bot: pairing.js): a 6-character code, the player's paired PCs
@@ -265,6 +266,7 @@ export interface AdminSettingsValues {
   versions: { minAddon: string; minCompanion: string }; // '' = no minimum
   battletags: { minLevel: number; perCard: number; order: 'joined' | 'name' | 'level' }; // the Discord board
   site: { theme: string }; // core/themes.ts
+  professionThemes: Record<string, string>; // 'palette' or a theme id, per profession (core/themes.ts)
 }
 export interface AdminSettings {
   settings: AdminSettingsValues;
