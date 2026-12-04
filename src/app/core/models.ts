@@ -11,6 +11,7 @@ export interface Me {
   // the player's addon and companion versions (bot: version-nag.js); null: not in the directory
   versions?: MyVersions | null;
   pairing?: boolean; // companion pairing open (bot on PostgreSQL): « Mon compagnon » page
+  theme?: string; // site colour theme chosen in /admin (core/themes.ts)
 }
 
 // Companion pairing (bot: pairing.js): a 6-character code, the player's paired PCs
@@ -263,6 +264,7 @@ export interface AdminSettingsValues {
   activity: { remindBeforeMin: number; expireAfterMin: number };
   versions: { minAddon: string; minCompanion: string }; // '' = no minimum
   battletags: { minLevel: number; perCard: number; order: 'joined' | 'name' | 'level' }; // the Discord board
+  site: { theme: string }; // core/themes.ts
 }
 export interface AdminSettings {
   settings: AdminSettingsValues;

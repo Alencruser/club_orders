@@ -1,10 +1,12 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, errorText } from '../core/api.service';
 import { AdminSettings, AdminSettingsValues } from '../core/models';
+import { SessionService } from '../core/session.service';
+import { DEFAULT_THEME, SITE_THEMES, SiteTheme, applyTheme } from '../core/themes';
 import { ToastService } from '../core/toast.service';
 
-type Section = keyof AdminSettingsValues;
+type Section = Exclude<keyof AdminSettingsValues, 'site'>;
 
 // One field of a settings block: the bot's key, its label and a hint
 interface Field {
@@ -230,13 +232,122 @@ export class AdminSettingsBlockComponent {
   }
 }
 
+// 🎨 Thème du site: the 10 colour themes (core/themes.ts); a click shows it on the whole site right away,
+// « Enregistrer » keeps it for everyone (bot settings.js, section site), leaving without saving puts it back.
+@Component({
+  selector: 'app-admin-theme',
+  styles: `
+    .themes {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+      gap: 0.7rem;
+      margin: 0.6rem 0;
+    }
+    .theme {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding: 0.35rem;
+      border: 3px solid transparent;
+      border-radius: 12px;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      text-align: left;
+      &.on {
+        border-color: var(--frame-gold);
+      }
+    }
+    .swatch {
+      height: 3.6rem;
+      border-radius: 10px;
+      border: 3px solid var(--frame-ink);
+      box-shadow: inset 0 0 0 3px var(--frame-gold), inset 0 0 0 5px var(--frame-ink);
+      padding: 0.7rem 0.6rem;
+    }
+    .swatch-ribbon {
+      display: block;
+      height: 0.8rem;
+      width: 70%;
+      border: 2px solid var(--frame-ink);
+    }
+  `,
+  template: `
+    <section class="tooltip admin-card">
+      <h2>🎨 Thème du site</h2>
+      <p class="muted small">
+        Les couleurs du site pour tout le serveur : fond, cadres, rubans et onglets. Clique pour l’essayer sur tout le
+        site, puis enregistre. La page Métiers garde la couleur du métier choisi.
+      </p>
+      <div class="themes">
+        @for (t of themes; track t.id) {
+          <button type="button" class="theme" [class.on]="picked() === t.id" (click)="pick(t.id)" [attr.aria-pressed]="picked() === t.id">
+            <span class="swatch" [style.background]="swatch(t)">
+              <span class="swatch-ribbon" [style.background]="t.ribbon"></span>
+            </span>
+            <span>
+              {{ t.name }}
+              @if (t.id === saved()) {
+                <span class="muted small">· actuel</span>
+              }
+            </span>
+          </button>
+        }
+      </div>
+      <div class="admin-actions">
+        <button type="button" class="btn gold" [disabled]="busy() || picked() === saved()" (click)="save()">Enregistrer</button>
+        <button type="button" class="btn ghost" [disabled]="busy() || picked() === saved()" (click)="pick(saved())">Annuler</button>
+      </div>
+    </section>
+  `,
+})
+export class AdminThemeComponent {
+  private api = inject(ApiService);
+  private toast = inject(ToastService);
+  private session = inject(SessionService);
+
+  readonly themes = SITE_THEMES;
+  readonly saved = signal(this.session.me()?.theme ?? DEFAULT_THEME);
+  readonly picked = signal(this.saved());
+  readonly busy = signal(false);
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => applyTheme(this.saved()));
+  }
+
+  swatch(t: SiteTheme) {
+    return `radial-gradient(ellipse at 40% 30%, ${t.bg[0]}, ${t.bg[1]} 55%, ${t.bg[2]} 100%)`;
+  }
+
+  pick(id: string) {
+    this.picked.set(id);
+    applyTheme(id);
+  }
+
+  async save() {
+    this.busy.set(true);
+    try {
+      const all = await this.api.adminSaveSettings('site', { theme: this.picked() });
+      this.saved.set(all.settings.site.theme);
+      this.session.me.update((me) => (me ? { ...me, theme: all.settings.site.theme } : me));
+      this.toast.ok('✅ Thème enregistré pour tout le serveur.');
+    } catch (err) {
+      this.toast.error(`❌ ${errorText(err)}`);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}
+
 // ⚙️ Réglages tab of /admin (pages/admin.ts): the settings with no other home. The spies' block is also on top
 // of 🕵️ Espionnage.
 @Component({
   selector: 'app-admin-settings',
-  imports: [AdminSettingsBlockComponent],
+  imports: [AdminSettingsBlockComponent, AdminThemeComponent],
   template: `
     <div class="admin-grid">
+      <app-admin-theme />
       <app-admin-settings-block section="battletags" />
       <app-admin-settings-block section="versions" />
       <app-admin-settings-block section="activity" />

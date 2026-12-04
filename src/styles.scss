@@ -1,5 +1,7 @@
 // Bagarre club · Commandes: WoW tooltip look (dark navy panels, silver borders, gold titles, item
 // quality colors). No Blizzard art or fonts: Cinzel for titles, Alegreya Sans for text.
+@use 'sass:list';
+@use 'sass:map';
 
 :root {
   --bg: #07080d;
@@ -1499,6 +1501,43 @@ body::before {
   background: var(--site-bg);
   background-blend-mode: var(--site-blend, normal);
   pointer-events: none;
+}
+// Thèmes du site, choisis dans /admin (⚙️ Réglages, bot settings.js) : posés sur <body data-theme> par app.ts.
+// Rouge-sang (par défaut) = les valeurs de base ci-dessus et plus bas (:root). Les autres changent le fond
+// (le grain du parchemin en gris, public/grain-metiers.webp, multiplié par leur couleur, comme la page Métiers),
+// le fond moucheté des cadres, l'onglet actif et le ruban des titres.
+$site-themes: (
+  'rouge-bordeaux': (bg: (#6b1830, #4a0f22, #2a0614), tab: #a8264a),
+  'vert-serpentard': (bg: (#1d5a36, #12402a, #082417), tab: #2e8a4e),
+  'vert-jade': (bg: (#165a52, #0e403a, #062420), tab: #1f8a7a),
+  'bleu-saphir': (bg: (#1d3a7a, #122858, #081636), tab: #2f5fc4),
+  'bleu-nuit': (bg: (#1a2a4a, #111c34, #080e1e), tab: #34507e),
+  'violet-arcane': (bg: (#4a1d7a, #331258, #1c0836), tab: #7a3ac4),
+  'violet-amethyste': (bg: (#5e1d6a, #42124c, #24082c), tab: #9a34ac),
+  'gris-acier': (bg: (#3c444e, #2a3038, #171b20), tab: #5e6b7a),
+  'gris-charbon': (bg: (#2e2a28, #201d1b, #120f0e), tab: #4e4844),
+);
+// commun à tous les thèmes : le fond prend leur couleur claire, les titres leur ruban (--ribbon-img)
+body[data-theme]:not([data-theme='rouge-sang']) {
+  --site-bg:
+    linear-gradient(180deg, rgba(7, 8, 13, 0.15), rgba(7, 8, 13, 0.35)),
+    url('/grain-metiers.webp') center / 100% 100% no-repeat,
+    var(--frame-bg-1);
+  --site-blend: normal, multiply, normal;
+}
+body[data-theme]:not([data-theme='rouge-sang']) .theme-forge .tooltip h2,
+body[data-theme]:not([data-theme='rouge-sang']) .theme-forge .tooltip h4 {
+  background-image: var(--ribbon-img);
+}
+@each $id, $t in $site-themes {
+  $bg: map.get($t, bg);
+  body[data-theme='#{$id}'] {
+    --frame-bg-1: #{list.nth($bg, 1)};
+    --frame-bg-2: #{list.nth($bg, 2)};
+    --frame-bg-3: #{list.nth($bg, 3)};
+    --frame-ribbon: #{map.get($t, tab)};
+    --ribbon-img: url('/ribbons/#{$id}.svg'); // public/ribbons : seul celui du thème est chargé
+  }
 }
 // Grimoire, Alchemy recipes: the same parchment in Slytherin green (pages/catalog.ts)
 // GUILD CLUB — Palette des métiers (Guild_Club_Palette_Metiers.css, 03/12/2026) : seule la couleur de base du
@@ -3632,7 +3671,7 @@ $da-texture:
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
   border: 2px solid #1a0b06;
-  background: #c9361d;
+  background: var(--frame-ribbon);
   color: #f7d38a;
   font-size: 0.78rem;
   font-weight: 800;

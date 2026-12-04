@@ -7,6 +7,7 @@ import { CartService } from './core/cart.service';
 import { DataService } from './core/data.service';
 import { OrdersService, refreshOrders } from './core/orders.service';
 import { SessionService } from './core/session.service';
+import { applyTheme, savedTheme } from './core/themes';
 import { ToastService } from './core/toast.service';
 
 const LOGIN_ERRORS: Record<string, string> = {
@@ -265,6 +266,12 @@ export class App {
 
   constructor() {
     this.theme.set(this.themeOf(location.pathname));
+    // colour theme chosen in /admin: the last one seen right away, then the server's one
+    applyTheme(savedTheme());
+    effect(() => {
+      const me = this.session.me();
+      if (me) applyTheme(me.theme);
+    });
     this.router.events.subscribe((e) => {
       if (e instanceof NavigationEnd) {
         this.theme.set(this.themeOf(e.urlAfterRedirects));
