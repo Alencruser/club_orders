@@ -1561,12 +1561,18 @@ body[data-theme]:not([data-theme='rouge-sang']) .theme-forge .tooltip h4 {
 }
 // Le grain du parchemin bordeaux, en gris (public/grain-metiers.webp), multiplié par la couleur du métier
 // (--prof-color, posée par pages/catalog.ts) : même obscurité et même halo que le fond rouge d'origine.
-body.bg-prof {
+// Le fond moucheté des cartes prend la même couleur (claire, puis assombrie comme dans les thèmes).
+// [data-theme] : passe aussi devant le thème du site choisi dans /admin.
+body.bg-prof,
+body.bg-prof[data-theme] {
   --site-bg:
     linear-gradient(180deg, rgba(7, 8, 13, 0.15), rgba(7, 8, 13, 0.35)),
     url('/grain-metiers.webp') center / 100% 100% no-repeat,
     var(--prof-color);
   --site-blend: normal, multiply, normal;
+  --frame-bg-1: var(--prof-color);
+  --frame-bg-2: color-mix(in srgb, var(--prof-color), #000 30%);
+  --frame-bg-3: color-mix(in srgb, var(--prof-color), #000 55%);
 }
 
 // =====================================================================================================
