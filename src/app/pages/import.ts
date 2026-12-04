@@ -9,7 +9,7 @@ import { AddonImportComponent } from '../shared/addon-import';
   imports: [AddonImportComponent, RouterLink],
   template: `
     <div class="page-head">
-      <h1>📤 Importer mon addon</h1>
+      <h1 class="page-banner"><img src="/titles/importer.webp" alt="Importer mon addon" /></h1>
     </div>
     <div class="two-cols">
       <section class="tooltip">

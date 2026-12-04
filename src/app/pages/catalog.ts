@@ -23,7 +23,11 @@ const PROF_ICONS: Record<number, string> = {
   633: 'spell_nature_moonkey', // lockpicking (rogues)
 };
 const LOCKPICKING = 633;
-const ALCHEMY = 171;
+// skill line → colour of the Guild Club palette (styles.scss :root); lockpicking keeps the red background
+const PROFESSION_COLORS: Record<number, string> = {
+  171: 'alchemy', 164: 'blacksmithing', 333: 'enchanting', 202: 'engineering', 165: 'leatherworking', 197: 'tailoring',
+  185: 'cooking', 129: 'first-aid', 356: 'fishing', 186: 'mining', 182: 'herbalism', 393: 'skinning',
+};
 const PAGE = 24;
 
 // « Type » filter: the armor's material or the weapon's kind (item class 4 armor / 2 weapon and its
@@ -100,7 +104,7 @@ function slotGroup(item: { slot: number; c: number | null } | null): string {
   imports: [FormsModule, RecipeCardComponent],
   template: `
     <div class="page-head">
-      <h1>📖 Métiers</h1>
+      <h1 class="page-banner"><img src="/titles/metiers.webp" alt="Mes métiers" /></h1>
     </div>
     <div class="book">
       <nav class="book-index tooltip" aria-label="Métiers">
@@ -438,9 +442,17 @@ export class CatalogPage {
       if (this.session.status() === 'in' && !this.data.catalog() && !this.data.loading())
         this.data.load();
     });
-    // Alchemy recipes: the page's background turns Slytherin green (styles.scss, body.bg-alchimie)
-    effect(() => document.body.classList.toggle('bg-alchimie', this.profession() === ALCHEMY));
-    inject(DestroyRef).onDestroy(() => document.body.classList.remove('bg-alchimie'));
+    // The chosen profession tints the page's background (Guild Club palette, styles.scss: body.bg-prof)
+    effect(() => {
+      const color = PROFESSION_COLORS[this.profession() ?? -1];
+      document.body.classList.toggle('bg-prof', Boolean(color));
+      if (color) document.body.style.setProperty('--prof-color', `var(--${color})`);
+      else document.body.style.removeProperty('--prof-color');
+    });
+    inject(DestroyRef).onDestroy(() => {
+      document.body.classList.remove('bg-prof');
+      document.body.style.removeProperty('--prof-color');
+    });
   }
 
   artisansOf(skill: number) {

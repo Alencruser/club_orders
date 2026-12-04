@@ -15,7 +15,7 @@ const COMPANION_RELEASES = 'https://github.com/Alencruser/wall-of-shame-forever/
   imports: [DatePipe],
   template: `
     <div class="page-head">
-      <h1>🔗 Mon compagnon</h1>
+      <h1 class="page-banner"><img src="/titles/compagnon.webp" alt="Mon compagnon" /></h1>
     </div>
     @if (!session.me()?.pairing) {
       <section class="tooltip">

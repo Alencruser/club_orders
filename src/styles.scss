@@ -1497,14 +1497,37 @@ body::before {
   inset: 0;
   z-index: -1;
   background: var(--site-bg);
+  background-blend-mode: var(--site-blend, normal);
   pointer-events: none;
 }
 // Grimoire, Alchemy recipes: the same parchment in Slytherin green (pages/catalog.ts)
-body.bg-alchimie {
+// GUILD CLUB — Palette des métiers (Guild_Club_Palette_Metiers.css, 03/12/2026) : seule la couleur de base du
+// fond change avec le métier choisi sur la page Métiers ; le dégradé sombre, le grain et les dorures restent.
+:root {
+  /* Fabrication / Crafting */
+  --alchemy: #174d36; /* Alchimie — Vert émeraude */
+  --blacksmithing: #414952; /* Forge — Gris acier */
+  --enchanting: #873d68; /* Enchantement — Rose arcanique */
+  --engineering: #8c6b20; /* Ingénierie — Jaune moutarde */
+  --leatherworking: #69432b; /* Travail du cuir — Marron cognac */
+  --tailoring: #59366e; /* Couture — Violet royal */
+  /* Secondaires / Secondary */
+  --cooking: #994b23; /* Cuisine — Orange terre cuite */
+  --first-aid: #762b35; /* Secourisme — Rouge carmin */
+  --fishing: #245a68; /* Pêche — Bleu océan */
+  /* Récolte / Gathering */
+  --mining: #45404a; /* Minage — Gris ardoise */
+  --herbalism: #52632c; /* Herboristerie — Vert olive */
+  --skinning: #826447; /* Dépeçage — Brun fauve */
+}
+// Le grain du parchemin bordeaux, en gris (public/grain-metiers.webp), multiplié par la couleur du métier
+// (--prof-color, posée par pages/catalog.ts) : même obscurité et même halo que le fond rouge d'origine.
+body.bg-prof {
   --site-bg:
     linear-gradient(180deg, rgba(7, 8, 13, 0.15), rgba(7, 8, 13, 0.35)),
-    url('/serpentard-nuit.webp') center / 100% 100% no-repeat,
-    var(--bg);
+    url('/grain-metiers.webp') center / 100% 100% no-repeat,
+    var(--prof-color);
+  --site-blend: normal, multiply, normal;
 }
 
 // =====================================================================================================
@@ -3848,9 +3871,10 @@ body.bg-alchimie .theme-forge .card.tooltip:hover {
   a {
     align-self: flex-start;
   }
+  // bannières de même largeur : leurs cadres s'alignent (les décors qui dépassent changent la hauteur)
   img {
-    width: auto;
-    height: 46px;
+    width: 220px;
+    height: auto;
   }
   .nav-text {
     padding: 0.45rem 0.9rem;
@@ -3898,7 +3922,21 @@ body.bg-alchimie .theme-forge .card.tooltip:hover {
 // the ☰ menu on the site's own background (--site-bg), not the iron plates: it follows the page and a future theme
 .drawer {
   background: var(--site-bg);
+  background-blend-mode: var(--site-blend, normal);
   box-shadow:
     inset -2px 0 0 #a87b2a,
     6px 0 24px rgba(0, 0, 0, 0.7);
+}
+// page titles: the new banners (03/12/2026) at one width, so their frames line up whatever sticks out
+h1.page-banner img,
+.page-head h1.page-banner img,
+.theme-forge .page-head h1.page-banner img {
+  width: min(100%, 340px);
+  height: auto;
+}
+@media (max-width: 900px) {
+  h1.page-banner img,
+  .page-head h1.page-banner img {
+    width: min(100%, 270px);
+  }
 }
