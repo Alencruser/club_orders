@@ -2929,17 +2929,23 @@ h1.page-banner,
 $da-frame-shadow:
   inset 0 0 0 7px #f0c46e,
   inset 0 0 0 12px #1a0b06,
-  inset 0 0 70px rgba(20, 2, 0, 0.65),
   0 0 0 2px rgba(240, 196, 110, 0.35),
   0 12px 26px rgba(0, 0, 0, 0.6);
 
 // yellow strokes in the top-right corner: faint everywhere (they crossed the text), the same on every frame
 $da-strokes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='70' viewBox='0 0 90 70'%3E %3Cg stroke='%23f0a040' stroke-width='4' stroke-linecap='round' opacity='.2'%3E %3Cline x1='20' y1='12' x2='36' y2='30'/%3E%3Cline x1='44' y1='4' x2='48' y2='24'/%3E%3Cline x1='70' y1='8' x2='60' y2='28'/%3E %3Cline x1='8' y1='42' x2='28' y2='44'/%3E%3C/g%3E%3C/svg%3E") right 26px top 14px / 72px 56px no-repeat;
+// Le grain des cadres : deux tuiles fixes (public/grain-cadre-*.webp), rendues une fois depuis les anciens bruits
+// SVG feTurbulence (même aspect), que le navigateur recalculait sur chaque cadre : beaucoup plus léger à dessiner.
 $da-noise:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E %3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='7' stitchTiles='stitch'/%3E %3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.62 0 0 0 0 0.38 10 0 0 0 -6.95'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.45'/%3E%3C/feComponentTransfer%3E%3C/filter%3E %3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E %3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='4' seed='3' stitchTiles='stitch'/%3E %3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 -0.45'/%3E%3C/filter%3E %3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+    url('/grain-cadre-fin.webp') 0 0 / 260px 260px,
+    url('/grain-cadre-taches.webp') 0 0 / 300px 300px;
+// Le halo sombre des bords, en dégradés (même effet que l'ancienne ombre intérieure floue de 70 px, sans flou à calculer)
+$da-vignette:
+    linear-gradient(90deg, rgba(20, 2, 0, 0.5), rgba(20, 2, 0, 0) 70px, rgba(20, 2, 0, 0) calc(100% - 70px), rgba(20, 2, 0, 0.5)),
+    linear-gradient(180deg, rgba(20, 2, 0, 0.5), rgba(20, 2, 0, 0) 70px, rgba(20, 2, 0, 0) calc(100% - 70px), rgba(20, 2, 0, 0.5));
 $da-texture:
     $da-noise,
+    $da-vignette,
     radial-gradient(ellipse at 40% 30%, #7e2214, #5a140b 55%, #3a0906 100%);
 
 .theme-forge .tooltip,
@@ -3939,4 +3945,29 @@ h1.page-banner img,
   .page-head h1.page-banner img {
     width: min(100%, 270px);
   }
+}
+
+// =====================================================================================================
+// Fluidité du défilement (04/12/2026)
+// =====================================================================================================
+// le fond fixe et la barre du haut sur leur propre couche : le défilement ne les fait plus redessiner
+body::before {
+  will-change: transform;
+}
+.topbar {
+  will-change: transform;
+}
+// fiches en liste (recettes, commandes, panier, retours) : ombre extérieure plus courte (moins de flou à
+// calculer), et pas dessinées tant qu'elles sont hors de l'écran
+.theme-forge .card.tooltip,
+.theme-forge .order.tooltip,
+.theme-forge .cart-line.tooltip,
+.theme-forge .feedback.tooltip {
+  box-shadow:
+    inset 0 0 0 7px #f0c46e,
+    inset 0 0 0 12px #1a0b06,
+    0 0 0 2px rgba(240, 196, 110, 0.35),
+    0 6px 12px rgba(0, 0, 0, 0.55);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
 }
