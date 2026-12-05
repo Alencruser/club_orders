@@ -107,24 +107,31 @@ p {
 .q5 {
   color: #ff8000;
 }
-// bordure d’icône d’objet à la couleur de sa qualité (Armurerie, et toute page qui montre des icônes)
+// bordure d’icône d’objet à la couleur de sa qualité (Armurerie, et toute page qui montre des icônes) ; --qb sert
+// aux composants dont la règle d’icône est plus précise (encapsulation Angular) : border-color: var(--qb, …)
 .qb0 {
-  border-color: #9d9d9d !important;
+  --qb: #9d9d9d;
+  border-color: var(--qb);
 }
 .qb1 {
-  border-color: #fff !important;
+  --qb: #fff;
+  border-color: var(--qb);
 }
 .qb2 {
-  border-color: #1eff00 !important;
+  --qb: #1eff00;
+  border-color: var(--qb);
 }
 .qb3 {
-  border-color: #3d9bff !important;
+  --qb: #3d9bff;
+  border-color: var(--qb);
 }
 .qb4 {
-  border-color: #b964ff !important;
+  --qb: #b964ff;
+  border-color: var(--qb);
 }
 .qb5 {
-  border-color: #ff8000 !important;
+  --qb: #ff8000;
+  border-color: var(--qb);
 }
 .q {
   color: var(--gold);

@@ -81,7 +81,7 @@
   width: 46px;
   height: 46px;
   border-radius: 8px;
-  border: 2px solid #555;
+  border: 2px solid var(--qb, #555); // couleur de qualité : .qb0 à .qb5 (styles.scss)
   box-shadow: 0 0 0 2px #1a0b06;
   background: #120806 center / cover;
 }
