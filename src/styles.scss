@@ -107,6 +107,25 @@ p {
 .q5 {
   color: #ff8000;
 }
+// bordure d’icône d’objet à la couleur de sa qualité (Armurerie, et toute page qui montre des icônes)
+.qb0 {
+  border-color: #9d9d9d !important;
+}
+.qb1 {
+  border-color: #fff !important;
+}
+.qb2 {
+  border-color: #1eff00 !important;
+}
+.qb3 {
+  border-color: #3d9bff !important;
+}
+.qb4 {
+  border-color: #b964ff !important;
+}
+.qb5 {
+  border-color: #ff8000 !important;
+}
 .q {
   color: var(--gold);
 }

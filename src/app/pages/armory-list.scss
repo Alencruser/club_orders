@@ -1,0 +1,128 @@
+// Armurerie (pages/armory.ts) : la liste des persos (filtres, cartes)
+.arm-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+.arm-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+  min-width: 0;
+}
+.arm-filters input {
+  width: 220px;
+  max-width: 100%;
+}
+.arm-cards {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  margin-top: 1rem;
+}
+.arm-card {
+  gap: 0.6rem;
+}
+.arm-card.known {
+  cursor: pointer;
+}
+.arm-card.known:focus-visible {
+  outline: 3px solid #f7d38a;
+  outline-offset: 2px;
+}
+.arm-card.unknown {
+  opacity: 0.55;
+}
+.arm-crest {
+  width: 44px;
+  height: 44px;
+  border: 2px solid #1a0b06;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px rgba(240, 196, 110, 0.5);
+}
+.arm-card h3 {
+  font-family: 'Sansita', Georgia, serif !important;
+  font-size: 1.25rem !important;
+  text-shadow: 1px 1px 0 #1a0b06;
+}
+.arm-level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  font-family: 'Sansita', Georgia, serif;
+  font-weight: 800;
+  font-size: 1.7rem;
+  color: #f7d38a;
+  -webkit-text-stroke: 4px #1a0b06;
+  paint-order: stroke fill;
+}
+.arm-level small {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  -webkit-text-stroke: 0;
+  font-family: 'Alegreya Sans', system-ui, sans-serif;
+}
+.arm-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 0;
+  font-size: 0.92rem;
+}
+.arm-facts dt {
+  color: var(--gold);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  align-self: center;
+}
+.arm-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.arm-seen {
+  margin: 0;
+  color: #d8b98a;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.who img {
+  width: 30px;
+  height: 30px;
+  border: 2px solid #1a0b06;
+  border-radius: 6px;
+}
+.who b {
+  font-family: 'Sansita', Georgia, serif;
+  font-size: 1.08rem;
+  text-shadow: 1px 1px 0 #1a0b06;
+}
+.lvl {
+  font-family: 'Sansita', Georgia, serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: #f7d38a;
+}
+.soft {
+  color: #d8b98a;
+}
+.me {
+  font-size: 0.7rem;
+  background: var(--gold);
+  color: #1a0b06;
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-left: 6px;
+  font-weight: 700;
+}

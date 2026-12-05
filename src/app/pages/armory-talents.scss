@@ -1,0 +1,164 @@
+// Armurerie (pages/armory.ts) : l’onglet Talents et la bulle des objets et talents
+.trees {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.tree {
+  background: rgba(26, 11, 6, 0.55);
+  border: 2px solid rgba(240, 196, 110, 0.22);
+  border-radius: 16px;
+  padding: 12px 12px 16px;
+  min-width: 0;
+}
+.tree header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tree h3 {
+  margin: 0;
+  font-family: Metamorphous, Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: var(--gold);
+}
+.tree .pts {
+  margin-left: auto;
+  font-family: 'Sansita', Georgia, serif;
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: #f7d38a;
+  -webkit-text-stroke: 4px #1a0b06;
+  paint-order: stroke fill;
+}
+.grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 8px;
+  justify-items: center;
+}
+.link {
+  position: absolute;
+  background: #6b6b6b;
+  box-shadow: 0 0 0 1px #1a0b06;
+  pointer-events: none;
+}
+.link.on {
+  background: var(--gold);
+}
+.link.down::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #6b6b6b;
+  border-bottom: 0;
+}
+.link.down.on::after {
+  border-top-color: var(--gold);
+}
+.talent {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 2px solid #6b6b6b;
+  box-shadow: 0 0 0 2px #1a0b06;
+  background: #111 center / cover;
+}
+.talent.none {
+  filter: grayscale(1) brightness(0.55);
+}
+.talent.some {
+  border-color: #1eff00;
+}
+.talent.max {
+  border-color: var(--gold);
+}
+.talent:focus-visible {
+  outline: 3px solid #f7d38a;
+  outline-offset: 2px;
+}
+.talent .rk {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  font-size: 0.72rem;
+  line-height: 1;
+  font-weight: 700;
+  background: #1a0b06;
+  color: #1eff00;
+  border: 1px solid #555;
+  border-radius: 6px;
+  padding: 2px 4px;
+  font-variant-numeric: tabular-nums;
+}
+.talent.max .rk {
+  color: #f7d38a;
+}
+.talent.none .rk {
+  color: #bbb;
+}
+.spacer {
+  width: 44px;
+  height: 44px;
+}
+.total {
+  margin-top: 16px;
+  text-align: center;
+  font-family: 'Sansita', Georgia, serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #f7d38a;
+  text-shadow: 2px 2px 0 #1a0b06;
+}
+.wtip {
+  position: fixed;
+  z-index: 60;
+  max-width: 330px;
+  background: #0b0d1c;
+  border: 1px solid #c9b37e;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px #000,
+    0 8px 22px rgba(0, 0, 0, 0.7);
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #fff;
+  pointer-events: none;
+}
+.wtip .tt-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.wtip .crafted {
+  margin-top: 6px;
+  color: #ffd100;
+  font-style: italic;
+}
+.wtip .hint {
+  margin-top: 6px;
+  color: #9d9d9d;
+  font-size: 12px;
+}
+.wtip .rank {
+  color: #ffd100;
+}
+
+@media (max-width: 900px) {
+  .trees {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid {
+    max-width: 260px;
+    margin: 0 auto;
+  }
+}

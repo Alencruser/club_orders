@@ -1,0 +1,269 @@
+// Armurerie (pages/armory.ts) : la fenêtre d’un perso et sa fiche (équipement, niveau d’objet moyen, caractéristiques)
+.arm-modal {
+  width: min(1120px, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+}
+.arm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.1rem;
+}
+.arm-head h2 {
+  margin-bottom: 0 !important;
+}
+.arm-meta {
+  color: var(--gold);
+  font-family: 'Sansita', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  text-shadow: 2px 2px 0 #1a0b06;
+}
+.arm-close {
+  margin-left: auto;
+}
+.arm-tabs {
+  margin: 1rem 0 1.2rem;
+}
+/* Fiche : 3 colonnes. Ligne 1 les armes (main droite, main gauche, à distance / relique), ligne 2 vide
+   (un petit écart), puis l'équipement de la ligne 3 à 10 (--r), l'ilvl moyen au centre à partir des
+   épaules, les caractéristiques dessous, 3 par ligne. */
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 300px) minmax(0, 1fr);
+  column-gap: 22px;
+  row-gap: 8px;
+  align-items: start;
+}
+.cell {
+  min-width: 0;
+}
+.left {
+  grid-area: var(--r) / 1;
+}
+.right {
+  grid-area: var(--r) / 3;
+}
+.w0 {
+  grid-area: 1 / 1;
+}
+.w1 {
+  grid-area: 1 / 2;
+}
+.w2 {
+  grid-area: 1 / 3;
+}
+.mirror .slot {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  background: rgba(26, 11, 6, 0.5);
+  border: 2px solid rgba(240, 196, 110, 0.15);
+  border-radius: 12px;
+  padding: 5px 8px;
+}
+.slot.filled {
+  cursor: pointer;
+}
+.slot.filled:hover,
+.slot.filled:focus-visible {
+  border-color: rgba(240, 196, 110, 0.55);
+  outline: none;
+}
+.slot .ic {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  border: 2px solid #555;
+  box-shadow: 0 0 0 2px #1a0b06;
+  background: #120806 center / cover;
+}
+.slot .txt {
+  min-width: 0;
+}
+.slot .nm {
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-shadow: 1px 1px 0 #1a0b06;
+}
+.slot .il {
+  font-size: 0.8rem;
+  color: #d8b98a;
+}
+.slot .en {
+  font-size: 0.78rem;
+  color: #1eff00;
+}
+.slot.empty .ic {
+  border: 2px dashed rgba(240, 196, 110, 0.35);
+  box-shadow: none;
+  background: rgba(0, 0, 0, 0.25);
+}
+.slot.empty .nm {
+  color: rgba(246, 222, 176, 0.5);
+  font-weight: 500;
+  font-style: italic;
+}
+.crest {
+  grid-area: 5 / 2 / span 3;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px 12px;
+  border-radius: 18px;
+  background: radial-gradient(
+    circle at 50% 38%,
+    rgba(240, 196, 110, 0.22),
+    rgba(26, 11, 6, 0.6) 65%
+  );
+  border: 2px solid rgba(240, 196, 110, 0.3);
+}
+.crest img {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 4px solid #1a0b06;
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 26px rgba(240, 160, 64, 0.5);
+}
+.crest .big {
+  font-family: 'Sansita', Georgia, serif;
+  font-weight: 800;
+  font-size: 2.1rem;
+  line-height: 1;
+  color: #f7d38a;
+  -webkit-text-stroke: 5px #1a0b06;
+  paint-order: stroke fill;
+}
+.crest .cap {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.stats {
+  grid-area: 11 / 1 / auto / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+  margin-top: 14px;
+}
+.stats section {
+  background: rgba(26, 11, 6, 0.55);
+  border: 2px solid rgba(240, 196, 110, 0.2);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.stats h3 {
+  margin: 0 0 4px;
+  font-family: Metamorphous, Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--gold);
+}
+.stats section,
+.stats dt {
+  text-align: left;
+}
+.stats dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 10px;
+  margin: 0;
+  font-size: 0.92rem;
+}
+.stats dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #f7d38a;
+  text-align: right;
+}
+.stats dd i {
+  color: #1eff00;
+  font-style: normal;
+  font-weight: 500;
+  margin-left: 4px;
+}
+.more {
+  grid-column: 1 / -1;
+  justify-self: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--gold);
+  background: none;
+  border: 2px dashed rgba(240, 196, 110, 0.45);
+  border-radius: 999px;
+  padding: 4px 14px;
+  cursor: pointer;
+}
+.more:hover,
+.more:focus-visible {
+  border-style: solid;
+  color: #f7d38a;
+  outline: none;
+}
+.updated {
+  grid-area: 12 / 1 / auto / -1;
+  color: #d8b98a;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  /* 2 colonnes : armes sur 2 lignes, équipement gauche / droite, puis l'ilvl, les caractéristiques par 2 */
+  .sheet {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .right {
+    grid-column: 2;
+  }
+  .w2 {
+    grid-area: 2 / 1;
+  }
+  .crest {
+    grid-area: 11 / 1 / auto / -1;
+    margin-top: 14px;
+  }
+  .stats {
+    grid-row: 12;
+    grid-template-columns: 1fr 1fr;
+  }
+  .updated {
+    grid-row: 13;
+  }
+  .w2 .slot {
+    flex-direction: row;
+    text-align: left;
+  }
+}
+
+@media (max-width: 560px) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* 1 colonne : tout dans l'ordre de la page (armes, ilvl, gauche, droite, caractéristiques) */
+  .sheet > * {
+    grid-area: auto / 1;
+  }
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mirror .slot {
+    flex-direction: row;
+    text-align: left;
+  }
+}
