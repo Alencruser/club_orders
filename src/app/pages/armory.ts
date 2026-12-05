@@ -258,19 +258,40 @@ function ago(at: number | null) {
     .arm-tabs {
       margin: 1rem 0 1.2rem;
     }
+    /* Fiche : 3 colonnes. Ligne 1 les armes (main droite, main gauche, à distance / relique), ligne 2 vide
+       (un petit écart), puis l'équipement de la ligne 3 à 10 (--r), l'ilvl moyen au centre à partir des
+       épaules, les caractéristiques dessous, 3 par ligne. */
     .sheet {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(250px, 300px) minmax(0, 1fr);
-      gap: 22px;
+      column-gap: 22px;
+      row-gap: 8px;
       align-items: start;
     }
-    .col {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .cell {
       min-width: 0;
     }
-    .col.right .slot {
+    .cell.left {
+      grid-column: 1;
+      grid-row: var(--r);
+    }
+    .cell.right {
+      grid-column: 3;
+      grid-row: var(--r);
+    }
+    .cell.w0 {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .cell.w1 {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .cell.w2 {
+      grid-column: 3;
+      grid-row: 1;
+    }
+    .mirror .slot {
       flex-direction: row-reverse;
       text-align: right;
     }
@@ -346,16 +367,14 @@ function ago(at: number | null) {
     .qb5 {
       border-color: #ff8000 !important;
     }
-    .center {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
     .crest {
+      grid-column: 2;
+      grid-row: 5 / span 3;
+      align-self: stretch;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       padding: 18px 12px;
       border-radius: 18px;
@@ -391,9 +410,13 @@ function ago(at: number | null) {
       color: var(--gold);
     }
     .stats {
-      display: flex;
-      flex-direction: column;
+      grid-column: 1 / -1;
+      grid-row: 11;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
+      align-items: start;
+      margin-top: 14px;
     }
     .stats section {
       background: rgba(26, 11, 6, 0.55);
@@ -433,7 +456,8 @@ function ago(at: number | null) {
       margin-left: 4px;
     }
     .more {
-      align-self: center;
+      grid-column: 1 / -1;
+      justify-self: center;
       font-weight: 700;
       font-size: 0.9rem;
       color: var(--gold);
@@ -449,14 +473,9 @@ function ago(at: number | null) {
       color: #f7d38a;
       outline: none;
     }
-    .weapons {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
     .updated {
       grid-column: 1 / -1;
+      grid-row: 12;
       color: #d8b98a;
       font-size: 0.85rem;
       text-align: center;
@@ -615,12 +634,35 @@ function ago(at: number | null) {
       color: #ffd100;
     }
     @media (max-width: 900px) {
+      /* 2 colonnes : armes sur 2 lignes, équipement gauche / droite, puis l'ilvl, les caractéristiques par 2 */
       .sheet {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       }
-      .center {
+      .cell.right {
+        grid-column: 2;
+      }
+      .cell.w1 {
+        grid-column: 2;
+      }
+      .cell.w2 {
+        grid-column: 1;
+        grid-row: 2;
+      }
+      .cell.w2.mirror .slot {
+        flex-direction: row;
+        text-align: left;
+      }
+      .crest {
         grid-column: 1 / -1;
-        order: -1;
+        grid-row: 11;
+        margin-top: 14px;
+      }
+      .stats {
+        grid-row: 12;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .updated {
+        grid-row: 13;
       }
       .trees {
         grid-template-columns: minmax(0, 1fr);
@@ -634,12 +676,25 @@ function ago(at: number | null) {
       .sheet {
         grid-template-columns: minmax(0, 1fr);
       }
-      .col.right .slot {
+      /* 1 colonne : tout dans l'ordre de la page (armes, ilvl, gauche, droite, caractéristiques) */
+      .cell.left,
+      .cell.right,
+      .cell.w0,
+      .cell.w1,
+      .cell.w2,
+      .crest,
+      .stats,
+      .updated {
+        grid-column: 1;
+        grid-row: auto;
+      }
+      .stats {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .mirror .slot,
+      .cell.w2.mirror .slot {
         flex-direction: row;
         text-align: left;
-      }
-      .weapons {
-        grid-template-columns: minmax(0, 1fr);
       }
     }
   `,
@@ -796,67 +851,65 @@ function ago(at: number | null) {
           } @else if (detail(); as d) {
             @if (tab() === 'sheet') {
               <div class="sheet">
-                <div class="col left">
-                  @for (s of left; track s) {
+                @for (s of weapons; track s; let i = $index) {
+                  <div class="cell w{{ i }}" [class.mirror]="i === 2">
                     <ng-container *ngTemplateOutlet="slotTpl; context: { $implicit: s }" />
-                  }
-                </div>
-                <div class="center">
-                  <div class="crest">
-                    <img [src]="classIcon(d.class)" alt="" />
-                    <span class="big">{{ d.ilvl !== null ? fmt(d.ilvl, 1) : '—' }}</span>
-                    <span class="cap">niveau d’objet moyen</span>
                   </div>
-                  <div class="stats">
-                    @for (b of firstBlocks(); track b.title) {
-                      <section>
-                        <h3>{{ b.title }}</h3>
-                        <dl>
-                          @for (r of b.rows; track r[0]) {
-                            <dt>{{ r[0] }}</dt>
-                            <dd>
-                              {{ r[1] }}
-                              @if (r[2]) {
-                                <i>({{ r[2] }})</i>
-                              }
-                            </dd>
-                          }
-                        </dl>
-                      </section>
-                    }
-                    @if (otherBlocks().length) {
-                      <button
-                        type="button"
-                        class="more"
-                        [attr.aria-expanded]="showAll()"
-                        (click)="showAll.set(!showAll())"
-                      >
-                        {{ showAll() ? 'Masquer' : 'Tout afficher (' + otherTitles() + ')' }}
-                      </button>
-                      @if (showAll()) {
-                        @for (b of otherBlocks(); track b.title) {
-                          <section>
-                            <h3>{{ b.title }}</h3>
-                            <dl>
-                              @for (r of b.rows; track r[0]) {
-                                <dt>{{ r[0] }}</dt>
-                                <dd>{{ r[1] }}</dd>
-                              }
-                            </dl>
-                          </section>
+                }
+                <div class="crest">
+                  <img [src]="classIcon(d.class)" alt="" />
+                  <span class="big">{{ d.ilvl !== null ? fmt(d.ilvl, 1) : '—' }}</span>
+                  <span class="cap">niveau d’objet moyen</span>
+                </div>
+                @for (s of left; track s; let i = $index) {
+                  <div class="cell left" [style.--r]="i + 3">
+                    <ng-container *ngTemplateOutlet="slotTpl; context: { $implicit: s }" />
+                  </div>
+                }
+                @for (s of right; track s; let i = $index) {
+                  <div class="cell right mirror" [style.--r]="i + 3">
+                    <ng-container *ngTemplateOutlet="slotTpl; context: { $implicit: s }" />
+                  </div>
+                }
+                <div class="stats">
+                  @for (b of firstBlocks(); track b.title) {
+                    <section>
+                      <h3>{{ b.title }}</h3>
+                      <dl>
+                        @for (r of b.rows; track r[0]) {
+                          <dt>{{ r[0] }}</dt>
+                          <dd>
+                            {{ r[1] }}
+                            @if (r[2]) {
+                              <i>({{ r[2] }})</i>
+                            }
+                          </dd>
                         }
+                      </dl>
+                    </section>
+                  }
+                  @if (otherBlocks().length) {
+                    <button
+                      type="button"
+                      class="more"
+                      [attr.aria-expanded]="showAll()"
+                      (click)="showAll.set(!showAll())"
+                    >
+                      {{ showAll() ? 'Masquer' : 'Tout afficher (' + otherTitles() + ')' }}
+                    </button>
+                    @if (showAll()) {
+                      @for (b of otherBlocks(); track b.title) {
+                        <section>
+                          <h3>{{ b.title }}</h3>
+                          <dl>
+                            @for (r of b.rows; track r[0]) {
+                              <dt>{{ r[0] }}</dt>
+                              <dd>{{ r[1] }}</dd>
+                            }
+                          </dl>
+                        </section>
                       }
                     }
-                  </div>
-                </div>
-                <div class="col right">
-                  @for (s of right; track s) {
-                    <ng-container *ngTemplateOutlet="slotTpl; context: { $implicit: s }" />
-                  }
-                </div>
-                <div class="weapons">
-                  @for (s of weapons; track s) {
-                    <ng-container *ngTemplateOutlet="slotTpl; context: { $implicit: s }" />
                   }
                 </div>
                 <p class="updated">
