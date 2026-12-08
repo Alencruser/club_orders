@@ -19,7 +19,10 @@ import { AddonImportComponent } from '../shared/addon-import';
       <aside class="tooltip">
         <h2>Comment faire</h2>
         <ol class="small">
-          <li>En jeu, ouvre <b>une fois chaque fenêtre de métier</b> (l’addon lit tes recettes à ce moment-là).</li>
+          <li>
+            En jeu, connecte-toi avec l’addon (il relève ton équipement et tes talents pour l’Armurerie), puis ouvre
+            <b>une fois chaque fenêtre de métier</b> (il lit tes recettes à ce moment-là).
+          </li>
           <li>Tape <b>/reload</b> (ou déconnecte-toi) : le jeu écrit le fichier.</li>
           <li>
             Le fichier est dans le dossier <b>SavedVariables</b> de ton compte. Sur Windows, avec l’installation
@@ -64,15 +67,17 @@ import { AddonImportComponent } from '../shared/addon-import';
           </ul>
         </details>
         <p class="small">
-          🔒 Seuls tes métiers et tes recettes sont envoyés. Le reste du fichier ne quitte pas ton PC.
+          🔒 Seuls tes métiers, tes recettes, ton équipement, tes talents et ton battletag sont envoyés. Le reste du
+          fichier ne quitte pas ton PC.
         </p>
         <p class="small">
-          🔁 Tu apprends de nouvelles recettes ? Refais l’import : la page Métiers n’est à jour qu’à ce moment-là. Avec
-          le compagnon, c’est automatique.
+          🔗 Tes persos sont reliés à ton compte à l’enregistrement, et ton battletag aussi si tu n’en as pas encore.
+          Ce qui est déjà à jour n’est pas réenregistré.
         </p>
         <p class="small">
-          Un perso pas encore relié à ton compte attend qu’un admin le valide dans l’Annuaire. Tes commandes, tu les
-          vois dans <a routerLink="/atelier">Mon atelier</a>, même sans compagnon.
+          🔁 Nouvelles recettes, nouvel équipement ? Refais l’import : le Grimoire et l’Armurerie ne sont à jour qu’à ce
+          moment-là. Avec le compagnon, c’est automatique. Tes commandes, tu les vois dans
+          <a routerLink="/atelier">Mon atelier</a>, même sans compagnon.
         </p>
       </aside>
     </div>

@@ -3,12 +3,27 @@ import { ApiService, errorText } from '../core/api.service';
 import { AddonImportRow } from '../core/models';
 import { classColor } from './ui';
 
-// Only what the bot needs from the addon's SavedVariables file: the professions table and the
-// professions readings of the outbox ("2|P|…", for each character's class and level). The rest of the
-// file (the companion's connection code, deaths, bank…) never leaves the player's computer.
+// Only what the bot needs from the addon's SavedVariables file: the professions table, the professions
+// readings of the outbox ("2|P|…", for each character's class, level and battletag) and the armory readings
+// ("2|G|…": gear, stats, talents). The rest of the file (the companion's connection code, deaths, bank…)
+// never leaves the player's computer.
 export function slimAddonFile(text: string): string | null {
+  if (!/WallOfShameForeverDB\s*=/.test(text)) return null;
+  const quoted = (kind: string) => text.match(new RegExp(`"2\\|${kind}\\|(?:[^"\\\\\\n]|\\\\.)*"`, 'g')) ?? [];
+  // professions readings down to id, name, realm, guild, level, class, time and battletag: no recipes (in the table)
+  const payloads = [
+    ...quoted('P').map((p) => `"${p.slice(1, -1).split('|').slice(0, 10).join('|')}|"`),
+    ...quoted('G'),
+  ];
+  const table = professionsTable(text);
+  if (table === null && !quoted('G').length) return null;
+  return `WallOfShameForeverDB = {\n["professions"] = ${table ?? '{}'},\n["outbox"] = {\n${payloads.join(',\n')}\n},\n}\n`;
+}
+
+// The « ["professions"] = { … } » table of the file, or null
+function professionsTable(text: string): string | null {
   const start = text.indexOf('["professions"] = {');
-  if (start < 0 || !/WallOfShameForeverDB\s*=/.test(text)) return null;
+  if (start < 0) return null;
   const open = text.indexOf('{', start);
   let depth = 0;
   let inString = false;
@@ -28,15 +43,13 @@ export function slimAddonFile(text: string): string | null {
     else if (c === '}' && --depth === 0) break;
   }
   if (depth !== 0) return null;
-  // readings kept down to id, name, realm, guild, level, class and time: no battletag, no recipes (in the table)
-  const payloads = (text.match(/"2\|P\|(?:[^"\\\n]|\\.)*"/g) ?? []).map((p) => `"${p.slice(1, -1).split('|').slice(0, 9).join('|')}||"`);
-  return `WallOfShameForeverDB = {\n["professions"] = ${text.slice(open, i + 1)},\n["outbox"] = {\n${payloads.join(',\n')}\n},\n}\n`;
+  return text.slice(open, i + 1);
 }
 
 const STATUS: Record<AddonImportRow['status'], { icon: string; text: string }> = {
-  mine: { icon: '✅', text: 'à toi : ajouté aux Métiers à l’enregistrement' },
-  link: { icon: '🔗', text: 'sera relié à ce joueur et ajouté aux Métiers' },
-  pending: { icon: '⏳', text: 'pas encore relié à toi : un admin devra le valider dans l’Annuaire' },
+  mine: { icon: '✅', text: 'déjà relié à ce compte' },
+  link: { icon: '🔗', text: 'sera relié à ce compte' },
+  pending: { icon: '⏳', text: 'en attente d’un admin' },
   other: { icon: '⛔', text: 'relié à un autre joueur : ignoré' },
   trashed: { icon: '🪦', text: 'à la corbeille : ignoré' },
 };
@@ -111,24 +124,49 @@ const STATUS: Record<AddonImportRow['status'], { icon: string; text: string }> =
             @if (r.level) {
               <span class="muted small"> niv. {{ r.level }}</span>
             }
-            <div class="small">
-              @for (p of r.professions; track p.name; let last = $last) {
-                {{ p.name }} {{ p.level ?? '?' }}/{{ p.max ?? '?' }}
-                @if (p.recipes !== null) {
-                  ({{ p.recipes }} recette(s))
+            @if (r.professions.length) {
+              <div class="small">
+                📖 Grimoire :
+                @for (p of r.professions; track p.name; let last = $last) {
+                  {{ p.name }} {{ p.level ?? '?' }}/{{ p.max ?? '?' }}
+                  @if (p.recipes !== null) {
+                    ({{ p.recipes }} recette(s))
+                  }
+                  @if (!last) {
+                    ·
+                  }
                 }
-                @if (!last) {
-                  ·
+                @if (r.grimoire === 'same') {
+                  <span class="muted">· déjà à jour</span>
                 }
-              }
-            </div>
+              </div>
+            }
+            @if (r.armory; as a) {
+              <div class="small">
+                🛡️ Armurerie :
+                @switch (a.state) {
+                  @case ('new') {
+                    {{ a.items }} objet(s){{ a.talents ? ', talents' : '' }}
+                  }
+                  @case ('off') {
+                    partage coupé dans l’addon : retirée du site
+                  }
+                  @default {
+                    <span class="muted">déjà à jour</span>
+                  }
+                }
+              </div>
+            }
+            @if (r.battletag) {
+              <div class="small">🏷️ Battletag {{ r.battletag }} : sera relié à ce compte</div>
+            }
             <div class="small">{{ status(r).icon }} {{ status(r).text }}</div>
           </li>
         }
       </ul>
       @if (done(); as d) {
         <p class="ok">
-          ✅ {{ d.saved }} perso(s) ajouté(s) aux Métiers
+          ✅ {{ d.saved }} perso(s) enregistré(s)
           @if (d.waiting) {
             · ⏳ {{ d.waiting }} en attente d’un admin
           }
@@ -136,7 +174,7 @@ const STATUS: Record<AddonImportRow['status'], { icon: string; text: string }> =
       } @else if (useful()) {
         <button type="button" class="btn gold" [disabled]="busy()" (click)="save()">📤 Enregistrer</button>
       } @else {
-        <p class="muted small">Rien à enregistrer dans ce fichier.</p>
+        <p class="muted small">Rien de nouveau dans ce fichier : tout est déjà à jour.</p>
       }
     }
   `,
@@ -156,7 +194,14 @@ export class AddonImportComponent {
   readonly done = signal<{ saved: number; waiting: number } | null>(null);
   private text = '';
 
-  readonly useful = computed(() => (this.rows() ?? []).some((r) => r.status === 'mine' || r.status === 'link' || r.status === 'pending'));
+  // something to save: a character to link, or new professions, armory or battletag
+  readonly useful = computed(() =>
+    (this.rows() ?? []).some(
+      (r) =>
+        r.status === 'link' ||
+        (r.status === 'mine' && (r.grimoire === 'new' || r.armory?.state === 'new' || r.armory?.state === 'off' || !!r.battletag)),
+    ),
+  );
 
   status(r: AddonImportRow) {
     return STATUS[r.status];
@@ -183,8 +228,8 @@ export class AddonImportComponent {
     const slim = slimAddonFile(await file.text());
     if (!slim) {
       return this.error.set(
-        'Pas de métiers dans ce fichier. Vérifie que c’est bien WallOfShameForever.lua du dossier SavedVariables, ' +
-          'et qu’en jeu tu as ouvert chaque fenêtre de métier une fois puis fait /reload.',
+        'Ni métier ni armurerie dans ce fichier. Vérifie que c’est bien WallOfShameForever.lua du dossier SavedVariables, ' +
+          'et qu’en jeu tu t’es connecté avec l’addon, as ouvert chaque fenêtre de métier une fois, puis fait /reload.',
       );
     }
     this.text = slim;

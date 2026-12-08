@@ -115,10 +115,16 @@ export interface AddonImportRow {
   realm: string;
   class: string | null;
   level: number | null;
-  // mine: saved; link: an admin links it to the player and saves it; pending: waits for an admin;
-  // other: someone else's, ignored; trashed: in the trash bin, ignored
+  // mine: already linked to this account; link: linked to it when saved; pending: waits for an admin (imports
+  // before 08/12/2026); other: someone else's (character or battletag), ignored; trashed: in the trash bin, ignored
   status: 'mine' | 'link' | 'pending' | 'other' | 'trashed';
   professions: { name: string; level: number | null; max: number | null; recipes: number | null }[];
+  // Grimoire: new readings, or the same as already kept (null: no profession in the file)
+  grimoire?: 'new' | 'same' | null;
+  // Armurerie: new (items, talents), sharing turned off in the addon (removed), or already up to date
+  armory?: { state: 'new' | 'off' | 'same'; items?: number; talents?: boolean } | null;
+  // battletag of the file, linked to this account when saved (free, and the account has none)
+  battletag?: string | null;
 }
 
 // A trainer, vendor or monster, from its Wowhead page (« 📍 Obtention »)
