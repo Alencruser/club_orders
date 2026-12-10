@@ -14,9 +14,22 @@ export interface Me {
   edition?: 'bagarre' | 'public'; // bot: edition.js (also GET /api/edition, core/edition.service.ts)
   brand?: string;
   features?: { voice: boolean; secretSanta: boolean }; // Bagarre-only extras
+  platform?: boolean; // Guild Club platform admin (PLATFORM_ADMINS): ☰ 🛰️ Plateforme
   guilds?: GuildChoice[]; // servers this account may open (Guild Club: several → ☰ « Changer de serveur »)
   theme?: string; // site colour theme chosen in /admin (core/themes.ts)
   professionThemes?: Record<string, string>; // Métiers page, per profession: 'palette' or a theme id
+}
+
+// 🛰️ Plateforme (Guild Club, bot: web.js /api/platform/guilds)
+export interface PlatformGuild {
+  id: string;
+  name: string;
+  status: 'pending' | 'active' | 'suspended' | string;
+  createdAt: number;
+  activatedAt: number | null;
+  icon: string | null;
+  members: number | null;
+  present: boolean; // the bot is still on the server
 }
 
 // A Discord server the player may open (bot: web.js, /api/me/guilds)

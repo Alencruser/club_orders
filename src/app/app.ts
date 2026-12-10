@@ -168,6 +168,12 @@ const LOGIN_ERRORS: Record<string, string> = {
             }
           </nav>
         </section>
+        @if (session.me()?.platform) {
+          <section class="nav-section">
+            <h3>🛰️ Plateforme</h3>
+            <button type="button" class="btn ghost" (click)="menuOpen.set(false); session.status.set('choose')">Serveurs Guild Club</button>
+          </section>
+        }
         @if ((session.me()?.guilds?.length ?? 0) > 1) {
           <section class="nav-section">
             <h3>🔀 Serveur</h3>

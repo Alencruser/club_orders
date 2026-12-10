@@ -36,6 +36,7 @@ import {
   FollowSummary,
   HomeData,
   GuildChoice,
+  PlatformGuild,
   Me,
   MyVersions,
   NpcInfo,
@@ -57,7 +58,16 @@ export class ApiService {
 
   // Servers this account may open, and the one open now (null: to choose)
   myGuilds() {
-    return this.get<{ current: string | null; guilds: GuildChoice[] }>('/api/me/guilds');
+    return this.get<{ current: string | null; guilds: GuildChoice[]; platform?: boolean }>('/api/me/guilds');
+  }
+
+  // 🛰️ Plateforme (Guild Club, PLATFORM_ADMINS): servers that invited the bot, manual activation
+  platformGuilds() {
+    return this.get<{ guilds: PlatformGuild[] }>('/api/platform/guilds');
+  }
+
+  platformSetStatus(guildId: string, status: 'active' | 'suspended') {
+    return this.post<{ ok: true }>('/api/platform/guilds/' + guildId + '/status', { status });
   }
 
   chooseGuild(guildId: string) {

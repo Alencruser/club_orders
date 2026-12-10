@@ -2,12 +2,14 @@ import { Component, inject, signal } from '@angular/core';
 import { ApiService, errorText } from '../core/api.service';
 import { GuildChoice } from '../core/models';
 import { SessionService } from '../core/session.service';
+import { PlatformPanelComponent } from './platform-panel';
 
 // Guild Club: the player is in several servers that use the bot. Shown after the Discord login (no server
 // chosen yet) and from the ☰ menu (« Changer de serveur »). The page reloads after the choice: every list
 // on the site belongs to one server.
 @Component({
   selector: 'app-guild-picker',
+  imports: [PlatformPanelComponent],
   styles: `
     .guilds {
       display: flex;
@@ -43,7 +45,9 @@ import { SessionService } from '../core/session.service';
   template: `
     <div class="login tooltip">
       <h1>Choisis ton serveur</h1>
-      <p>Tu es sur plusieurs serveurs Discord qui utilisent le bot : lequel veux-tu ouvrir ?</p>
+      @if ((guilds()?.length ?? 0) > 1) {
+        <p>Tu es sur plusieurs serveurs Discord qui utilisent le bot : lequel veux-tu ouvrir ?</p>
+      }
       @if (error(); as e) {
         <p class="refused">{{ e }}</p>
       }
@@ -73,6 +77,9 @@ import { SessionService } from '../core/session.service';
       } @else {
         <button type="button" class="btn ghost" (click)="session.logout()">Se déconnecter</button>
       }
+      @if (platform()) {
+        <app-platform-panel />
+      }
     </div>
   `,
 })
@@ -81,6 +88,7 @@ export class GuildPickerComponent {
   protected session = inject(SessionService);
   readonly guilds = signal<GuildChoice[] | null>(null);
   readonly current = signal<string | null>(null);
+  readonly platform = signal(false);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
 
@@ -90,6 +98,7 @@ export class GuildPickerComponent {
       .then((r) => {
         this.guilds.set(r.guilds);
         this.current.set(r.current);
+        this.platform.set(Boolean(r.platform));
       })
       .catch((err) => this.error.set(errorText(err)));
   }
