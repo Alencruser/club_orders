@@ -7,6 +7,7 @@ import { CartService } from './core/cart.service';
 import { DataService } from './core/data.service';
 import { OrdersService, refreshOrders } from './core/orders.service';
 import { EditionService } from './core/edition.service';
+import { GuildPickerComponent } from './shared/guild-picker';
 import { SessionService } from './core/session.service';
 import { applyTheme, savedTheme } from './core/themes';
 import { ToastService } from './core/toast.service';
@@ -16,13 +17,14 @@ const LOGIN_ERRORS: Record<string, string> = {
   cancelled: 'Connexion annulée.',
   expired: 'La connexion a expiré, recommence.',
   discord: 'Discord n’a pas répondu, réessaie.',
+  'no-guild': 'Aucun de tes serveurs Discord n’utilise encore Guild Club (ou il n’est pas encore activé).',
 };
 
 @Component({
   selector: 'app-root',
   // Échap ferme le menu ☰, où que soit le focus
   host: { '(document:keydown.escape)': 'menuOpen.set(false)' },
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, FeedbackDialogComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, FeedbackDialogComponent, GuildPickerComponent],
   template: `
     <header class="topbar">
       <a routerLink="/" class="brand" [title]="edition.brand()">
@@ -166,6 +168,13 @@ const LOGIN_ERRORS: Record<string, string> = {
             }
           </nav>
         </section>
+        @if ((session.me()?.guilds?.length ?? 0) > 1) {
+          <section class="nav-section">
+            <h3>🔀 Serveur</h3>
+            <p class="muted small">Ouvert : {{ session.me()?.guild?.name }}</p>
+            <button type="button" class="btn ghost" (click)="menuOpen.set(false); session.status.set('choose')">Changer de serveur</button>
+          </section>
+        }
       </aside>
     }
 
@@ -186,11 +195,21 @@ const LOGIN_ERRORS: Record<string, string> = {
               <p class="refused">{{ error }}</p>
             }
             <a class="btn discord" [href]="api.loginUrl()">Se connecter avec Discord</a>
-            <p class="muted small">
-              Réservé aux membres du serveur Discord du club. Le site ne lit que ton pseudo et ton
-              avatar.
-            </p>
+            @if (edition.bagarre()) {
+              <p class="muted small">
+                Réservé aux membres du serveur Discord du club. Le site ne lit que ton pseudo et ton
+                avatar.
+              </p>
+            } @else {
+              <p class="muted small">
+                Réservé aux membres d’un serveur Discord qui utilise Guild Club. Le site lit ton pseudo,
+                ton avatar et la liste de tes serveurs, seulement pour te proposer ceux qui l’utilisent.
+              </p>
+            }
           </div>
+        }
+        @case ('choose') {
+          <app-guild-picker />
         }
         @case ('error') {
           <div class="login tooltip">

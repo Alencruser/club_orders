@@ -12,7 +12,8 @@ export const charKey = (c: { name: string; realm: string }) =>
 export class SessionService {
   private api = inject(ApiService);
 
-  readonly status = signal<'loading' | 'in' | 'out' | 'error'>('loading');
+  // choose: logged in, server not chosen yet (Guild Club, several servers: shared/guild-picker.ts)
+  readonly status = signal<'loading' | 'in' | 'out' | 'choose' | 'error'>('loading');
   readonly me = signal<Me | null>(null);
   private readonly chosen = signal<string | null>(readStore('co.buyer', null));
   // Name typed when the bot knows none of this member's characters
@@ -32,7 +33,8 @@ export class SessionService {
       this.status.set('in');
     } catch (err) {
       this.me.set(null);
-      this.status.set(err instanceof HttpErrorResponse && err.status === 401 ? 'out' : 'error');
+      const code = err instanceof HttpErrorResponse ? err.status : 0;
+      this.status.set(code === 401 ? 'out' : code === 409 ? 'choose' : 'error');
     }
   }
 

@@ -1,0 +1,109 @@
+import { Component, inject, signal } from '@angular/core';
+import { ApiService, errorText } from '../core/api.service';
+import { GuildChoice } from '../core/models';
+import { SessionService } from '../core/session.service';
+
+// Guild Club: the player is in several servers that use the bot. Shown after the Discord login (no server
+// chosen yet) and from the ☰ menu (« Changer de serveur »). The page reloads after the choice: every list
+// on the site belongs to one server.
+@Component({
+  selector: 'app-guild-picker',
+  styles: `
+    .guilds {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 1.2rem 0 0.6rem;
+    }
+    .guild {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      width: 100%;
+      text-align: left;
+      &.current {
+        border-color: var(--gold);
+      }
+      img,
+      .no-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        flex: none;
+      }
+      .no-icon {
+        display: grid;
+        place-items: center;
+        background: var(--panel-bottom);
+        border: 1px solid var(--gold-dim);
+        font-weight: 700;
+      }
+    }
+  `,
+  template: `
+    <div class="login tooltip">
+      <h1>Choisis ton serveur</h1>
+      <p>Tu es sur plusieurs serveurs Discord qui utilisent le bot : lequel veux-tu ouvrir ?</p>
+      @if (error(); as e) {
+        <p class="refused">{{ e }}</p>
+      }
+      @if (guilds(); as list) {
+        <div class="guilds">
+          @for (g of list; track g.id) {
+            <button type="button" class="btn ghost guild" [class.current]="g.id === current()" [disabled]="busy()" (click)="choose(g)">
+              @if (g.icon) {
+                <img [src]="g.icon" alt="" />
+              } @else {
+                <span class="no-icon">{{ g.name.charAt(0) }}</span>
+              }
+              <span>{{ g.name }}</span>
+              @if (g.id === current()) {
+                <span class="muted small">· ouvert</span>
+              }
+            </button>
+          } @empty {
+            <p class="muted">Aucun serveur disponible pour l’instant.</p>
+          }
+        </div>
+      } @else {
+        <p class="muted">Chargement…</p>
+      }
+      @if (current()) {
+        <button type="button" class="btn ghost" (click)="session.status.set('in')">Annuler</button>
+      } @else {
+        <button type="button" class="btn ghost" (click)="session.logout()">Se déconnecter</button>
+      }
+    </div>
+  `,
+})
+export class GuildPickerComponent {
+  private api = inject(ApiService);
+  protected session = inject(SessionService);
+  readonly guilds = signal<GuildChoice[] | null>(null);
+  readonly current = signal<string | null>(null);
+  readonly busy = signal(false);
+  readonly error = signal<string | null>(null);
+
+  constructor() {
+    this.api
+      .myGuilds()
+      .then((r) => {
+        this.guilds.set(r.guilds);
+        this.current.set(r.current);
+      })
+      .catch((err) => this.error.set(errorText(err)));
+  }
+
+  async choose(g: GuildChoice) {
+    if (g.id === this.current()) return this.session.status.set('in');
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      await this.api.chooseGuild(g.id);
+      location.assign('/'); // fresh start on the new server
+    } catch (err) {
+      this.error.set(errorText(err));
+      this.busy.set(false);
+    }
+  }
+}

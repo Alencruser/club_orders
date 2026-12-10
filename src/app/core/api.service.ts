@@ -35,6 +35,7 @@ import {
   FeedbackItem,
   FollowSummary,
   HomeData,
+  GuildChoice,
   Me,
   MyVersions,
   NpcInfo,
@@ -52,6 +53,15 @@ export class ApiService {
 
   me() {
     return this.get<Me>('/api/me');
+  }
+
+  // Servers this account may open, and the one open now (null: to choose)
+  myGuilds() {
+    return this.get<{ current: string | null; guilds: GuildChoice[] }>('/api/me/guilds');
+  }
+
+  chooseGuild(guildId: string) {
+    return this.post<{ guild: { id: string; name: string } }>('/api/session/guild', { guildId });
   }
 
   // One of the player's own characters, deleted in game: forgotten for good (the addon would send it back)

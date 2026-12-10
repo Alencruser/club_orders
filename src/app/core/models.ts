@@ -14,8 +14,16 @@ export interface Me {
   edition?: 'bagarre' | 'public'; // bot: edition.js (also GET /api/edition, core/edition.service.ts)
   brand?: string;
   features?: { voice: boolean; secretSanta: boolean }; // Bagarre-only extras
+  guilds?: GuildChoice[]; // servers this account may open (Guild Club: several → ☰ « Changer de serveur »)
   theme?: string; // site colour theme chosen in /admin (core/themes.ts)
   professionThemes?: Record<string, string>; // Métiers page, per profession: 'palette' or a theme id
+}
+
+// A Discord server the player may open (bot: web.js, /api/me/guilds)
+export interface GuildChoice {
+  id: string;
+  name: string;
+  icon: string | null;
 }
 
 // Companion pairing (bot: pairing.js): a 6-character code, the player's paired PCs
