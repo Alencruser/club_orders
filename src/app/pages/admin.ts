@@ -25,6 +25,7 @@ import { AdminFollowComponent } from './admin-follow';
 import { AdminSettingsComponent } from './admin-settings';
 import { AdminLogComponent } from './admin-log';
 import { AdminSantaComponent } from './admin-santa';
+import { EditionService } from '../core/edition.service';
 
 type Tab = 'status' | 'channels' | 'anomalies' | 'versions' | 'bank' | 'directory' | 'pairing' | 'spy' | 'follow' | 'tiers' | 'score' | 'santa' | 'settings' | 'data' | 'tools';
 const TABS: Tab[] = ['status', 'channels', 'anomalies', 'versions', 'bank', 'directory', 'pairing', 'spy', 'follow', 'tiers', 'score', 'santa', 'settings', 'data', 'tools'];
@@ -122,7 +123,7 @@ const AUTO_REFRESH_MS = 60 * 1000;
       <div class="page-head">
         <h1>Tableau de bord</h1>
         <div class="tabs admin-tabs">
-          @for (g of groups; track g.key) {
+          @for (g of groups(); track g.key) {
             <button type="button" [class.active]="group().key === g.key" (click)="go(g.tabs[0].key)">
               {{ g.label }}
               @if (groupBadge(g); as b) {
@@ -464,7 +465,7 @@ const AUTO_REFRESH_MS = 60 * 1000;
       @if (tab() === 'data') {
         <app-admin-data (changed)="load(true)" />
       }
-      @if (tab() === 'spy') {
+      @if (tab() === 'spy' && edition.features().voice) {
         <app-admin-spy />
       }
       @if (tab() === 'follow') {
@@ -482,7 +483,7 @@ const AUTO_REFRESH_MS = 60 * 1000;
       @if (tab() === 'tiers') {
         <app-admin-tiers />
       }
-      @if (tab() === 'santa') {
+      @if (tab() === 'santa' && edition.features().secretSanta) {
         <app-admin-santa />
       }
       @if (tab() === 'directory') {
@@ -599,9 +600,15 @@ export class AdminPage {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly tab = signal<Tab>(this.tabFromHash());
-  readonly groups = GROUPS;
+  // Bagarre-only tabs (🕵️ Espionnage, 🎅 Secret Santa) hidden on Guild Club (core/edition.service.ts)
+  protected edition = inject(EditionService);
+  readonly groups = computed(() => {
+    const f = this.edition.features();
+    const hidden = new Set<Tab>([...(f.voice ? [] : (['spy'] as Tab[])), ...(f.secretSanta ? [] : (['santa'] as Tab[]))]);
+    return GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter((t) => !hidden.has(t.key)) })).filter((g) => g.tabs.length);
+  });
   readonly helpOpen = signal(false);
-  readonly group = computed(() => GROUPS.find((g) => g.tabs.some((t) => t.key === this.tab())) ?? GROUPS[0]);
+  readonly group = computed(() => this.groups().find((g) => g.tabs.some((t) => t.key === this.tab())) ?? this.groups()[0]);
   readonly current = computed(() => this.group().tabs.find((t) => t.key === this.tab()) ?? this.group().tabs[0]);
   readonly channels = signal<AdminChannel[]>([]);
   readonly picks = signal<Record<string, string>>({}); // slot key → chosen channel (not saved yet)

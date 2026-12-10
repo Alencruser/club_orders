@@ -6,6 +6,7 @@ import { MyVersions } from './core/models';
 import { CartService } from './core/cart.service';
 import { DataService } from './core/data.service';
 import { OrdersService, refreshOrders } from './core/orders.service';
+import { EditionService } from './core/edition.service';
 import { SessionService } from './core/session.service';
 import { applyTheme, savedTheme } from './core/themes';
 import { ToastService } from './core/toast.service';
@@ -24,8 +25,12 @@ const LOGIN_ERRORS: Record<string, string> = {
   imports: [RouterOutlet, RouterLink, RouterLinkActive, FeedbackDialogComponent],
   template: `
     <header class="topbar">
-      <a routerLink="/" class="brand" title="Bagarre club">
-        <img src="/bagarre-club.webp" alt="Bagarre club" />
+      <a routerLink="/" class="brand" [title]="edition.brand()">
+        @if (edition.bagarre()) {
+          <img src="/bagarre-club.webp" alt="Bagarre club" />
+        } @else {
+          <span class="brand-name">{{ edition.brand() }}</span>
+        }
       </a>
       @if (session.status() === 'in') {
         <button
@@ -247,6 +252,7 @@ export class App {
   protected data = inject(DataService);
   protected toast = inject(ToastService);
   protected api = inject(ApiService);
+  protected edition = inject(EditionService); // brand in the top bar (Bagarre logo or Guild Club name)
   readonly feedbackOpen = signal(false);
   // ☰ menu (drawer on the left), closed on every page change
   readonly menuOpen = signal(false);

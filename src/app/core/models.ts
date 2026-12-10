@@ -11,6 +11,9 @@ export interface Me {
   // the player's addon and companion versions (bot: version-nag.js); null: not in the directory
   versions?: MyVersions | null;
   pairing?: boolean; // companion pairing open (bot on PostgreSQL): « Mon compagnon » page
+  edition?: 'bagarre' | 'public'; // bot: edition.js (also GET /api/edition, core/edition.service.ts)
+  brand?: string;
+  features?: { voice: boolean; secretSanta: boolean }; // Bagarre-only extras
   theme?: string; // site colour theme chosen in /admin (core/themes.ts)
   professionThemes?: Record<string, string>; // Métiers page, per profession: 'palette' or a theme id
 }
