@@ -11,21 +11,22 @@ import { OrderRowComponent } from '../shared/order-row';
 import { MaterialsComponent, classColor } from '../shared/ui';
 import { AvatarComponent, liveRefresh } from '../shared/guild-ui';
 import { AchievementsSummary } from '../core/models';
+import { LocalImgPipe, TPipe, t } from '../core/i18n';
 
 // Artisan side: orders received by my characters, grouped by buyer, with the materials per buyer and
 // in total; my artisan note; the orders already handled.
 @Component({
   selector: 'app-artisan',
-  imports: [FormsModule, RouterLink, OrderRowComponent, MaterialsComponent, AvatarComponent],
+  imports: [FormsModule, RouterLink, OrderRowComponent, MaterialsComponent, AvatarComponent, TPipe, LocalImgPipe],
   template: `
     <div class="page-head">
-      <h1 class="page-banner"><img src="/titles/atelier.webp" alt="Mon atelier" /></h1>
+      <h1 class="page-banner"><img [src]="'/titles/atelier.webp' | localImg" [alt]="'Mon atelier' | t" /></h1>
       <div class="tabs">
         <button type="button" [class.active]="tab() === 'current'" (click)="tab.set('current')">
-          À faire ({{ orders.receivedPending().length }})
+          {{ 'À faire ({n})' | t: { n: orders.receivedPending().length } }}
         </button>
         <button type="button" [class.active]="tab() === 'past'" (click)="tab.set('past')">
-          Traitées ({{ orders.receivedPast().length }})
+          {{ 'Traitées ({n})' | t: { n: orders.receivedPast().length } }}
         </button>
       </div>
     </div>
@@ -33,28 +34,29 @@ import { AchievementsSummary } from '../core/models';
     @if (craft(); as c) {
       <div class="craft-sheet">
         <section class="tooltip craft-me">
-          <h4>Ma fiche d’artisan</h4>
+          <h4>{{ 'Ma fiche d’artisan' | t }}</h4>
           <strong class="craft-title">{{
-            c.me?.titles?.craft?.current?.name ?? 'Pas encore de titre'
+            c.me?.titles?.craft?.current?.name ?? ('Pas encore de titre' | t)
           }}</strong>
           <div class="craft-numbers">
             <span
-              ><b>{{ c.me?.delivered ?? 0 }}</b> commande(s) livrée(s)</span
+              ><b>{{ c.me?.delivered ?? 0 }}</b>
+              {{ (c.me?.delivered ?? 0) === 1 ? ('commande livrée' | t) : ('commandes livrées' | t) }}</span
             >
             <span
-              ><b>{{ c.me?.deliveredSeason ?? 0 }}</b> cette semaine</span
+              ><b>{{ c.me?.deliveredSeason ?? 0 }}</b> {{ 'cette semaine' | t }}</span
             >
             @if (freshCount()) {
-              <span class="fresh">🔥 {{ freshCount() }} nouvelle(s) aujourd’hui</span>
+              <span class="fresh">{{ freshCount() === 1 ? ('🔥 1 nouvelle aujourd’hui' | t) : ('🔥 {n} nouvelles aujourd’hui' | t: { n: freshCount() }) }}</span>
             }
           </div>
           @if (c.me?.titles?.craft?.next; as next) {
             <span class="heat-bar"><span [style.width.%]="c.share"></span></span>
-            <span class="muted small">{{ next.name }} à {{ next.min }} commande(s) livrée(s)</span>
+            <span class="muted small">{{ '{title} à {n} commande(s) livrée(s)' | t: { title: next.name, n: next.min } }}</span>
           }
         </section>
         <section class="tooltip craft-board">
-          <h4>Classement des artisans · cette semaine</h4>
+          <h4>{{ 'Classement des artisans · cette semaine' | t }}</h4>
           @for (a of c.board; track a.userId; let i = $index) {
             <div class="craft-row">
               <span class="medal m{{ i }}">{{ i + 1 }}</span>
@@ -67,7 +69,7 @@ import { AchievementsSummary } from '../core/models';
             </div>
           } @empty {
             <p class="muted small">
-              Aucune commande livrée cette semaine. Le premier servi prend la tête !
+              {{ 'Aucune commande livrée cette semaine. Le premier servi prend la tête !' | t }}
             </p>
           }
         </section>
@@ -76,19 +78,19 @@ import { AchievementsSummary } from '../core/models';
 
     <form class="tooltip note-box" (ngSubmit)="saveNote()">
       <label class="field grow">
-        <span>📝 Ma note d’artisan, montrée à ceux qui te commandent (tous tes persos)</span>
+        <span>📝 {{ 'Ma note d’artisan, montrée à ceux qui te commandent (tous tes persos)' | t }}</span>
         <input
           name="note"
           maxlength="200"
-          placeholder="Ex. : envoyez les composants par courrier, je fabrique le soir"
+          [placeholder]="'Ex. : envoyez les composants par courrier, je fabrique le soir' | t"
           [(ngModel)]="noteText"
         />
       </label>
-      <button class="btn gold" [disabled]="savingNote()">Enregistrer</button>
+      <button class="btn gold" [disabled]="savingNote()">{{ 'Enregistrer' | t }}</button>
     </form>
     <p class="muted small">
-      Pas de compagnon ? <a routerLink="/importer">📤 Importe ton fichier d’addon</a> pour que tes recettes apparaissent
-      dans Métiers.
+      {{ 'Pas de compagnon ?' | t }} <a routerLink="/importer">📤 {{ 'Importe ton fichier d’addon' | t }}</a>
+      {{ 'pour que tes recettes apparaissent dans Métiers.' | t }}
     </p>
 
     @if (orders.error(); as error) {
@@ -102,32 +104,32 @@ import { AchievementsSummary } from '../core/models';
               <div class="buyer-group">
                 <h2>
                   <span [style.color]="classColor(g.cls)">{{ g.name }}</span>
-                  <span class="muted small">{{ g.orders.length }} commande(s)</span>
+                  <span class="muted small">{{ g.orders.length === 1 ? ('1 commande' | t) : ('{n} commandes' | t: { n: g.orders.length }) }}</span>
                 </h2>
                 @for (o of g.orders; track o.id) {
                   <app-order [order]="o" side="artisan" />
                 }
                 <details class="tooltip">
-                  <summary>Composants pour {{ g.name }}</summary>
+                  <summary>{{ 'Composants pour {name}' | t: { name: g.name } }}</summary>
                   <app-materials [list]="g.materials" [compact]="true" />
                 </details>
               </div>
             }
           </section>
           <aside class="tooltip">
-            <h2>Total des composants</h2>
-            <p class="muted small">Toutes les commandes à faire, tous acheteurs confondus.</p>
+            <h2>{{ 'Total des composants' | t }}</h2>
+            <p class="muted small">{{ 'Toutes les commandes à faire, tous acheteurs confondus.' | t }}</p>
             <app-materials [list]="total()" />
           </aside>
         </div>
       } @else if (orders.loaded()) {
-        <div class="tooltip empty"><p>Aucune commande à faire. 🎉</p></div>
+        <div class="tooltip empty"><p>{{ 'Aucune commande à faire. 🎉' | t }}</p></div>
       }
     } @else {
       @for (o of orders.receivedPast(); track o.id) {
         <app-order [order]="o" side="artisan" />
       } @empty {
-        <p class="muted">Aucune commande traitée pour l’instant.</p>
+        <p class="muted">{{ 'Aucune commande traitée pour l’instant.' | t }}</p>
       }
     }
   `,
@@ -212,7 +214,7 @@ export class ArtisanPage {
     try {
       const note = await this.api.setNote(this.noteText);
       this.session.me.update((me) => (me ? { ...me, note } : me));
-      this.toast.ok(note ? 'Note enregistrée' : 'Note retirée');
+      this.toast.ok(note ? t('Note enregistrée') : t('Note retirée'));
       this.data.refreshArtisans().catch(() => {});
     } catch (err) {
       this.toast.error(`❌ ${errorText(err)}`);

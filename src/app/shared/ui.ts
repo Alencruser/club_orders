@@ -1,7 +1,8 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { DataService, COLOR_NAMES } from '../core/data.service';
+import { TPipe, t, tk } from '../core/i18n';
 
-// Class colors of the game, and French class names
+// Class colors of the game, and French class names (tk: translated where shown, {{ CLASS_NAMES[c] | t }})
 export const CLASS_COLORS: Record<string, string> = {
   WARRIOR: '#c69b6d',
   PALADIN: '#f48cba',
@@ -14,15 +15,15 @@ export const CLASS_COLORS: Record<string, string> = {
   DRUID: '#ff7c0a',
 };
 export const CLASS_NAMES: Record<string, string> = {
-  WARRIOR: 'Guerrier',
-  PALADIN: 'Paladin',
-  HUNTER: 'Chasseur',
-  ROGUE: 'Voleur',
-  PRIEST: 'Prêtre',
-  SHAMAN: 'Chaman',
-  MAGE: 'Mage',
-  WARLOCK: 'Démoniste',
-  DRUID: 'Druide',
+  WARRIOR: tk('Guerrier'),
+  PALADIN: tk('Paladin'),
+  HUNTER: tk('Chasseur'),
+  ROGUE: tk('Voleur'),
+  PRIEST: tk('Prêtre'),
+  SHAMAN: tk('Chaman'),
+  MAGE: tk('Mage'),
+  WARLOCK: tk('Démoniste'),
+  DRUID: tk('Druide'),
 };
 export const classColor = (cls: string | null | undefined) =>
   (cls && CLASS_COLORS[cls.toUpperCase()]) || '#e6e1d3';
@@ -73,13 +74,13 @@ export class IconComponent {
 })
 export class DotComponent {
   readonly color = input<number | null>(null);
-  readonly label = computed(() => COLOR_NAMES[this.color() ?? 99] ?? 'couleur inconnue');
+  readonly label = computed(() => t(COLOR_NAMES[this.color() ?? 99] ?? 'couleur inconnue'));
 }
 
 // Materials list: icon, name, quantity
 @Component({
   selector: 'app-materials',
-  imports: [IconComponent],
+  imports: [IconComponent, TPipe],
   template: `
     @if (list().length) {
       <ul class="materials" [class.compact]="compact()">
@@ -94,7 +95,7 @@ export class DotComponent {
         }
       </ul>
     } @else {
-      <p class="muted">Aucun composant.</p>
+      <p class="muted">{{ 'Aucun composant.' | t }}</p>
     }
   `,
 })

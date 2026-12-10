@@ -4,8 +4,10 @@ import { ApiService } from '../core/api.service';
 import { DataService, money } from '../core/data.service';
 import { NpcInfo, PatternSources } from '../core/models';
 import { readStore, writeStore } from '../core/storage';
+import { TPipe, currentLang, locale, t, tk } from '../core/i18n';
 
-const WOWHEAD = 'https://www.wowhead.com/forever/fr';
+const WOWHEAD = 'https://www.wowhead.com/forever'; // + '/fr' for French pages (wowheadBase(), shown language)
+const wowheadBase = () => (currentLang() === 'fr' ? WOWHEAD + '/fr' : WOWHEAD);
 const SHOWN = 5; // trainers or vendors listed before « voir les autres »
 
 // NPCs and pattern sources already received, kept in this browser: reopening a window is instant, even
@@ -22,8 +24,8 @@ function persist<T>(key: string, map: Map<string, T>, max: number) {
   writeStore(key, Object.fromEntries(map));
 }
 // kinds of source Wowhead gives without naming anyone
-const KINDS: Record<number, string> = { 1: 'fabriqué par un artisan', 2: 'butin', 4: 'récompense de quête', 5: 'vendu par un marchand', 7: 'découverte', 16: 'pêche', 21: 'butin' };
-const RANKS: Record<number, string> = { 4: 'Neutre', 5: 'Amical', 6: 'Honoré', 7: 'Révéré', 8: 'Exalté' };
+const KINDS: Record<number, string> = { 1: tk('fabriqué par un artisan'), 2: tk('butin'), 4: tk('récompense de quête'), 5: tk('vendu par un marchand'), 7: tk('découverte'), 16: tk('pêche'), 21: tk('butin') };
+const RANKS: Record<number, string> = { 4: tk('Neutre'), 5: tk('Amical'), 6: tk('Honoré'), 7: tk('Révéré'), 8: tk('Exalté') };
 
 type WhQuest = { quest: number; name: string; zone: string | null };
 type WhNpc = { npc: number; name: string; zone: string | null; kind: 'vendor' | 'drop' };
@@ -57,6 +59,7 @@ interface Mob {
 // its licence asks). Loaded on the first click (recipe card).
 @Component({
   selector: 'app-obtain-dialog',
+  imports: [TPipe],
   styles: `
     .ob {
       width: min(660px, 100%);
@@ -182,16 +185,16 @@ interface Mob {
     <div class="overlay" (click)="closed.emit()">
       <section class="tooltip dialog ob" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
         <div class="ob-head">
-          <h2>📍 Obtention · {{ item()?.name ?? data.recipeName(spell() ?? '') }}</h2>
-          <button type="button" class="btn ghost" (click)="closed.emit()" aria-label="Fermer">✕</button>
+          <h2>📍 {{ 'Obtention' | t }} · {{ item()?.name ?? data.recipeName(spell() ?? '') }}</h2>
+          <button type="button" class="btn ghost" (click)="closed.emit()" [attr.aria-label]="'Fermer' | t">✕</button>
         </div>
 
         @if (loading() || patternLoading()) {
           <div class="ob-loading" role="status" aria-live="polite">
             <span class="ob-spin" aria-hidden="true"></span>
             <span class="small">
-              Chargement des infos depuis Wowhead…
-              <span class="muted">La première fois, ça prend quelques secondes ; ensuite c’est instantané.</span>
+              {{ 'Chargement des infos depuis Wowhead…' | t }}
+              <span class="muted">{{ 'La première fois, ça prend quelques secondes ; ensuite c’est instantané.' | t }}</span>
             </span>
           </div>
         }
@@ -199,37 +202,37 @@ interface Mob {
         @if (recipe() || item()) {
           @if (item()?.craft; as cr) {
             <p>
-              🔨 Fabriqué en <b>{{ cr.profession ?? 'métier' }}</b>
+              🔨 {{ 'Fabriqué en' | t }} <b>{{ cr.profession ?? ('métier' | t) }}</b>
               @if (cr.level) {
-                (niveau {{ cr.level }})
+                {{ '(niveau {n})' | t: { n: cr.level } }}
               }
               @if (cr.artisans.length) {
-                · dans la guilde : {{ cr.artisans.join(', ') }}
+                · {{ 'dans la guilde : {names}' | t: { names: cr.artisans.join(', ') } }}
               } @else {
-                · aucun artisan de la guilde relevé
+                · {{ 'aucun artisan de la guilde relevé' | t }}
               }
-              · <a href="/metiers" (click)="goGrimoire($event)">voir la recette dans Métiers</a>
+              · <a href="/metiers" (click)="goGrimoire($event)">{{ 'voir la recette dans Métiers' | t }}</a>
             </p>
           }
           @if (recipe()?.scroll; as sc) {
             <p>
-              📜 Patron
-              <a [href]="wowhead + '/item=' + sc[0]" target="_blank" rel="noopener">« {{ data.itemName(sc[0]) }} » ↗</a>
-              · métier {{ sc[1] }}
+              📜 {{ 'Patron' | t }}
+              <a [href]="wowhead + '/item=' + sc[0]" target="_blank" rel="noopener">{{ '« {name} » ↗' | t: { name: data.itemName(sc[0]) } }}</a>
+              · {{ 'métier {n}' | t: { n: sc[1] } }}
             </p>
           } @else if (recipe()?.fee; as fee) {
-            <p>🎓 Appris chez un formateur · métier {{ fee[1] }} · {{ money(fee[0]) }}</p>
+            <p>🎓 {{ 'Appris chez un formateur' | t }} · {{ 'métier {n}' | t: { n: fee[1] } }} · {{ money(fee[0]) }}</p>
           }
           @if (fdb()?.r; as rep) {
-            <p class="small">🏅 Réputation requise : {{ rep[0] }} · {{ rank(rep[1]) }}</p>
+            <p class="small">🏅 {{ 'Réputation requise : {faction} · {rank}' | t: { faction: rep[0], rank: rank(rep[1]) } }}</p>
           }
 
           @if (trainers().length || vendors().length || quests().length) {
-            <h3>🧑 PNJ et quêtes</h3>
+            <h3>🧑 {{ 'PNJ et quêtes' | t }}</h3>
             <ul>
               @for (q of quests(); track q.name) {
                 <li>
-                  ❗ Quête <a [href]="q.href" target="_blank" rel="noopener">« {{ q.name }} » ↗</a>
+                  ❗ {{ 'Quête' | t }} <a [href]="q.href" target="_blank" rel="noopener">{{ '« {name} » ↗' | t: { name: q.name } }}</a>
                   @if (q.zone) {
                     · {{ q.zone }}
                   }
@@ -245,9 +248,9 @@ interface Mob {
                     @if (v.npc?.name ?? v.name; as n) {
                       {{ n }}
                     } @else if (v.npc) {
-                      PNJ n°{{ v.id }}
+                      {{ 'PNJ n°{id}' | t: { id: v.id } }}
                     } @else {
-                      <span class="ob-spin small" aria-label="chargement"></span>
+                      <span class="ob-spin small" [attr.aria-label]="'chargement' | t"></span>
                     }
                     ↗</a
                   >
@@ -256,33 +259,33 @@ interface Mob {
                     · {{ money(v.price) }}
                   }
                   @if (v.stock) {
-                    · stock limité ({{ v.stock }})
+                    · {{ 'stock limité ({n})' | t: { n: v.stock } }}
                   } @else if (v.limited) {
-                    · stock limité
+                    · {{ 'stock limité' | t }}
                   }
                   @if (v.unseen) {
-                    <span class="muted small" title="Donnée de WoW Classic, pas encore vue dans Forever"> · à confirmer</span>
+                    <span class="muted small" [title]="'Donnée de WoW Classic, pas encore vue dans Forever' | t"> · {{ 'à confirmer' | t }}</span>
                   }
                 </li>
               }
               @if (vendors().length > shownVendors().length) {
                 <li>
                   <button type="button" class="btn ghost" (click)="allVendors.set(true)">
-                    Voir les {{ vendors().length - shownVendors().length }} autres vendeurs
+                    {{ 'Voir les {n} autres vendeurs' | t: { n: vendors().length - shownVendors().length } }}
                   </button>
                 </li>
               }
               @if (moreVendors() > 0) {
-                <li class="muted small">… et {{ moreVendors() }} autre(s) vendeur(s) non détaillé(s)</li>
+                <li class="muted small">{{ '… et {n} autre(s) vendeur(s) non détaillé(s)' | t: { n: moreVendors() } }}</li>
               }
               @for (t of shownTrainers(); track t.id) {
                 <li>
                   🎓
                   <a [href]="wowhead + '/npc=' + t.id" target="_blank" rel="noopener">
                     @if (t.npc) {
-                      {{ t.npc.name ?? 'PNJ n°' + t.id }}
+                      {{ t.npc.name ?? ('PNJ n°{id}' | t: { id: t.id }) }}
                     } @else {
-                      <span class="ob-spin small" aria-label="chargement"></span>
+                      <span class="ob-spin small" [attr.aria-label]="'chargement' | t"></span>
                     }
                     ↗</a
                   >
@@ -292,19 +295,19 @@ interface Mob {
             </ul>
             @if (trainers().length > shownTrainers().length) {
               <button type="button" class="btn ghost" (click)="allTrainers.set(true)">
-                Voir les {{ trainers().length - shownTrainers().length }} autres formateurs
+                {{ 'Voir les {n} autres formateurs' | t: { n: trainers().length - shownTrainers().length } }}
               </button>
             }
           }
 
           @if (mobs().length) {
-            <h3>🗡️ Monstres</h3>
+            <h3>🗡️ {{ 'Monstres' | t }}</h3>
             <table>
               <thead>
                 <tr>
-                  <th>Monstre</th>
-                  <th>Zone</th>
-                  <th class="rate">Taux ▼</th>
+                  <th>{{ 'Monstre' | t }}</th>
+                  <th>{{ 'Zone' | t }}</th>
+                  <th class="rate">{{ 'Taux ▼' | t }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -315,9 +318,9 @@ interface Mob {
                         @if (m.npc?.name ?? m.name; as n) {
                           {{ n }}
                         } @else if (m.npc) {
-                          Monstre n°{{ m.id }}
+                          {{ 'Monstre n°{id}' | t: { id: m.id } }}
                         } @else {
-                          <span class="ob-spin small" aria-label="chargement"></span>
+                          <span class="ob-spin small" [attr.aria-label]="'chargement' | t"></span>
                         }
                         ↗
                       </a>
@@ -325,7 +328,7 @@ interface Mob {
                         <span class="ob-kind" [class.ob-elite]="m.npc.kind"> ({{ k }})</span>
                       }
                       @if (m.forever) {
-                        <span class="ob-seen" title="ForeverDB.net : des joueurs l’ont vu tomber sur ce monstre dans Forever">✔ vu dans Forever</span>
+                        <span class="ob-seen" [title]="'ForeverDB.net : des joueurs l’ont vu tomber sur ce monstre dans Forever' | t">✔ {{ 'vu dans Forever' | t }}</span>
                       }
                     </td>
                     <td>{{ m.npc ? (m.npc.zone ?? m.zone ?? '—') : (m.zone ?? (m.id ? '…' : '—')) }}</td>
@@ -340,15 +343,19 @@ interface Mob {
           }
 
           @if (worldDrop()) {
-            <p class="small">🎲 Tombe aussi en butin aléatoire sur les monstres de niveau proche.</p>
+            <p class="small">🎲 {{ 'Tombe aussi en butin aléatoire sur les monstres de niveau proche.' | t }}</p>
           }
 
           @if (otherKinds().length && scrollId()) {
             <p class="small">
-              🔎 {{ item()?.craft || mobs().length || vendors().length || quests().length || trainers().length || worldDrop() ? 'Aussi' : 'Source' }} :
-              {{ otherKinds().join(', ') }}, sans plus de détail ;
+              🔎
+              @if (item()?.craft || mobs().length || vendors().length || quests().length || trainers().length || worldDrop()) {
+                {{ 'Aussi : {kinds}, sans plus de détail ;' | t: { kinds: otherKindsText() } }}
+              } @else {
+                {{ 'Source : {kinds}, sans plus de détail ;' | t: { kinds: otherKindsText() } }}
+              }
               <a [href]="wowhead + '/item=' + scrollId()" target="_blank" rel="noopener"
-                >{{ item() ? 'voir la fiche de l’objet' : 'voir la fiche du patron' }} ↗</a
+                >{{ item() ? ('voir la fiche de l’objet' | t) : ('voir la fiche du patron' | t) }} ↗</a
               >
             </p>
           }
@@ -356,21 +363,21 @@ interface Mob {
           @if (nothing()) {
             <p class="muted">
               @if (item()) {
-                Personne ne sait encore où trouver cet objet :
-                <a [href]="wowhead + '/item=' + scrollId()" target="_blank" rel="noopener">voir sa fiche Wowhead ↗</a>
+                {{ 'Personne ne sait encore où trouver cet objet :' | t }}
+                <a [href]="wowhead + '/item=' + scrollId()" target="_blank" rel="noopener">{{ 'voir sa fiche Wowhead ↗' | t }}</a>
               } @else if (recipe()?.scroll) {
-                Personne ne sait encore où trouver ce patron :
-                <a [href]="wowhead + '/item=' + scrollId()" target="_blank" rel="noopener">voir sa fiche Wowhead ↗</a>
+                {{ 'Personne ne sait encore où trouver ce patron :' | t }}
+                <a [href]="wowhead + '/item=' + scrollId()" target="_blank" rel="noopener">{{ 'voir sa fiche Wowhead ↗' | t }}</a>
               } @else {
-                Source inconnue :
-                <a [href]="wowhead + '/spell=' + spell()" target="_blank" rel="noopener">voir la recette sur Wowhead ↗</a>
+                {{ 'Source inconnue :' | t }}
+                <a [href]="wowhead + '/spell=' + spell()" target="_blank" rel="noopener">{{ 'voir la recette sur Wowhead ↗' | t }}</a>
               }
             </p>
           }
 
 
           <p class="ob-credit">
-            Sources : SkillUp Forever, Wowhead et
+            {{ 'Sources : SkillUp Forever, Wowhead et' | t }}
             <a href="https://foreverdb.net" target="_blank" rel="noopener">Data from ForeverDB.net</a>
           </p>
         }
@@ -381,7 +388,7 @@ interface Mob {
 export class ObtainDialogComponent implements OnDestroy {
   protected data = inject(DataService);
   private api = inject(ApiService);
-  protected readonly wowhead = WOWHEAD;
+  protected readonly wowhead = wowheadBase();
   protected readonly money = money;
 
   // a recipe (Grimoire: where to get its pattern), or an item worn (Armurerie: where to get the item)
@@ -421,7 +428,7 @@ export class ObtainDialogComponent implements OnDestroy {
   // Wowhead's quests (French), else ForeverDB's (English, found with Wowhead's search)
   readonly quests = computed(() => {
     const wh = this.whQuests();
-    if (wh.length) return wh.map((q) => ({ name: q.name, zone: q.zone, href: `${WOWHEAD}/quest=${q.quest}` }));
+    if (wh.length) return wh.map((q) => ({ name: q.name, zone: q.zone, href: `${wowheadBase()}/quest=${q.quest}` }));
     return (this.fdb()?.q ?? []).map(([name]) => ({ name, zone: null as string | null, href: this.search(name) }));
   });
 
@@ -451,8 +458,8 @@ export class ObtainDialogComponent implements OnDestroy {
   readonly dropNote = computed(() => {
     const f = this.fdb();
     const parts: string[] = [];
-    if (f?.d && f.d[2] > this.mobs().length) parts.push(`Lâché par ${f.d[2]} monstres au total.`);
-    if (f?.s?.[0]) parts.push(`Vu tomber ${f.s[0]} fois chez ${f.s[1]} joueur(s) dans Forever.`);
+    if (f?.d && f.d[2] > this.mobs().length) parts.push(t('Lâché par {n} monstres au total.', { n: f.d[2] }));
+    if (f?.s?.[0]) parts.push(t('Vu tomber {n} fois chez {p} joueur(s) dans Forever.', { n: f.s[0], p: f.s[1] }));
     return parts.join(' ');
   });
 
@@ -521,6 +528,9 @@ export class ObtainDialogComponent implements OnDestroy {
     if (this.item()?.craft) shown.add(KINDS[1]);
     return [...new Set(s.map((k) => KINDS[k]).filter((k) => k && !shown.has(k)))];
   });
+  otherKindsText() {
+    return this.otherKinds().map((k) => t(k)).join(', ');
+  }
   readonly nothing = computed(
     () =>
       !this.mobs().length &&
@@ -639,8 +649,8 @@ export class ObtainDialogComponent implements OnDestroy {
 
   place(n: NpcInfo | null, zone: string | null = null) {
     if (!n) return zone ?? '…';
-    if (n.unknown) return zone ?? 'zone inconnue';
-    if (!n.zone) return zone ?? 'zone inconnue';
+    if (n.unknown) return zone ?? t('zone inconnue');
+    if (!n.zone) return zone ?? t('zone inconnue');
     return n.coords ? `${n.zone} · ${n.coords[0]}, ${n.coords[1]}` : n.zone;
   }
 
@@ -648,24 +658,24 @@ export class ObtainDialogComponent implements OnDestroy {
   vendorPlace(v: Vendor) {
     const zone = v.npc?.zone ?? v.zone;
     const coords = v.npc?.coords ?? v.coords;
-    if (!zone && !coords) return v.npc ? 'zone inconnue' : '…';
+    if (!zone && !coords) return v.npc ? t('zone inconnue') : '…';
     return [zone, coords ? `${coords[0]}, ${coords[1]}` : null].filter(Boolean).join(' · ');
   }
 
   kindText(n: NpcInfo) {
-    const level = n.level ? `niv. ${n.level.replace(' - ', '-')}` : null;
+    const level = n.level ? t('niv. {n}', { n: n.level.replace(' - ', '-') }) : null;
     return [n.kind, level].filter(Boolean).join(', ');
   }
 
   rank(r: number) {
-    return RANKS[r] ?? `rang ${r}`;
+    return RANKS[r] ? t(RANKS[r]) : t('rang {n}', { n: r });
   }
 
   search(name: string) {
-    return `${WOWHEAD}/search?q=${encodeURIComponent(name)}`;
+    return `${wowheadBase()}/search?q=${encodeURIComponent(name)}`;
   }
 
   rate(r: number) {
-    return `${r.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} %`;
+    return t('{n} %', { n: r.toLocaleString(locale(), { maximumFractionDigits: 2 }) });
   }
 }

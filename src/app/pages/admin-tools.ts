@@ -4,74 +4,75 @@ import { FormsModule } from '@angular/forms';
 import { ApiService, errorText } from '../core/api.service';
 import { AdminReleaseEntry, AdminTools } from '../core/models';
 import { ToastService } from '../core/toast.service';
+import { t, TPipe } from '../core/i18n';
 
 // 🛠️ Outils tab of /admin (pages/admin.ts): companion filters, professions board, recipes, Wowhead
 // cache, update announcements, channel tests, redraw and purge (the Discord dashboard's 🛠️ Outils).
 @Component({
   selector: 'app-admin-tools',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, TPipe],
   template: `
     @if (tools(); as t) {
       <div class="admin-grid">
         <section class="tooltip admin-card">
-          <h2>🎯 Filtres du compagnon</h2>
+          <h2>{{ '🎯 Filtres du compagnon' | t }}</h2>
           <label class="field">
-            Guilde (vide : toutes)
-            <input [(ngModel)]="guild" maxlength="60" placeholder="ex. Bagarre club" />
+            {{ 'Guilde (vide : toutes)' | t }}
+            <input [(ngModel)]="guild" maxlength="60" [placeholder]="'ex. Bagarre club' | t" />
           </label>
           <label class="field">
-            Royaume, début du nom (vide : tous)
+            {{ 'Royaume, début du nom (vide : tous)' | t }}
             <input [(ngModel)]="realm" maxlength="60" />
           </label>
           <div class="admin-actions">
-            <button type="button" class="btn gold" (click)="saveFilters()">Enregistrer</button>
+            <button type="button" class="btn gold" (click)="saveFilters()">{{ 'Enregistrer' | t }}</button>
           </div>
           <p class="muted small">
-            Avec une guilde, seuls ses événements (ou ceux sans guilde) sont acceptés, et un officier
-            fait <code>/wos code</code> une fois pour tous.
+            {{ 'Avec une guilde, seuls ses événements (ou ceux sans guilde) sont acceptés, et un officier fait' | t }}
+            <code>/wos code</code> {{ 'une fois pour tous.' | t }}
           </p>
         </section>
 
         <section class="tooltip admin-card">
-          <h2>📖 Recettes et 🖼️ Wowhead</h2>
+          <h2>{{ '📖 Recettes et 🖼️ Wowhead' | t }}</h2>
           <p>
             @if (t.recipes; as r) {
-              WoW Forever {{ r.build }} · {{ r.recipes }} recettes, {{ r.items }} objets
+              {{ 'WoW Forever {build} · {recipes} recettes, {items} objets' | t: { build: r.build, recipes: r.recipes, items: r.items } }}
               @if (r.importedAt) {
-                <span class="muted small">(importées le {{ r.importedAt * 1000 | date: 'd MMM, HH:mm' }})</span>
+                <span class="muted small">{{ '(importées le {date})' | t: { date: (r.importedAt * 1000 | date: 'd MMM, HH:mm') } }}</span>
               }
               @if (t.recipesSeen !== undefined) {
-                <br /><span class="muted small">{{ t.recipesSeen }} recette(s) déjà vue(s) chez les joueurs</span>
+                <br /><span class="muted small">{{ '{n} recette(s) déjà vue(s) chez les joueurs' | t: { n: t.recipesSeen } }}</span>
               }
             } @else {
-              ❌ pas encore importées
+              {{ '❌ pas encore importées' | t }}
             }
           </p>
           <p>
             @if (t.wowhead; as w) {
-              Cache Wowhead : {{ w.cached }}/{{ w.total }} infos
-              {{ w.warming ? '· ⏳ remplissage en cours' : w.cached >= w.total ? '· ✅ complet' : '' }}
+              {{ 'Cache Wowhead : {cached}/{total} infos' | t: { cached: w.cached, total: w.total } }}
+              {{ w.warming ? ('· ⏳ remplissage en cours' | t) : w.cached >= w.total ? ('· ✅ complet' | t) : '' }}
               @if (w.parts; as p) {
                 <br />
                 <span class="muted">
-                  objets {{ p.items.cached }}/{{ p.items.total }} · enchantements {{ p.spells.cached }}/{{ p.spells.total }} ·
-                  patrons {{ p.patterns.cached }}/{{ p.patterns.total }} · PNJ {{ p.npcs.cached }}/{{ p.npcs.total }}
+                  {{ 'objets' | t }} {{ p.items.cached }}/{{ p.items.total }} · {{ 'enchantements' | t }} {{ p.spells.cached }}/{{ p.spells.total }} ·
+                  {{ 'patrons' | t }} {{ p.patterns.cached }}/{{ p.patterns.total }} · {{ 'PNJ' | t }} {{ p.npcs.cached }}/{{ p.npcs.total }}
                 </span>
               }
             }
           </p>
           <div class="admin-actions">
             <button type="button" class="btn ghost" [disabled]="t.importing" (click)="recipes()">
-              {{ t.importing ? '⏳ Import en cours…' : '⬇️ Mettre à jour les recettes' }}
+              {{ t.importing ? ('⏳ Import en cours…' | t) : ('⬇️ Mettre à jour les recettes' | t) }}
             </button>
             <button type="button" class="btn ghost" [disabled]="!t.recipes || t.wowhead?.warming" (click)="wowhead()">
-              ▶️ Relancer Wowhead
+              {{ '▶️ Relancer Wowhead' | t }}
             </button>
           </div>
         </section>
 
         <section class="tooltip admin-card wide">
-          <h2>⚒️ Carte des métiers</h2>
+          <h2>{{ '⚒️ Carte des métiers' | t }}</h2>
           <div class="admin-board">
             @for (b of t.blocks; track b.key) {
               <fieldset>
@@ -80,17 +81,17 @@ import { ToastService } from '../core/toast.service';
                   <label><input type="checkbox" [checked]="!hidden().has(p.skill)" (change)="toggleSkill(p.skill)" /> {{ p.name }}</label>
                 }
                 <label class="field small">
-                  Niveau minimum
+                  {{ 'Niveau minimum' | t }}
                   <input type="number" min="0" max="450" [(ngModel)]="minLevel[b.key]" />
                 </label>
               </fieldset>
             }
           </div>
           <div class="admin-actions">
-            <label><input type="radio" name="per-player" [checked]="!onePerPlayer" (change)="onePerPlayer = false" /> Tous les persos</label>
-            <label><input type="radio" name="per-player" [checked]="onePerPlayer" (change)="onePerPlayer = true" /> 1 perso par joueur</label>
+            <label><input type="radio" name="per-player" [checked]="!onePerPlayer" (change)="onePerPlayer = false" /> {{ 'Tous les persos' | t }}</label>
+            <label><input type="radio" name="per-player" [checked]="onePerPlayer" (change)="onePerPlayer = true" /> {{ '1 perso par joueur' | t }}</label>
             <label>
-              Artisans par page
+              {{ 'Artisans par page' | t }}
               <select [(ngModel)]="perPage">
                 @for (n of t.perPageChoices; track n) {
                   <option [ngValue]="n">{{ n }}</option>
@@ -98,28 +99,28 @@ import { ToastService } from '../core/toast.service';
               </select>
             </label>
             <span class="grow"></span>
-            <button type="button" class="btn gold" (click)="saveBoard()">Enregistrer la carte</button>
+            <button type="button" class="btn gold" (click)="saveBoard()">{{ 'Enregistrer la carte' | t }}</button>
           </div>
         </section>
 
         <section class="tooltip admin-card wide">
-          <h2>📢 Annonces des mises à jour</h2>
+          <h2>{{ '📢 Annonces des mises à jour' | t }}</h2>
           <p>
-            Salon : {{ t.releases.channelId ? 'lié (🔗 Salons)' : '❌ non lié (🔗 Salons)' }} ·
-            Dernière :
+            {{ 'Salon :' | t }} {{ t.releases.channelId ? ('lié (🔗 Salons)' | t) : ('❌ non lié (🔗 Salons)' | t) }} ·
+            {{ 'Dernière :' | t }}
             @if (t.releases.last; as l) {
               <b>{{ l.title }}</b> · <span class="muted small">{{ l.at | date: 'd MMM, HH:mm' }}</span>
             } @else {
-              aucune
+              {{ 'aucune' | t }}
             }
           </p>
           @for (p of t.releases.pending; track p.title) {
             <p class="small" [class.bad]="p.stale">
-              ⏳ en attente : <b>{{ p.title }}</b> ({{ p.missing.join(', ') || 'prête' }}){{ p.stale ? ' · plus de 24 h : pas d’annonce automatique' : '' }}
+              {{ '⏳ en attente :' | t }} <b>{{ p.title }}</b> ({{ p.missing.join(', ') || ('prête' | t) }}){{ p.stale ? ' · ' + ('plus de 24 h : pas d’annonce automatique' | t) : '' }}
             </p>
           }
           @if (t.releases.error) {
-            <p class="bad small">⚠️ notes illisibles : {{ t.releases.error }}</p>
+            <p class="bad small">{{ '⚠️ notes illisibles : {error}' | t: { error: t.releases.error } }}</p>
           }
           <div class="admin-actions">
             <label>
@@ -130,7 +131,7 @@ import { ToastService } from '../core/toast.service';
                 }
               </select>
             </label>
-            <button type="button" class="btn ghost" (click)="loadReleases()">📋 Voir les annonces</button>
+            <button type="button" class="btn ghost" (click)="loadReleases()">{{ '📋 Voir les annonces' | t }}</button>
           </div>
           @if (releases(); as list) {
             @for (e of list; track e.key) {
@@ -138,38 +139,38 @@ import { ToastService } from '../core/toast.service';
                 <div class="admin-release-head">
                   <b>{{ e.title }}</b>
                   <span class="small" [class.good]="e.ready" [class.bad]="!e.ready">
-                    {{ e.ready ? '✅ prête' : '⏳ ' + e.missing.join(', ') }}
+                    {{ e.ready ? ('✅ prête' | t) : '⏳ ' + e.missing.join(', ') }}
                   </span>
                   @if (e.announced) {
-                    <span class="muted small">· déjà annoncée</span>
+                    <span class="muted small">{{ '· déjà annoncée' | t }}</span>
                   }
                   <span class="grow"></span>
                   <button type="button" class="btn ghost" (click)="openRelease.set(openRelease() === e.key ? null : e.key)">
-                    {{ openRelease() === e.key ? 'Masquer' : 'Aperçu' }}
+                    {{ openRelease() === e.key ? ('Masquer' | t) : ('Aperçu' | t) }}
                   </button>
-                  <button type="button" class="btn gold" (click)="publish(e)">📢 Publier</button>
+                  <button type="button" class="btn gold" (click)="publish(e)">{{ '📢 Publier' | t }}</button>
                 </div>
                 @if (openRelease() === e.key) {
                   <pre class="admin-pre">{{ e.body }}</pre>
                 }
               </article>
             } @empty {
-              <p class="muted">Aucune entrée dans docs/annonces.md.</p>
+              <p class="muted">{{ 'Aucune entrée dans docs/annonces.md.' | t }}</p>
             }
           }
         </section>
 
         <section class="tooltip admin-card wide">
-          <h2>🧪 Salons et tableaux</h2>
+          <h2>{{ '🧪 Salons et tableaux' | t }}</h2>
           <div class="admin-actions">
-            <button type="button" class="btn ghost" (click)="test()">🧪 Tester les salons</button>
-            <button type="button" class="btn ghost" (click)="redraw()">♻️ Redessiner les tableaux</button>
-            <button type="button" class="btn danger" (click)="purge()">🗑️ Vider le salon battletags</button>
+            <button type="button" class="btn ghost" (click)="test()">{{ '🧪 Tester les salons' | t }}</button>
+            <button type="button" class="btn ghost" (click)="redraw()">{{ '♻️ Redessiner les tableaux' | t }}</button>
+            <button type="button" class="btn danger" (click)="purge()">{{ '🗑️ Vider le salon battletags' | t }}</button>
           </div>
           <p class="muted small">
-            🧪 une carte TEST dans chaque salon Wall of Shame lié (supprimée après 1 minute, ne compte
-            pas) · ♻️ battletags, classement, métiers, activités et tableau de bord redessinés sur place
-            · 🗑️ tous les messages du salon des battletags supprimés, bannière et tableau repostés.
+            {{ '🧪 une carte TEST dans chaque salon Wall of Shame lié (supprimée après 1 minute, ne compte pas)' | t }}
+            · {{ '♻️ battletags, classement, métiers, activités et tableau de bord redessinés sur place' | t }}
+            · {{ '🗑️ tous les messages du salon des battletags supprimés, bannière et tableau repostés.' | t }}
           </p>
           @if (testLines(); as lines) {
             <ul class="small">
@@ -181,7 +182,7 @@ import { ToastService } from '../core/toast.service';
         </section>
       </div>
     } @else {
-      <p class="center muted">Chargement…</p>
+      <p class="center muted">{{ 'Chargement…' | t }}</p>
     }
   `,
 })
@@ -244,7 +245,7 @@ export class AdminToolsComponent {
   saveFilters() {
     return this.run(async () => {
       await this.api.adminTool('filters', { guild: this.guild, realm: this.realm });
-      return '✅ Filtres du compagnon enregistrés.';
+      return t('✅ Filtres du compagnon enregistrés.');
     });
   }
 
@@ -264,29 +265,29 @@ export class AdminToolsComponent {
         perPage: this.perPage,
         minLevel: this.minLevel,
       });
-      return `✅ Carte des métiers : ${r.summary}.`;
+      return t('✅ Carte des métiers : {summary}.', { summary: r.summary });
     });
   }
 
   recipes() {
-    if (!confirm('Réimporter les recettes de WoW Forever ? Quelques dizaines de secondes ; la carte des métiers est redessinée.')) return;
+    if (!confirm(t('Réimporter les recettes de WoW Forever ? Quelques dizaines de secondes ; la carte des métiers est redessinée.'))) return;
     return this.run(async () => {
       await this.api.adminTool('recipes');
-      return '⬇️ Import lancé : la carte se met à jour toute seule.';
+      return t('⬇️ Import lancé : la carte se met à jour toute seule.');
     });
   }
 
   wowhead() {
     return this.run(async () => {
       const r = await this.api.adminTool<{ left: number }>('wowhead');
-      return `▶️ Cache Wowhead relancé (${r.left} info(s) à récupérer).`;
+      return t('▶️ Cache Wowhead relancé ({n} info(s) à récupérer).', { n: r.left });
     });
   }
 
   async setMention(mention: string) {
     await this.run(async () => {
       await this.api.adminSetMention(mention);
-      return '✅ Mention des annonces enregistrée.';
+      return t('✅ Mention des annonces enregistrée.');
     });
   }
 
@@ -299,12 +300,16 @@ export class AdminToolsComponent {
   }
 
   async publish(e: AdminReleaseEntry) {
-    const warn = [e.announced ? 'Elle a déjà été annoncée.' : '', e.ready ? '' : `Pas prête : ${e.missing.join(', ')}.`].filter(Boolean).join(' ');
-    if (!confirm(`Publier « ${e.title} » dans le salon des annonces ?${warn ? `\n\n⚠️ ${warn}` : ''}`)) return;
+    const warn = [e.announced ? t('Elle a déjà été annoncée.') : '', e.ready ? '' : t('Pas prête : {missing}.', { missing: e.missing.join(', ') })]
+      .filter(Boolean)
+      .join(' ');
+    if (!confirm(t('Publier « {title} » dans le salon des annonces ?', { title: e.title }) + (warn ? '\n\n⚠️ ' + warn : ''))) return;
     await this.run(async () => {
       const r = await this.api.adminPublishRelease(e.key);
       await this.loadReleases();
-      return `📢 ${r.title} publiée${r.channel ? ` dans #${r.channel}` : ''}.`;
+      return r.channel
+        ? t('📢 {title} publiée dans #{channel}.', { title: r.title, channel: r.channel })
+        : t('📢 {title} publiée.', { title: r.title });
     });
   }
 
@@ -320,15 +325,15 @@ export class AdminToolsComponent {
   redraw() {
     return this.run(async () => {
       await this.api.adminTool('redraw');
-      return '♻️ Tableaux redessinés.';
+      return t('♻️ Tableaux redessinés.');
     });
   }
 
   purge() {
-    if (!confirm('Vider le salon des battletags ? Tous ses messages sont supprimés (même épinglés), les messages privés du bot fermés, puis la bannière et le tableau repostés. Les battletags enregistrés ne sont pas touchés.')) return;
+    if (!confirm(t('Vider le salon des battletags ? Tous ses messages sont supprimés (même épinglés), les messages privés du bot fermés, puis la bannière et le tableau repostés. Les battletags enregistrés ne sont pas touchés.'))) return;
     return this.run(async () => {
       const r = await this.api.adminTool<{ removed: number; channel: string }>('purge');
-      return `🗑️ ${r.removed} message(s) supprimé(s) dans #${r.channel}, tableau reposté.`;
+      return t('🗑️ {n} message(s) supprimé(s) dans #{channel}, tableau reposté.', { n: r.removed, channel: r.channel });
     });
   }
 }

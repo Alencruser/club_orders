@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService, errorText } from '../core/api.service';
 import { SessionService } from '../core/session.service';
 import { ToastService } from '../core/toast.service';
+import { TPipe, t } from '../core/i18n';
 
 // « Partager sur Discord » on a card of the guild pages, for the bot's admins only (the bot answers
 // 404 to anyone else). The card is captured as it is on screen (html-to-image, loaded on the click), so
@@ -11,34 +12,38 @@ import { ToastService } from '../core/toast.service';
 // fails, the bot draws its own image.
 @Component({
   selector: 'app-share',
-  imports: [FormsModule],
+  imports: [FormsModule, TPipe],
   template: `
     @if (admin()) {
       <button
         type="button"
         class="btn ghost share-btn"
-        title="Partager cette carte sur Discord"
+        [title]="'Partager cette carte sur Discord' | t"
         (click)="openDialog($event)"
       >
-        📤 Partager
+        📤 {{ 'Partager' | t }}
       </button>
     }
     @if (open()) {
       <div class="overlay" (click)="open.set(false)">
         <form class="tooltip dialog" (click)="$event.stopPropagation()" (ngSubmit)="send()">
-          <h2>Partager sur Discord</h2>
+          <h2>{{ 'Partager sur Discord' | t }}</h2>
           <p class="muted small">
             @if (textOnly()) {
-              Le bot poste un message de remerciement dans le salon choisi : chaque participant y est
-              mentionné avec ce qu'il a déposé.
+              {{
+                "Le bot poste un message de remerciement dans le salon choisi : chaque participant y est mentionné avec ce qu'il a déposé."
+                  | t
+              }}
             } @else {
-              Le bot poste cette carte en image, telle qu'elle est à l'écran, dans le salon choisi,
-              avec les joueurs de la carte mentionnés.
+              {{
+                "Le bot poste cette carte en image, telle qu'elle est à l'écran, dans le salon choisi, avec les joueurs de la carte mentionnés."
+                  | t
+              }}
             }
           </p>
           @if (channels(); as list) {
             <label class="field">
-              Salon
+              {{ 'Salon' | t }}
               <select name="channel" [(ngModel)]="channelId" required>
                 @for (c of list; track c.id) {
                   <option [value]="c.id">
@@ -48,16 +53,16 @@ import { ToastService } from '../core/toast.service';
               </select>
             </label>
           } @else {
-            <p class="muted">Chargement des salons…</p>
+            <p class="muted">{{ 'Chargement des salons…' | t }}</p>
           }
           <label class="field">
-            Message (facultatif)
+            {{ 'Message (facultatif)' | t }}
             <textarea name="text" rows="3" maxlength="500" [(ngModel)]="text"></textarea>
           </label>
           <div class="dialog-actions">
-            <button type="button" class="btn ghost" (click)="open.set(false)">Annuler</button>
+            <button type="button" class="btn ghost" (click)="open.set(false)">{{ 'Annuler' | t }}</button>
             <button class="btn gold" [disabled]="sending() || !channelId">
-              {{ sending() ? (capturing() ? 'Capture…' : 'Envoi…') : 'Partager' }}
+              {{ sending() ? (capturing() ? ('Capture…' | t) : ('Envoi…' | t)) : ('Partager' | t) }}
             </button>
           </div>
         </form>
@@ -154,7 +159,7 @@ export class ShareButtonComponent {
     try {
       const image = this.textOnly() ? null : await this.capture();
       await this.api.share(this.card(), this.channelId, this.text, image);
-      this.toast.ok(this.textOnly() ? '📤 Message posté sur Discord' : '📤 Carte partagée sur Discord');
+      this.toast.ok(this.textOnly() ? t('📤 Message posté sur Discord') : t('📤 Carte partagée sur Discord'));
       this.text = '';
       this.open.set(false);
     } catch (err) {

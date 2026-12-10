@@ -17,7 +17,8 @@ function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) return p === EN_DIR ? [] : walk(p);
-    return e.name.endsWith('.ts') && !e.name.endsWith('.spec.ts') ? [p] : [];
+    // core/i18n.ts itself: its examples are in comments
+    return e.name.endsWith('.ts') && !e.name.endsWith('.spec.ts') && p !== path.join(APP, 'core', 'i18n.ts') ? [p] : [];
   });
 }
 

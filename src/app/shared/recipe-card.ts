@@ -7,12 +7,13 @@ import { OrdersService } from '../core/orders.service';
 import { SessionService } from '../core/session.service';
 import { ToastService } from '../core/toast.service';
 import { DotComponent, IconComponent, MaterialsComponent, classColor } from './ui';
+import { TPipe, t } from '../core/i18n';
 
 // A recipe as a WoW tooltip: item, stats, materials, how to learn it, who crafts it, and quick actions
 // (quantity, artisan, add to cart, order now).
 @Component({
   selector: 'app-recipe-card',
-  imports: [FormsModule, IconComponent, DotComponent, MaterialsComponent],
+  imports: [FormsModule, IconComponent, DotComponent, MaterialsComponent, TPipe],
   template: `
     @if (recipe(); as r) {
       <article class="tooltip card">
@@ -23,18 +24,18 @@ import { DotComponent, IconComponent, MaterialsComponent, classColor } from './u
             <p class="muted small">
               {{ data.professionName(r.s) }}
               @if (r.o && r.o[1] > 1) {
-                · {{ r.o[1] }} par fabrication
+                · {{ '{n} par fabrication' | t: { n: r.o[1] } }}
               }
             </p>
           </div>
           @if (bop()) {
             <span
               class="bop-chip"
-              title="Lié quand ramassé : l’objet fabriqué ne s’échange pas, l’artisan ne peut pas le donner"
-              >🔒 LQR</span
+              [title]="'Lié quand ramassé : l’objet fabriqué ne s’échange pas, l’artisan ne peut pas le donner' | t"
+              >🔒 {{ 'LQR' | t }}</span
             >
           }
-          <span class="thresholds" title="Seuils de couleur : orange, jaune, vert, gris">
+          <span class="thresholds" [title]="'Seuils de couleur : orange, jaune, vert, gris' | t">
             <span class="c0">{{ r.t[0] }}</span> <span class="c1">{{ r.t[1] }}</span>
             <span class="c2">{{ r.t[2] }}</span> <span class="c3">{{ r.t[3] }}</span>
           </span>
@@ -51,7 +52,7 @@ import { DotComponent, IconComponent, MaterialsComponent, classColor } from './u
                       [class.bop]="isBop(l)"
                       [class.req-level]="levelOf(l) !== null"
                       [class.too-high]="tooHigh(l)"
-                      [attr.title]="tooHigh(l) ? (session.buyer()?.name ?? 'Ton perso') + ' est niveau ' + session.buyer()?.level : null"
+                      [attr.title]="tooHigh(l) ? tooHighTitle() : null"
                       >{{ p.text }}</span
                     >
                   }
@@ -67,10 +68,10 @@ import { DotComponent, IconComponent, MaterialsComponent, classColor } from './u
             }
           </div>
         } @else if (tooltipKey()) {
-          <p class="muted small">Infobulle en chargement…</p>
+          <p class="muted small">{{ 'Infobulle en chargement…' | t }}</p>
         }
 
-        <h4>Composants</h4>
+        <h4>{{ 'Composants' | t }}</h4>
         <app-materials [list]="materials()" [compact]="true" />
 
         <p class="learn small">
@@ -79,14 +80,14 @@ import { DotComponent, IconComponent, MaterialsComponent, classColor } from './u
             type="button"
             class="btn ghost"
             style="padding: 0.1rem 0.5rem; margin-left: 0.3rem"
-            title="Où trouver la recette : formateurs, vendeurs, monstres qui lâchent le patron"
+            [title]="'Où trouver la recette : formateurs, vendeurs, monstres qui lâchent le patron' | t"
             (click)="openObtain()"
           >
-            📍 Obtention
+            📍 {{ 'Obtention' | t }}
           </button>
         </p>
 
-        <h4>Artisans</h4>
+        <h4>{{ 'Artisans' | t }}</h4>
         @if (crafters().length) {
           <div class="crafters">
             @for (c of crafters(); track c.artisan.key) {
@@ -95,7 +96,7 @@ import { DotComponent, IconComponent, MaterialsComponent, classColor } from './u
                 class="chip"
                 [class.active]="c.artisan.key === artisanKey()"
                 (click)="chosen.set(c.artisan.key)"
-                [attr.title]="c.artisan.note ? 'Note : ' + c.artisan.note : null"
+                [attr.title]="c.artisan.note ? ('Note : {note}' | t: { note: c.artisan.note }) : null"
               >
                 <app-dot [color]="c.color" />
                 <span [style.color]="classColor(c.artisan.class)">{{ c.artisan.name }}</span>
@@ -110,11 +111,11 @@ import { DotComponent, IconComponent, MaterialsComponent, classColor } from './u
             <p class="note small">📝 {{ note }}</p>
           }
           @if (bop()) {
-            <p class="bop-note small">🔒 Objet lié quand ramassé : l’artisan ne pourra pas te le donner.</p>
+            <p class="bop-note small">🔒 {{ 'Objet lié quand ramassé : l’artisan ne pourra pas te le donner.' | t }}</p>
           }
           <div class="card-actions">
             <div class="stepper">
-              <button type="button" (click)="qty.set(Math.max(1, qty() - 1))" aria-label="Moins">
+              <button type="button" (click)="qty.set(Math.max(1, qty() - 1))" [attr.aria-label]="'Moins' | t">
                 −
               </button>
               <input
@@ -123,28 +124,28 @@ import { DotComponent, IconComponent, MaterialsComponent, classColor } from './u
                 max="99"
                 [ngModel]="qty()"
                 (ngModelChange)="setQty($event)"
-                aria-label="Quantité"
+                [attr.aria-label]="'Quantité' | t"
               />
-              <button type="button" (click)="qty.set(Math.min(99, qty() + 1))" aria-label="Plus">
+              <button type="button" (click)="qty.set(Math.min(99, qty() + 1))" [attr.aria-label]="'Plus' | t">
                 +
               </button>
             </div>
             <button
               type="button"
               class="btn"
-              title="Garde l’objet dans ton panier : tu passes toutes les commandes du panier d’un coup"
+              [title]="'Garde l’objet dans ton panier : tu passes toutes les commandes du panier d’un coup' | t"
               (click)="addToCart()"
             >
-              🛒 Ajouter au panier
+              🛒 {{ 'Ajouter au panier' | t }}
             </button>
             <button type="button" class="btn gold" [disabled]="busy()" (click)="orderNow()">
-              Commander
+              {{ 'Commander' | t }}
             </button>
           </div>
         } @else {
-          <p class="muted small">Personne dans la guilde ne connaît encore cette recette.</p>
+          <p class="muted small">{{ 'Personne dans la guilde ne connaît encore cette recette.' | t }}</p>
           @if (couldLearn().length) {
-            <p class="small">Pourraient l’apprendre : {{ couldLearn().join(', ') }}</p>
+            <p class="small">{{ 'Pourraient l’apprendre : {names}' | t: { names: couldLearn().join(', ') } }}</p>
           }
         }
       </article>
@@ -193,6 +194,10 @@ export class RecipeCardComponent {
     const have = this.session.buyer()?.level;
     return need !== null && Boolean(have) && need > (have as number);
   }
+  protected tooHighTitle() {
+    const b = this.session.buyer();
+    return t('{name} est niveau {level}', { name: b?.name ?? t('Ton perso'), level: b?.level });
+  }
   readonly materials = computed(() =>
     this.data.materials([{ spell: this.spell(), qty: Math.max(1, this.recipe()?.o?.[1] ?? 1) }]),
   );
@@ -238,7 +243,7 @@ export class RecipeCardComponent {
     const key = this.artisanKey();
     if (!key) return;
     this.cart.add(this.spell(), key, this.qty());
-    this.toast.ok(`🛒 ${this.qty()} × ${this.data.recipeName(this.spell())} ajouté au panier`);
+    this.toast.ok(t('🛒 {qty} × {name} ajouté au panier', { qty: this.qty(), name: this.data.recipeName(this.spell()) }));
   }
 
   async orderNow() {
@@ -246,7 +251,7 @@ export class RecipeCardComponent {
     const buyer = this.session.buyerForOrder();
     if (!key) return;
     if (!buyer) {
-      this.toast.error('Choisis d’abord pour quel perso tu commandes (en haut du catalogue).');
+      this.toast.error(t('Choisis d’abord pour quel perso tu commandes (en haut du catalogue).'));
       return;
     }
     this.busy.set(true);
@@ -260,7 +265,7 @@ export class RecipeCardComponent {
       });
       this.orders.upsert(order);
       this.toast.ok(
-        `✅ Commande passée : ${order.qty} × ${order.item.name} chez ${order.artisan.name}`,
+        t('✅ Commande passée : {qty} × {item} chez {artisan}', { qty: order.qty, item: order.item.name, artisan: order.artisan.name }),
       );
       this.qty.set(1);
     } catch (err) {

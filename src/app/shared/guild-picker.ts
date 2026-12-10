@@ -3,12 +3,14 @@ import { Router } from '@angular/router';
 import { ApiService, errorText } from '../core/api.service';
 import { GuildChoice } from '../core/models';
 import { SessionService } from '../core/session.service';
+import { TPipe } from '../core/i18n';
 
 // Guild Club: the player is in several servers that use the bot. Shown after the Discord login (no server
 // chosen yet) and from the ☰ menu (« Changer de serveur »). The page reloads after the choice: every list
 // on the site belongs to one server.
 @Component({
   selector: 'app-guild-picker',
+  imports: [TPipe],
   styles: `
     .picker-actions {
       margin-top: 0.8rem;
@@ -46,9 +48,9 @@ import { SessionService } from '../core/session.service';
   `,
   template: `
     <div class="login tooltip">
-      <h1>Choisis ton serveur</h1>
+      <h1>{{ 'Choisis ton serveur' | t }}</h1>
       @if ((guilds()?.length ?? 0) > 1) {
-        <p>Tu es sur plusieurs serveurs Discord qui utilisent le bot : lequel veux-tu ouvrir ?</p>
+        <p>{{ 'Tu es sur plusieurs serveurs Discord qui utilisent le bot : lequel veux-tu ouvrir ?' | t }}</p>
       }
       @if (error(); as e) {
         <p class="refused">{{ e }}</p>
@@ -64,24 +66,24 @@ import { SessionService } from '../core/session.service';
               }
               <span>{{ g.name }}</span>
               @if (g.id === current()) {
-                <span class="muted small">· ouvert</span>
+                <span class="muted small">· {{ 'ouvert' | t }}</span>
               }
             </button>
           } @empty {
-            <p class="muted">Aucun serveur disponible pour l’instant.</p>
+            <p class="muted">{{ 'Aucun serveur disponible pour l’instant.' | t }}</p>
           }
         </div>
       } @else {
-        <p class="muted">Chargement…</p>
+        <p class="muted">{{ 'Chargement…' | t }}</p>
       }
       <div class="picker-actions">
         @if (platform()) {
-          <button type="button" class="btn gold" (click)="openPlatform()">🛰️ Plateforme</button>
+          <button type="button" class="btn gold" (click)="openPlatform()">🛰️ {{ 'Plateforme' | t }}</button>
         }
         @if (current()) {
-          <button type="button" class="btn ghost" (click)="session.status.set('in')">Annuler</button>
+          <button type="button" class="btn ghost" (click)="session.status.set('in')">{{ 'Annuler' | t }}</button>
         } @else {
-          <button type="button" class="btn ghost" (click)="session.logout()">Se déconnecter</button>
+          <button type="button" class="btn ghost" (click)="session.logout()">{{ 'Se déconnecter' | t }}</button>
         }
       </div>
     </div>

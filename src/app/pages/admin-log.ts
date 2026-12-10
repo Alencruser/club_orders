@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ApiService, errorText } from '../core/api.service';
 import { AdminLogEntry } from '../core/models';
+import { TPipe } from '../core/i18n';
 
 const FIRST = 15;
 
@@ -9,7 +10,7 @@ const FIRST = 15;
 // (bot: admin-log.js, written by every admin action).
 @Component({
   selector: 'app-admin-log',
-  imports: [DatePipe],
+  imports: [DatePipe, TPipe],
   styles: `
     .log-list {
       list-style: none;
@@ -24,8 +25,8 @@ const FIRST = 15;
   `,
   template: `
     <section class="tooltip admin-card wide">
-      <h2>📜 Journal des actions</h2>
-      <p class="muted small">Ce que les admins ont fait sur cette page, le plus récent d'abord.</p>
+      <h2>📜 {{ 'Journal des actions' | t }}</h2>
+      <p class="muted small">{{ 'Ce que les admins ont fait sur cette page, le plus récent d’abord.' | t }}</p>
       @if (entries(); as list) {
         <ul class="log-list">
           @for (e of shown(); track $index) {
@@ -33,18 +34,18 @@ const FIRST = 15;
               <span class="muted">{{ e.at * 1000 | date: 'dd/MM HH:mm' }}</span> · <b>{{ e.name }}</b> · {{ e.what }}
             </li>
           } @empty {
-            <li class="muted small">Rien pour l'instant.</li>
+            <li class="muted small">{{ 'Rien pour l’instant.' | t }}</li>
           }
         </ul>
         @if (list.length > shown().length) {
           <div class="admin-actions">
-            <button type="button" class="btn ghost" (click)="limit.set(limit() + 50)">Voir plus ({{ list.length - shown().length }})</button>
+            <button type="button" class="btn ghost" (click)="limit.set(limit() + 50)">{{ 'Voir plus ({n})' | t: { n: list.length - shown().length } }}</button>
           </div>
         }
       } @else if (error(); as e) {
         <p class="refused">❌ {{ e }}</p>
       } @else {
-        <p class="muted small">Chargement…</p>
+        <p class="muted small">{{ 'Chargement…' | t }}</p>
       }
     </section>
   `,

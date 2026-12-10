@@ -5,6 +5,7 @@ import { ApiService, errorText } from '../core/api.service';
 import { AdminFollow, AdminFollowSession } from '../core/models';
 import { ToastService } from '../core/toast.service';
 import { duration } from '../shared/guild-ui';
+import { t, TPipe } from '../core/i18n';
 
 const PAGE = 100;
 
@@ -15,7 +16,7 @@ type Show = 'all' | 'long' | 'ignored' | 'running';
 // achievements and challenges follow; achievements already unlocked stay.
 @Component({
   selector: 'app-admin-follow',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, TPipe],
   // only loaded with /admin (lazy chunk), not in the global stylesheet
   styles: `
     .fl-filters {
@@ -73,22 +74,22 @@ type Show = 'all' | 'long' | 'ignored' | 'running';
   template: `
     @if (data(); as d) {
       <section class="tooltip admin-card">
-        <h2>🚶 Sessions de suivi</h2>
+        <h2>🚶 {{ 'Sessions de suivi' | t }}</h2>
         <p class="muted small">
-          {{ d.sessions.length }} session(s), {{ fmt(counted()) }} comptées. Une session ignorée reste listée mais ne
-          compte nulle part (bilan, site, titres, hauts faits, défis). Les hauts faits déjà débloqués restent.
+          {{ '{n} session(s), {time} comptées.' | t: { n: d.sessions.length, time: fmt(counted()) } }}
+          {{ 'Une session ignorée reste listée mais ne compte nulle part (bilan, site, titres, hauts faits, défis). Les hauts faits déjà débloqués restent.' | t }}
         </p>
         <div class="fl-filters">
-          <input [ngModel]="search()" (ngModelChange)="search.set($event); limit.set(PAGE)" placeholder="🔍 Suiveur ou suivi…" />
+          <input [ngModel]="search()" (ngModelChange)="search.set($event); limit.set(PAGE)" [placeholder]="'🔍 Suiveur ou suivi…' | t" />
           <select [ngModel]="show()" (ngModelChange)="show.set($event); limit.set(PAGE)">
-            <option value="all">Toutes</option>
-            <option value="long">Plus d’1 h</option>
-            <option value="ignored">Ignorées</option>
-            <option value="running">En cours</option>
+            <option value="all">{{ 'Toutes' | t }}</option>
+            <option value="long">{{ 'Plus d’1 h' | t }}</option>
+            <option value="ignored">{{ 'Ignorées' | t }}</option>
+            <option value="running">{{ 'En cours' | t }}</option>
           </select>
           <select [ngModel]="order()" (ngModelChange)="order.set($event)">
-            <option value="recent">Plus récentes</option>
-            <option value="long">Plus longues</option>
+            <option value="recent">{{ 'Plus récentes' | t }}</option>
+            <option value="long">{{ 'Plus longues' | t }}</option>
           </select>
         </div>
         <ul class="fl-list">
@@ -102,13 +103,13 @@ type Show = 'all' | 'long' | 'ignored' | 'running';
                 }
                 → {{ s.targetMember ?? s.target }}
                 @if (!s.done) {
-                  <span class="fl-badge">en cours</span>
+                  <span class="fl-badge">{{ 'en cours' | t }}</span>
                 }
                 @if (s.trashed) {
-                  <span class="fl-badge" title="Le perso est à la corbeille : la session ne compte plus, elle recompte s'il est rétabli">🪦 corbeille</span>
+                  <span class="fl-badge" [title]="'Le perso est à la corbeille : la session ne compte plus, elle recompte s’il est rétabli' | t">🪦 {{ 'corbeille' | t }}</span>
                 }
                 @if (s.ignored) {
-                  <span class="fl-badge" [title]="'par ' + (s.ignored.by ?? '?')">ignorée</span>
+                  <span class="fl-badge" [title]="'par {name}' | t: { name: s.ignored.by ?? '?' }">{{ 'ignorée' | t }}</span>
                 }
               </span>
               <span class="fl-time small">
@@ -116,13 +117,13 @@ type Show = 'all' | 'long' | 'ignored' | 'running';
               </span>
               <span class="fl-acts">
                 <button type="button" class="btn ghost" [disabled]="busy()" (click)="toggle(s)">
-                  {{ s.ignored ? '↩️ Compter' : '🚫 Ignorer' }}
+                  {{ s.ignored ? ('↩️ Compter' | t) : ('🚫 Ignorer' | t) }}
                 </button>
                 <button
                   type="button"
                   class="btn danger"
                   [disabled]="busy() || !s.done"
-                  [title]="s.done ? 'Supprimer' : 'En cours : l’addon la renverrait, ignore-la plutôt'"
+                  [title]="s.done ? ('Supprimer' | t) : ('En cours : l’addon la renverrait, ignore-la plutôt' | t)"
                   (click)="remove(s)"
                 >
                   🗑️
@@ -130,13 +131,13 @@ type Show = 'all' | 'long' | 'ignored' | 'running';
               </span>
             </li>
           } @empty {
-            <li class="muted small">Aucune session.</li>
+            <li class="muted small">{{ 'Aucune session.' | t }}</li>
           }
         </ul>
         @if (filtered().length > limit()) {
           <div class="admin-actions">
             <button type="button" class="btn ghost" (click)="limit.set(limit() + PAGE)">
-              Voir plus ({{ filtered().length - limit() }})
+              {{ 'Voir plus ({n})' | t: { n: filtered().length - limit() } }}
             </button>
           </div>
         }
@@ -144,7 +145,7 @@ type Show = 'all' | 'long' | 'ignored' | 'running';
     } @else if (error(); as e) {
       <p class="refused">❌ {{ e }}</p>
     } @else {
-      <p class="center muted">Chargement…</p>
+      <p class="center muted">{{ 'Chargement…' | t }}</p>
     }
   `,
 })
@@ -194,15 +195,16 @@ export class AdminFollowComponent {
   // ignorer / recompter : « ↩ Annuler » pendant 10 s
   toggle(s: AdminFollowSession) {
     const ignored = !s.ignored;
-    return this.run(() => this.api.adminFollowIgnore(s.id, ignored), ignored ? '🚫 Session ignorée.' : '↩️ Session recomptée.', () =>
-      this.run(() => this.api.adminFollowIgnore(s.id, !ignored), ignored ? '↩️ Session recomptée.' : '🚫 Session ignorée.'),
+    return this.run(() => this.api.adminFollowIgnore(s.id, ignored), ignored ? t('🚫 Session ignorée.') : t('↩️ Session recomptée.'), () =>
+      this.run(() => this.api.adminFollowIgnore(s.id, !ignored), ignored ? t('↩️ Session recomptée.') : t('🚫 Session ignorée.')),
     );
   }
 
 
   remove(s: AdminFollowSession) {
-    if (!confirm(`Supprimer pour de bon la session de ${s.member ?? s.name} → ${s.targetMember ?? s.target} (${duration(s.seconds)}) ?`)) return;
-    return this.run(() => this.api.adminFollowRemove(s.id), '🗑️ Session supprimée.');
+    const params = { who: s.member ?? s.name, target: s.targetMember ?? s.target, time: duration(s.seconds) };
+    if (!confirm(t('Supprimer pour de bon la session de {who} → {target} ({time}) ?', params))) return;
+    return this.run(() => this.api.adminFollowRemove(s.id), t('🗑️ Session supprimée.'));
   }
 
   private async run(call: () => Promise<AdminFollow>, done: string, undo?: () => unknown) {

@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal, untracked } from '@angular/core';
 import { ApiService } from './api.service';
 import { Artisan, Catalog, Recipe, Tooltip } from './models';
 import { readStore, writeStore } from './storage';
+import { t, tk } from './i18n';
 
 // Recipe color for a profession level: -1 not learnable yet, 0 orange, 1 yellow, 2 green, 3 grey.
 export function colorAt(recipe: Recipe, level: number) {
@@ -14,11 +15,11 @@ export function colorAt(recipe: Recipe, level: number) {
 }
 
 export const COLOR_NAMES: Record<number, string> = {
-  [-1]: 'pas encore apprenable',
-  0: 'orange : un point de métier à coup sûr',
-  1: 'jaune : un point de métier probable',
-  2: 'vert : un point de métier rare',
-  3: 'gris : plus aucun point de métier',
+  [-1]: tk('pas encore apprenable'),
+  0: tk('orange : un point de métier à coup sûr'),
+  1: tk('jaune : un point de métier probable'),
+  2: tk('vert : un point de métier rare'),
+  3: tk('gris : plus aucun point de métier'),
 };
 
 // Copper → "1 po 20 pa 5 pc"
@@ -26,7 +27,9 @@ export function money(copper: number) {
   const g = Math.floor(copper / 10000);
   const s = Math.floor((copper % 10000) / 100);
   const c = copper % 100;
-  return [g && `${g} po`, s && `${s} pa`, (c || (!g && !s)) && `${c} pc`].filter(Boolean).join(' ');
+  return [g && t('{n} po', { n: g }), s && t('{n} pa', { n: s }), (c || (!g && !s)) && t('{n} pc', { n: c })]
+    .filter(Boolean)
+    .join(' ');
 }
 
 export interface Crafter {
@@ -79,7 +82,7 @@ export class DataService {
       this.artisans.set(artisans);
     } catch {
       this.error.set(
-        'Impossible de charger le catalogue : le bot ne répond pas, réessaie dans un moment.',
+        t('Impossible de charger le catalogue : le bot ne répond pas, réessaie dans un moment.'),
       );
     } finally {
       this.loading.set(false);
@@ -107,13 +110,13 @@ export class DataService {
   }
 
   itemName(itemId: number) {
-    return this.catalog()?.items[itemId]?.n ?? `Objet ${itemId}`;
+    return this.catalog()?.items[itemId]?.n ?? t('Objet {id}', { id: itemId });
   }
 
   recipeName(spell: string | number) {
     const id = this.outputItemId(spell);
     return (
-      (id && this.catalog()?.items[id]?.n) || this.catalog()?.names[spell] || `Recette ${spell}`
+      (id && this.catalog()?.items[id]?.n) || this.catalog()?.names[spell] || t('Recette {id}', { id: spell })
     );
   }
 
@@ -143,19 +146,20 @@ export class DataService {
     if (recipe.scroll) {
       const [scrollId] = recipe.scroll;
       const how = [
-        c?.scrollDrops[scrollId] ? 'butin' : null,
-        c?.worldDrops.includes(scrollId) ? 'butin aléatoire' : null,
-        c?.limited[scrollId] ? 'vendeur, stock limité' : null,
+        c?.scrollDrops[scrollId] ? t('butin') : null,
+        c?.worldDrops.includes(scrollId) ? t('butin aléatoire') : null,
+        c?.limited[scrollId] ? t('vendeur, stock limité') : null,
       ].filter(Boolean);
-      return `Patron « ${this.itemName(scrollId)} » · métier ${level}${how.length ? ` · ${how.join(', ')}` : ''}`;
+      const text = t('Patron « {name} » · métier {level}', { name: this.itemName(scrollId), level });
+      return how.length ? text + ' · ' + how.join(', ') : text;
     }
-    if (recipe.fee) return `Formateur · métier ${level} · ${money(recipe.fee[0])}`;
-    if (this.guessed(recipe)) return `Source inconnue · métier ≈ ${level}`;
-    return `Formateur · métier ${level}`;
+    if (recipe.fee) return t('Formateur · métier {level} · {price}', { level, price: money(recipe.fee[0]) });
+    if (this.guessed(recipe)) return t('Source inconnue · métier ≈ {level}', { level });
+    return t('Formateur · métier {level}', { level });
   }
 
   professionName(skill: number | string) {
-    return this.catalog()?.professions[skill] ?? `Métier ${skill}`;
+    return this.catalog()?.professions[skill] ?? t('Métier {id}', { id: skill });
   }
 
   // Ask the tooltips of these items; cached ones come at once, missing ones are asked again later.

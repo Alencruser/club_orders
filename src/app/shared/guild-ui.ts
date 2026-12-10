@@ -1,4 +1,5 @@
 import { Component, DestroyRef, computed, inject, input } from '@angular/core';
+import { locale, t } from '../core/i18n';
 
 // Shared pieces of the guild pages (bank, follow): coins, avatars, durations, live refresh.
 
@@ -23,10 +24,10 @@ export class MoneyComponent {
     const abs = Math.abs(c);
     const out: { text: string; kind: string; title: string }[] = [];
     if (abs >= 10000)
-      out.push({ text: String(Math.floor(abs / 10000)), kind: 'gold', title: 'po' });
+      out.push({ text: String(Math.floor(abs / 10000)), kind: 'gold', title: t('po') });
     if (abs % 10000 >= 100)
-      out.push({ text: String(Math.floor((abs % 10000) / 100)), kind: 'silver', title: 'a' });
-    if (abs % 100 || !out.length) out.push({ text: String(abs % 100), kind: 'copper', title: 'c' });
+      out.push({ text: String(Math.floor((abs % 10000) / 100)), kind: 'silver', title: t('a') });
+    if (abs % 100 || !out.length) out.push({ text: String(abs % 100), kind: 'copper', title: t('c') });
     if (this.sign() && c !== 0) out[0].text = (c > 0 ? '+' : '−') + out[0].text;
     return out;
   });
@@ -68,9 +69,9 @@ export function duration(seconds: number): string {
 }
 
 export const frDate = (at: number) =>
-  new Date(at * 1000).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+  new Date(at * 1000).toLocaleDateString(locale(), { day: '2-digit', month: '2-digit' });
 export const frDateTime = (at: number) =>
-  new Date(at * 1000).toLocaleString('fr-FR', {
+  new Date(at * 1000).toLocaleString(locale(), {
     day: '2-digit',
     month: '2-digit',
     hour: '2-digit',

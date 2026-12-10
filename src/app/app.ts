@@ -12,15 +12,15 @@ import { PlatformPage } from './pages/platform';
 import { SessionService } from './core/session.service';
 import { applyTheme, savedTheme } from './core/themes';
 import { ToastService } from './core/toast.service';
-import { LocalImgPipe, TPipe, canChooseLang, currentLang, setLang, t } from './core/i18n';
+import { LocalImgPipe, TPipe, canChooseLang, currentLang, setLang, t, tk } from './core/i18n';
 
 // French keys (core/i18n.ts), translated when shown
 const LOGIN_ERRORS: Record<string, string> = {
-  'not-member': 'Ce compte Discord n’est pas membre du serveur du club.',
-  cancelled: 'Connexion annulée.',
-  expired: 'La connexion a expiré, recommence.',
-  discord: 'Discord n’a pas répondu, réessaie.',
-  'no-guild': 'Aucun de tes serveurs Discord n’utilise encore Guild Club (ou il n’est pas encore activé).',
+  'not-member': tk('Ce compte Discord n’est pas membre du serveur du club.'),
+  cancelled: tk('Connexion annulée.'),
+  expired: tk('La connexion a expiré, recommence.'),
+  discord: tk('Discord n’a pas répondu, réessaie.'),
+  'no-guild': tk('Aucun de tes serveurs Discord n’utilise encore Guild Club (ou il n’est pas encore activé).'),
 };
 
 @Component({

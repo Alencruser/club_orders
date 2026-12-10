@@ -14,6 +14,7 @@ import {
 } from '../core/models';
 import { CLASS_NAMES, classColor } from '../shared/ui';
 import { liveRefresh } from '../shared/guild-ui';
+import { LocalImgPipe, TPipe, locale, t, tk } from '../core/i18n';
 
 // Armurerie: every character of the guild, highest level first; a click opens a large window with the
 // character sheet (gear around, stats of the game by class) and the talents. Data sent by the addon
@@ -23,25 +24,25 @@ type Line = { left: TextPiece[]; right: TextPiece[] };
 type Block = { title: string; rows: [string, string, string?][] }; // label, value, green bonus
 
 const SLOT_NAMES: Record<number, string> = {
-  1: 'Tête',
-  2: 'Cou',
-  3: 'Épaules',
-  4: 'Chemise',
-  5: 'Torse',
-  6: 'Taille',
-  7: 'Jambes',
-  8: 'Pieds',
-  9: 'Poignets',
-  10: 'Mains',
-  11: 'Doigt',
-  12: 'Doigt',
-  13: 'Bijou',
-  14: 'Bijou',
-  15: 'Dos',
-  16: 'Main droite',
-  17: 'Main gauche',
-  18: 'À distance',
-  19: 'Tabard',
+  1: tk('Tête'),
+  2: tk('Cou'),
+  3: tk('Épaules'),
+  4: tk('Chemise'),
+  5: tk('Torse'),
+  6: tk('Taille'),
+  7: tk('Jambes'),
+  8: tk('Pieds'),
+  9: tk('Poignets'),
+  10: tk('Mains'),
+  11: tk('Doigt'),
+  12: tk('Doigt'),
+  13: tk('Bijou'),
+  14: tk('Bijou'),
+  15: tk('Dos'),
+  16: tk('Main droite'),
+  17: tk('Main gauche'),
+  18: tk('À distance'),
+  19: tk('Tabard'),
 };
 const LEFT = [1, 2, 3, 15, 5, 4, 19, 9];
 const RIGHT = [10, 6, 7, 8, 11, 12, 13, 14];
@@ -71,45 +72,44 @@ const FIRST: Record<string, BlockKey[]> = {
   SHAMAN: ['spell', 'melee'],
 };
 const ALL: BlockKey[] = ['melee', 'ranged', 'spell', 'defense'];
-const POWER: Record<number, string> = { 0: 'Mana', 1: 'Rage', 3: 'Énergie' };
+const POWER: Record<number, string> = { 0: tk('Mana'), 1: tk('Rage'), 3: tk('Énergie') };
 const BANDS = [
-  { key: '', label: 'Tous', lo: 0, hi: 999 },
-  { key: '50', label: '50 et plus', lo: 50, hi: 999 },
-  { key: '40', label: '40 à 49', lo: 40, hi: 49 },
-  { key: '20', label: '20 à 39', lo: 20, hi: 39 },
-  { key: '1', label: '1 à 19', lo: 1, hi: 19 },
+  { key: '', label: tk('Tous'), lo: 0, hi: 999 },
+  { key: '50', label: tk('50 et plus'), lo: 50, hi: 999 },
+  { key: '40', label: tk('40 à 49'), lo: 40, hi: 49 },
+  { key: '20', label: tk('20 à 39'), lo: 20, hi: 39 },
+  { key: '1', label: tk('1 à 19'), lo: 1, hi: 19 },
 ];
 
 const nf = (v: number | undefined, digits = 0) =>
   v === undefined
     ? ''
     : v
-        .toLocaleString('fr-FR', { maximumFractionDigits: digits, minimumFractionDigits: 0 })
+        .toLocaleString(locale(), { maximumFractionDigits: digits, minimumFractionDigits: 0 })
         .replace(/\u202f/g, '\u00a0'); // narrow space: missing from the site's font
-const pct = (v: number | undefined) => (v === undefined ? '' : `${nf(v, 2)} %`);
+const pct = (v: number | undefined) => (v === undefined ? '' : t('{n} %', { n: nf(v, 2) }));
 const icon = (name: string | null | undefined, size: 'large' | 'medium' = 'large') =>
   `https://wow.zamimg.com/images/wow/icons/${size}/${name || 'inv_misc_questionmark'}.jpg`;
 
 function ago(at: number | null) {
   if (!at) return '';
   const s = Math.max(0, Date.now() / 1000 - at);
-  if (s < 3600) return `il y a ${Math.max(1, Math.round(s / 60))} min`;
-  if (s < 86400) return `il y a ${Math.round(s / 3600)} h`;
+  if (s < 3600) return t('il y a {n} min', { n: Math.max(1, Math.round(s / 60)) });
+  if (s < 86400) return t('il y a {n} h', { n: Math.round(s / 3600) });
   const d = Math.round(s / 86400);
-  return d === 1 ? 'hier' : d < 14 ? `il y a ${d} j` : `il y a ${Math.round(d / 7)} sem.`;
+  return d === 1 ? t('hier') : d < 14 ? t('il y a {n} j', { n: d }) : t('il y a {n} sem.', { n: Math.round(d / 7) });
 }
 
 @Component({
   selector: 'app-armory',
-  imports: [FormsModule, NgTemplateOutlet],
+  imports: [FormsModule, NgTemplateOutlet, TPipe, LocalImgPipe],
   styleUrls: ['./armory-list.scss', './armory-sheet.scss', './armory-talents.scss'],
   template: `
     <div class="page-head">
       <div>
-        <h1 class="page-banner"><img src="/titles/armurerie.webp" alt="Armurerie" /></h1>
+        <h1 class="page-banner"><img [src]="'/titles/armurerie.webp' | localImg" [alt]="'Armurerie' | t" /></h1>
         <p class="muted small">
-          Tous les persos de la guilde, du plus haut niveau au plus bas. Clique sur un perso pour
-          ouvrir sa fiche.
+          {{ 'Tous les persos de la guilde, du plus haut niveau au plus bas. Clique sur un perso pour ouvrir sa fiche.' | t }}
         </p>
       </div>
     </div>
@@ -121,27 +121,27 @@ function ago(at: number | null) {
       <section class="tooltip">
         <div class="arm-filters">
           <label
-            >Nom<input
+            >{{ 'Nom' | t }}<input
               id="arm-q"
               type="search"
-              placeholder="Chercher un perso"
+              [placeholder]="'Chercher un perso' | t"
               [ngModel]="q()"
               (ngModelChange)="q.set($event)"
           /></label>
           <label
-            >Classe
+            >{{ 'Classe' | t }}
             <select id="arm-class" [ngModel]="cls()" (ngModelChange)="cls.set($event)">
-              <option value="">Toutes</option>
+              <option value="">{{ 'Toutes' | t }}</option>
               @for (c of classes; track c[0]) {
-                <option [value]="c[0]">{{ c[1] }}</option>
+                <option [value]="c[0]">{{ c[1] | t }}</option>
               }
             </select>
           </label>
           <label
-            >Niveau
+            >{{ 'Niveau' | t }}
             <select id="arm-band" [ngModel]="band()" (ngModelChange)="band.set($event)">
               @for (b of bands; track b.key) {
-                <option [value]="b.key">{{ b.label }}</option>
+                <option [value]="b.key">{{ b.label | t }}</option>
               }
             </select>
           </label>
@@ -152,10 +152,10 @@ function ago(at: number | null) {
             [attr.aria-pressed]="mine()"
             (click)="mine.set(!mine())"
           >
-            Mes persos
+            {{ 'Mes persos' | t }}
           </button>
         </div>
-        <p class="muted small">{{ shown().length }} perso{{ shown().length > 1 ? 's' : '' }}</p>
+        <p class="muted small">{{ shown().length === 1 ? ('1 perso' | t) : ('{n} persos' | t: { n: shown().length }) }}</p>
       </section>
 
       <div class="cards arm-cards">
@@ -175,10 +175,10 @@ function ago(at: number | null) {
                 <h3 [style.color]="color(c.class)">{{ c.name }}</h3>
                 <p class="soft small">{{ c.race ? c.race + ' · ' : '' }}{{ className(c.class) }}</p>
               </div>
-              <span class="arm-level" title="Niveau"><small>niv.</small>{{ c.level ?? '?' }}</span>
+              <span class="arm-level" [title]="'Niveau' | t"><small>{{ 'niv.' | t }}</small>{{ c.level ?? '?' }}</span>
             </div>
             <dl class="arm-facts">
-              <dt>Spé</dt>
+              <dt>{{ 'Spé' | t }}</dt>
               <dd>
                 @if (c.spec; as s) {
                   {{ s.name }} <span class="soft">({{ s.split }})</span>
@@ -186,26 +186,26 @@ function ago(at: number | null) {
                   —
                 }
               </dd>
-              <dt>iLvl moyen</dt>
+              <dt>{{ 'iLvl moyen' | t }}</dt>
               <dd>{{ c.ilvl !== null ? fmt(c.ilvl, 1) : '—' }}</dd>
-              <dt>Membre</dt>
+              <dt>{{ 'Membre' | t }}</dt>
               <dd>
                 {{ c.member ?? '—' }}
                 @if (c.userId && c.userId === l.me) {
-                  <span class="me">moi</span>
+                  <span class="me">{{ 'moi' | t }}</span>
                 }
               </dd>
             </dl>
             <p class="arm-seen small">
-              {{ c.updatedAt ? 'Équipement vu ' + ago(c.updatedAt) : 'Équipement inconnu (addon pas encore lancé)' }}
+              {{ c.updatedAt ? ('Équipement vu {ago}' | t: { ago: ago(c.updatedAt) }) : ('Équipement inconnu (addon pas encore lancé)' | t) }}
             </p>
           </article>
         } @empty {
-          <p class="muted">Aucun perso ne correspond.</p>
+          <p class="muted">{{ 'Aucun perso ne correspond.' | t }}</p>
         }
       </div>
     } @else if (!error()) {
-      <p class="center muted">Chargement…</p>
+      <p class="center muted">{{ 'Chargement…' | t }}</p>
     }
 
     @if (openKey()) {
@@ -221,12 +221,12 @@ function ago(at: number | null) {
             <h2 id="arm-name">{{ detail()?.name ?? rowOf(openKey())?.name }}</h2>
             @if (detail(); as d) {
               <span class="arm-meta"
-                >Niveau {{ d.level }} · {{ className(d.class) }}{{ d.race ? ' ' + d.race : ''
+                >{{ 'Niveau {level}' | t: { level: d.level } }} · {{ className(d.class) }}{{ d.race ? ' ' + d.race : ''
                 }}{{ d.spec ? ' · ' + d.spec.name + ' (' + d.spec.split + ')' : ''
                 }}{{ d.member ? ' · ' + d.member : '' }}</span
               >
             }
-            <button type="button" class="btn ghost arm-close" (click)="close()" aria-label="Fermer">
+            <button type="button" class="btn ghost arm-close" (click)="close()" [attr.aria-label]="'Fermer' | t">
               ✕
             </button>
           </div>
@@ -238,7 +238,7 @@ function ago(at: number | null) {
               [attr.aria-selected]="tab() === 'sheet'"
               (click)="setTab('sheet')"
             >
-              Personnage
+              {{ 'Personnage' | t }}
             </button>
             <button
               type="button"
@@ -247,7 +247,7 @@ function ago(at: number | null) {
               [attr.aria-selected]="tab() === 'talents'"
               (click)="setTab('talents')"
             >
-              Talents
+              {{ 'Talents' | t }}
             </button>
           </div>
 
@@ -264,7 +264,7 @@ function ago(at: number | null) {
                 <div class="crest">
                   <img [src]="classIcon(d.class)" alt="" />
                   <span class="big">{{ d.ilvl !== null ? fmt(d.ilvl, 1) : '—' }}</span>
-                  <span class="cap">niveau d’objet moyen</span>
+                  <span class="cap">{{ 'niveau d’objet moyen' | t }}</span>
                 </div>
                 @for (s of left; track s; let i = $index) {
                   <div class="cell left" [style.--r]="i + 3">
@@ -300,7 +300,7 @@ function ago(at: number | null) {
                       [attr.aria-expanded]="showAll()"
                       (click)="showAll.set(!showAll())"
                     >
-                      {{ showAll() ? 'Masquer' : 'Tout afficher (' + otherTitles() + ')' }}
+                      {{ showAll() ? ('Masquer' | t) : ('Tout afficher ({list})' | t: { list: otherTitles() }) }}
                     </button>
                     @if (showAll()) {
                       @for (b of otherBlocks(); track b.title) {
@@ -318,8 +318,10 @@ function ago(at: number | null) {
                   }
                 </div>
                 <p class="updated">
-                  Équipement envoyé par l’addon {{ ago(d.updatedAt) }}. Caractéristiques telles que
-                  le jeu les affiche (buffs compris), bonus des objets en vert.
+                  {{
+                    'Équipement envoyé par l’addon {ago}. Caractéristiques telles que le jeu les affiche (buffs compris), bonus des objets en vert.'
+                      | t: { ago: ago(d.updatedAt) }
+                  }}
                 </p>
               </div>
             } @else {
@@ -366,15 +368,15 @@ function ago(at: number | null) {
                     </div>
                   </div>
                 } @empty {
-                  <p class="muted">Aucun talent reçu pour ce perso.</p>
+                  <p class="muted">{{ 'Aucun talent reçu pour ce perso.' | t }}</p>
                 }
               </div>
               @if (d.talents.length) {
-                <p class="total">{{ split() }} · {{ spent() }} point{{ spent() > 1 ? 's' : '' }}</p>
+                <p class="total">{{ split() }} · {{ spent() === 1 ? ('1 point' | t) : ('{n} points' | t: { n: spent() }) }}</p>
               }
             }
           } @else {
-            <p class="center muted">Chargement…</p>
+            <p class="center muted">{{ 'Chargement…' | t }}</p>
           }
         </section>
       </div>
@@ -399,10 +401,10 @@ function ago(at: number | null) {
           ></span>
           <span class="txt">
             <span class="nm q{{ quality(g) }}" style="display: block">{{
-              item(g)?.name ?? 'Objet ' + g.item
+              item(g)?.name ?? ('Objet {id}' | t: { id: g.item })
             }}</span>
             <span class="il" style="display: block"
-              >{{ slotName(s) }} · niveau d’objet {{ g.ilvl || item(g)?.ilvl || '?' }}</span
+              >{{ slotName(s) }} · {{ 'niveau d’objet {n}' | t: { n: g.ilvl || item(g)?.ilvl || '?' } }}</span
             >
             @if (item(g)?.enchant; as en) {
               <span class="en" style="display: block">{{ en }}</span>
@@ -413,7 +415,7 @@ function ago(at: number | null) {
         <div class="slot empty">
           <span class="ic"></span>
           <span class="txt"
-            ><span class="nm">{{ slotName(s) }} : vide</span></span
+            ><span class="nm">{{ '{slot} : vide' | t: { slot: slotName(s) } }}</span></span
           >
         </div>
       }
@@ -546,7 +548,7 @@ export class ArmoryPage {
         this.list.set(l);
         this.error.set(null);
       })
-      .catch((err) => this.error.set(`Armurerie indisponible : ${errorText(err)}`));
+      .catch((err) => this.error.set(t('Armurerie indisponible : {error}', { error: errorText(err) })));
   }
 
   open(key: string) {
@@ -581,7 +583,7 @@ export class ArmoryPage {
           this.retry = setTimeout(() => this.fetchDetail(key), 3000);
       })
       .catch((err) => {
-        if (this.openKey() === key) this.detailError.set(`Fiche indisponible : ${errorText(err)}`);
+        if (this.openKey() === key) this.detailError.set(t('Fiche indisponible : {error}', { error: errorText(err) }));
       });
   }
   setTab(t: 'sheet' | 'talents') {
@@ -593,13 +595,14 @@ export class ArmoryPage {
     return this.list()?.characters.find((c) => c.key === key);
   }
   className(cls: string | null) {
-    return (cls && CLASS_NAMES[cls]) || 'Classe inconnue';
+    return t((cls && CLASS_NAMES[cls]) || 'Classe inconnue');
   }
   classIcon(cls: string | null) {
     return icon(CLASS_ICONS[cls ?? ''] ?? 'inv_misc_questionmark', 'medium');
   }
   slotName(s: number) {
-    return SLOT_NAMES[s];
+    const name = SLOT_NAMES[s];
+    return name ? t(name) : name;
   }
   gearAt(s: number) {
     return this.detail()?.gear.find((g) => g.slot === s) ?? null;
@@ -626,7 +629,7 @@ export class ArmoryPage {
     const ref = this.vcr.createComponent(ObtainDialogComponent);
     ref.setInput('item', {
       id: g.item,
-      name: this.item(g)?.name ?? `Objet ${g.item}`,
+      name: this.item(g)?.name ?? t('Objet {id}', { id: g.item }),
       craft: craft ?? null,
     });
     this.obtainOpen = true;
@@ -709,27 +712,27 @@ export class ArmoryPage {
   tipItem(e: Event, g: ArmoryGear) {
     const it = this.item(g);
     const lines: Line[] = it?.lines ?? [
-      { left: [{ text: `Objet ${g.item}`, cls: 'b' }], right: [] },
-      { left: [{ text: 'Infobulle en chargement…', cls: 'q0' }], right: [] },
+      { left: [{ text: t('Objet {id}', { id: g.item }), cls: 'b' }], right: [] },
+      { left: [{ text: t('Infobulle en chargement…'), cls: 'q0' }], right: [] },
     ];
     const extra: [string, string][] = [];
     const craft = this.detail()?.craftable[g.item];
     if (craft?.artisans.length) {
       const who = craft.artisans.slice(0, 3).join(', ') + (craft.artisans.length > 3 ? '…' : '');
       extra.push([
-        `Fabricable dans la guilde : ${craft.profession ?? 'métier'} (${who})`,
+        t('Fabricable dans la guilde : {profession} ({who})', { profession: craft.profession ?? t('métier'), who }),
         'crafted',
       ]);
     }
-    extra.push(['Clic : 📍 Obtention', 'hint']);
+    extra.push([t('Clic : 📍 Obtention'), 'hint']);
     this.place(e, lines, extra);
   }
-  tipTalent(e: Event, t: ArmoryTalent) {
-    const spell = t.spell ? this.detail()?.spells[t.spell] : null;
+  tipTalent(e: Event, tal: ArmoryTalent) {
+    const spell = tal.spell ? this.detail()?.spells[tal.spell] : null;
     const lines: Line[] = spell?.lines.length
       ? [...spell.lines]
-      : [{ left: [{ text: t.name, cls: 'b' }], right: [] }];
-    this.place(e, lines, [[`Rang ${t.rank}/${t.max}`, 'rank']]);
+      : [{ left: [{ text: tal.name, cls: 'b' }], right: [] }];
+    this.place(e, lines, [[t('Rang {rank}/{max}', { rank: tal.rank, max: tal.max }), 'rank']]);
   }
 
   // Stat blocks from what the game gave (a stat the client did not give is left out)
@@ -741,69 +744,69 @@ export class ArmoryPage {
     const has = (...keys: string[]) => keys.every((k) => s[k] !== undefined);
     const attrs: [string, string, string?][] = [];
     for (const [k, label] of [
-      ['str', 'Force'],
-      ['agi', 'Agilité'],
-      ['sta', 'Endurance'],
-      ['int', 'Intelligence'],
-      ['spi', 'Esprit'],
+      ['str', tk('Force')],
+      ['agi', tk('Agilité')],
+      ['sta', tk('Endurance')],
+      ['int', tk('Intelligence')],
+      ['spi', tk('Esprit')],
     ]) {
-      if (has(k)) attrs.push(row(label, nf(s[k]), s[k + 'B']));
+      if (has(k)) attrs.push(row(t(label), nf(s[k]), s[k + 'B']));
     }
-    if (has('armor')) attrs.push(['Armure', nf(s['armor'])]);
-    if (has('hp')) attrs.push(['Vie', nf(s['hp'])]);
-    if (has('power') && POWER[s['powerType']]) attrs.push([POWER[s['powerType']], nf(s['power'])]);
+    if (has('armor')) attrs.push([t('Armure'), nf(s['armor'])]);
+    if (has('hp')) attrs.push([t('Vie'), nf(s['hp'])]);
+    if (has('power') && POWER[s['powerType']]) attrs.push([t(POWER[s['powerType']]), nf(s['power'])]);
     const melee: [string, string][] = [];
-    if (has('ap')) melee.push(["Puissance d'attaque", nf(s['ap'])]);
-    if (has('dmgMin', 'dmgMax')) melee.push(['Dégâts', `${nf(s['dmgMin'])} – ${nf(s['dmgMax'])}`]);
-    if (has('speed')) melee.push(['Vitesse', nf(s['speed'], 2)]);
-    if (has('hit')) melee.push(['Toucher', `+${pct(s['hit'])}`]);
-    if (has('crit')) melee.push(['Critique', pct(s['crit'])]);
+    if (has('ap')) melee.push([t("Puissance d'attaque"), nf(s['ap'])]);
+    if (has('dmgMin', 'dmgMax')) melee.push([t('Dégâts'), `${nf(s['dmgMin'])} – ${nf(s['dmgMax'])}`]);
+    if (has('speed')) melee.push([t('Vitesse'), nf(s['speed'], 2)]);
+    if (has('hit')) melee.push([t('Toucher'), `+${pct(s['hit'])}`]);
+    if (has('crit')) melee.push([t('Critique'), pct(s['crit'])]);
     const ranged: [string, string][] = [];
-    if (has('rap')) ranged.push(["Puissance d'attaque", nf(s['rap'])]);
+    if (has('rap')) ranged.push([t("Puissance d'attaque"), nf(s['rap'])]);
     if (has('rdmgMin', 'rdmgMax') && s['rdmgMax'] > 0)
-      ranged.push(['Dégâts', `${nf(s['rdmgMin'])} – ${nf(s['rdmgMax'])}`]);
-    if (has('rspeed') && s['rspeed'] > 0) ranged.push(['Vitesse', nf(s['rspeed'], 2)]);
-    if (has('rcrit')) ranged.push(['Critique', pct(s['rcrit'])]);
+      ranged.push([t('Dégâts'), `${nf(s['rdmgMin'])} – ${nf(s['rdmgMax'])}`]);
+    if (has('rspeed') && s['rspeed'] > 0) ranged.push([t('Vitesse'), nf(s['rspeed'], 2)]);
+    if (has('rcrit')) ranged.push([t('Critique'), pct(s['rcrit'])]);
     const schools: [string, string][] = [];
     for (const [k, label] of [
-      ['sp2', 'Sacré'],
-      ['sp3', 'Feu'],
-      ['sp4', 'Nature'],
-      ['sp5', 'Givre'],
-      ['sp6', 'Ombre'],
-      ['sp7', 'Arcanes'],
+      ['sp2', tk('Sacré')],
+      ['sp3', tk('Feu')],
+      ['sp4', tk('Nature')],
+      ['sp5', tk('Givre')],
+      ['sp6', tk('Ombre')],
+      ['sp7', tk('Arcanes')],
     ]) {
-      if ((s[k] ?? 0) > 0 && s[k] !== s['sp']) schools.push([`· ${label}`, `+${nf(s[k])}`]);
+      if ((s[k] ?? 0) > 0 && s[k] !== s['sp']) schools.push([`· ${t(label)}`, `+${nf(s[k])}`]);
     }
     const dmg: [string, string][] = has('sp')
-      ? [['Bonus aux dégâts', `+${nf(s['sp'])}`], ...schools]
+      ? [[t('Bonus aux dégâts'), `+${nf(s['sp'])}`], ...schools]
       : [];
-    const heal: [string, string][] = has('heal') ? [['Bonus aux soins', `+${nf(s['heal'])}`]] : [];
+    const heal: [string, string][] = has('heal') ? [[t('Bonus aux soins'), `+${nf(s['heal'])}`]] : [];
     const spellRest: [string, string][] = [];
-    if (has('scrit')) spellRest.push(['Critique des sorts', pct(s['scrit'])]);
-    if (has('shit')) spellRest.push(['Toucher des sorts', `+${pct(s['shit'])}`]);
-    if (has('mp5')) spellRest.push(['Régén. de mana (5 s)', nf(s['mp5'])]);
-    if (has('mp5c')) spellRest.push(["Pendant l'incantation (5 s)", nf(s['mp5c'])]);
+    if (has('scrit')) spellRest.push([t('Critique des sorts'), pct(s['scrit'])]);
+    if (has('shit')) spellRest.push([t('Toucher des sorts'), `+${pct(s['shit'])}`]);
+    if (has('mp5')) spellRest.push([t('Régén. de mana (5 s)'), nf(s['mp5'])]);
+    if (has('mp5c')) spellRest.push([t("Pendant l'incantation (5 s)"), nf(s['mp5c'])]);
     const defense: [string, string][] = [];
-    if (has('def')) defense.push(['Défense', nf(s['def'])]);
-    if (has('dodge')) defense.push(['Esquive', pct(s['dodge'])]);
-    if (has('parry')) defense.push(['Parade', pct(s['parry'])]);
-    if (has('block')) defense.push(['Blocage', pct(s['block'])]);
+    if (has('def')) defense.push([t('Défense'), nf(s['def'])]);
+    if (has('dodge')) defense.push([t('Esquive'), pct(s['dodge'])]);
+    if (has('parry')) defense.push([t('Parade'), pct(s['parry'])]);
+    if (has('block')) defense.push([t('Blocage'), pct(s['block'])]);
     const res = [
-      ['res2', 'Feu'],
-      ['res3', 'Nature'],
-      ['res4', 'Givre'],
-      ['res5', 'Ombre'],
-      ['res6', 'Arcanes'],
+      ['res2', tk('Feu')],
+      ['res3', tk('Nature')],
+      ['res4', tk('Givre')],
+      ['res5', tk('Ombre')],
+      ['res6', tk('Arcanes')],
     ].filter(([k]) => (s[k] ?? 0) > 0);
-    for (const [k, label] of res) defense.push([`Résistance (${label})`, nf(s[k])]);
+    for (const [k, label] of res) defense.push([t('Résistance ({school})', { school: t(label) }), nf(s[k])]);
     return {
-      attrs: { title: 'Caractéristiques', rows: attrs },
-      melee: { title: 'Mêlée', rows: melee },
-      ranged: { title: 'À distance', rows: ranged },
-      spell: { title: 'Sorts', rows: [...dmg, ...heal, ...spellRest] },
-      heal: { title: 'Sorts', rows: [...heal, ...dmg, ...spellRest] },
-      defense: { title: 'Défense', rows: defense },
+      attrs: { title: t('Caractéristiques'), rows: attrs },
+      melee: { title: t('Mêlée'), rows: melee },
+      ranged: { title: t('À distance'), rows: ranged },
+      spell: { title: t('Sorts'), rows: [...dmg, ...heal, ...spellRest] },
+      heal: { title: t('Sorts'), rows: [...heal, ...dmg, ...spellRest] },
+      defense: { title: t('Défense'), rows: defense },
     };
   }
 }

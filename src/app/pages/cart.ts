@@ -8,19 +8,20 @@ import { OrdersService } from '../core/orders.service';
 import { charKey, SessionService } from '../core/session.service';
 import { ToastService } from '../core/toast.service';
 import { IconComponent, MaterialsComponent, classColor } from '../shared/ui';
+import { LocalImgPipe, TPipe, t } from '../core/i18n';
 
 // Cart: lines (quantity, note, artisan), the materials they need, and one click to send them all.
 @Component({
   selector: 'app-cart',
-  imports: [FormsModule, RouterLink, IconComponent, MaterialsComponent],
+  imports: [FormsModule, RouterLink, IconComponent, MaterialsComponent, TPipe, LocalImgPipe],
   template: `
     <div class="page-head">
-      <h1 class="page-banner"><img src="/titles/panier.webp" alt="Panier" /></h1>
+      <h1 class="page-banner"><img [src]="'/titles/panier.webp' | localImg" [alt]="'Panier' | t" /></h1>
     </div>
     @if (!cart.lines().length) {
       <div class="tooltip empty">
-        <p>Ton panier est vide.</p>
-        <a routerLink="/metiers" class="btn gold">Ouvrir les métiers</a>
+        <p>{{ 'Ton panier est vide.' | t }}</p>
+        <a routerLink="/metiers" class="btn gold">{{ 'Ouvrir les métiers' | t }}</a>
       </div>
     } @else {
       <div class="two-cols">
@@ -33,7 +34,7 @@ import { IconComponent, MaterialsComponent, classColor } from '../shared/ui';
                   data.recipeName(line.spell)
                 }}</strong>
                 <div class="small muted">
-                  chez
+                  {{ 'chez' | t }}
                   <span [style.color]="classColor(artisan(line)?.class)">{{
                     artisan(line)?.name ?? line.artisan
                   }}</span>
@@ -44,7 +45,7 @@ import { IconComponent, MaterialsComponent, classColor } from '../shared/ui';
                 <input
                   class="note-input"
                   maxlength="200"
-                  placeholder="Note pour l’artisan (facultatif)"
+                  [placeholder]="'Note pour l’artisan (facultatif)' | t"
                   [ngModel]="line.note"
                   (ngModelChange)="cart.update(i, { note: $event })"
                 />
@@ -56,22 +57,22 @@ import { IconComponent, MaterialsComponent, classColor } from '../shared/ui';
                 max="99"
                 [ngModel]="line.qty"
                 (ngModelChange)="cart.update(i, { qty: clamp($event) })"
-                aria-label="Quantité"
+                [attr.aria-label]="'Quantité' | t"
               />
-              <button type="button" class="btn ghost" (click)="cart.remove(i)" aria-label="Retirer">
+              <button type="button" class="btn ghost" (click)="cart.remove(i)" [attr.aria-label]="'Retirer' | t">
                 ✕
               </button>
             </article>
           }
         </section>
         <aside class="tooltip">
-          <h2>Composants nécessaires</h2>
+          <h2>{{ 'Composants nécessaires' | t }}</h2>
           <p class="muted small">
-            Pour tout le panier ; à fournir à l’artisan si vous en convenez.
+            {{ 'Pour tout le panier ; à fournir à l’artisan si vous en convenez.' | t }}
           </p>
           <app-materials [list]="materials()" />
           <label class="field">
-            <span>Pour</span>
+            <span>{{ 'Pour' | t }}</span>
             @if (session.characters().length) {
               <select [ngModel]="buyerKey()" (ngModelChange)="session.chooseBuyer($event)">
                 @for (c of session.characters(); track charKey(c)) {
@@ -82,14 +83,20 @@ import { IconComponent, MaterialsComponent, classColor } from '../shared/ui';
               </select>
             } @else {
               <input
-                placeholder="Nom de ton perso"
+                [placeholder]="'Nom de ton perso' | t"
                 [ngModel]="session.typedName()"
                 (ngModelChange)="session.setTypedName($event)"
               />
             }
           </label>
           <button type="button" class="btn gold wide" [disabled]="sending()" (click)="send()">
-            {{ sending() ? 'Envoi…' : 'Passer ' + cart.lines().length + ' commande(s)' }}
+            @if (sending()) {
+              {{ 'Envoi…' | t }}
+            } @else if (cart.lines().length === 1) {
+              {{ 'Passer 1 commande' | t }}
+            } @else {
+              {{ 'Passer {n} commandes' | t: { n: cart.lines().length } }}
+            }
           </button>
         </aside>
       </div>
@@ -132,7 +139,7 @@ export class CartPage {
   async send() {
     const buyer = this.session.buyerForOrder();
     if (!buyer) {
-      this.toast.error('Indique pour quel perso tu commandes.');
+      this.toast.error(t('Indique pour quel perso tu commandes.'));
       return;
     }
     this.sending.set(true);
@@ -149,12 +156,16 @@ export class CartPage {
         this.orders.upsert(order);
         sent.push(line);
       } catch (err) {
-        this.toast.error(`❌ ${this.data.recipeName(line.spell)} : ${errorText(err)}`);
+        this.toast.error(t('❌ {name} : {error}', { name: this.data.recipeName(line.spell), error: errorText(err) }));
       }
     }
     this.cart.removeLines(sent);
     if (sent.length)
-      this.toast.ok(`✅ ${sent.length} commande(s) passée(s). Suivi : Mes commandes.`);
+      this.toast.ok(
+        sent.length === 1
+          ? t('✅ 1 commande passée. Suivi : Mes commandes.')
+          : t('✅ {n} commandes passées. Suivi : Mes commandes.', { n: sent.length }),
+      );
     this.sending.set(false);
   }
 }

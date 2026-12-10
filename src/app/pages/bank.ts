@@ -11,39 +11,40 @@ import {
   frDateTime,
   liveRefresh,
 } from '../shared/guild-ui';
+import { LocalImgPipe, TPipe, locale, t, tk } from '../core/i18n';
 
 type Ranking = 'net' | 'dep' | 'maxDep' | 'maxWd' | 'streak' | 'deposits' | 'minDep';
 
 const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number | null }[] = [
-  { key: 'net', label: 'Solde net', value: (m) => m.net },
-  { key: 'dep', label: 'Total déposé', value: (m) => m.dep || null },
-  { key: 'maxDep', label: 'Plus gros dépôt', value: (m) => m.maxDep?.copper ?? null },
-  { key: 'maxWd', label: 'Plus gros retrait', value: (m) => m.maxWd?.copper ?? null },
-  { key: 'streak', label: 'Série', value: (m) => m.streak || null },
-  { key: 'deposits', label: 'Fidèle', value: (m) => m.deposits || null },
+  { key: 'net', label: tk('Solde net'), value: (m) => m.net },
+  { key: 'dep', label: tk('Total déposé'), value: (m) => m.dep || null },
+  { key: 'maxDep', label: tk('Plus gros dépôt'), value: (m) => m.maxDep?.copper ?? null },
+  { key: 'maxWd', label: tk('Plus gros retrait'), value: (m) => m.maxWd?.copper ?? null },
+  { key: 'streak', label: tk('Série'), value: (m) => m.streak || null },
+  { key: 'deposits', label: tk('Fidèle'), value: (m) => m.deposits || null },
   // smallest deposit first
-  { key: 'minDep', label: 'Pièce jaune', value: (m) => (m.minDep ? -m.minDep.copper : null) },
+  { key: 'minDep', label: tk('Pièce jaune'), value: (m) => (m.minDep ? -m.minDep.copper : null) },
 ];
 
 // Guild bank: goal, net balances (all characters of a member together), records, patron and rat of
 // the month, who never gave, deposits per day, latest transactions. Read only, live from the bot.
 @Component({
   selector: 'app-bank',
-  imports: [MoneyComponent, AvatarComponent, ShareButtonComponent],
+  imports: [MoneyComponent, AvatarComponent, ShareButtonComponent, TPipe, LocalImgPipe],
   template: `
     <div class="page-head">
       <div>
-        <h1 class="page-banner"><img src="/titles/banque.webp" alt="Banque de guilde" /></h1>
+        <h1 class="page-banner"><img [src]="'/titles/banque.webp' | localImg" [alt]="'Banque de guilde' | t" /></h1>
         <p class="muted small">
-          Dépôts et retraits d’argent, tous les persos d’un membre réunis · réparations non comptées
+          {{ 'Dépôts et retraits d’argent, tous les persos d’un membre réunis · réparations non comptées' | t }}
         </p>
       </div>
       @if (data(); as d) {
         @if (d.last) {
           <p class="small cartel">
-            Dernière lecture le {{ dateTime(d.last.at) }} par {{ d.last.name }}
+            {{ 'Dernière lecture le {date} par {name}' | t: { date: dateTime(d.last.at), name: d.last.name } }}
             @if (d.since) {
-              · suivi depuis le {{ date(d.since) }}
+              · {{ 'suivi depuis le {date}' | t: { date: date(d.since) } }}
             }
           </p>
         }
@@ -58,17 +59,17 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
         <section class="tooltip goal">
           <div class="goal-head">
             <div>
-              <h2>Objectif : {{ d.goalName }} <app-share card="goal" /></h2>
-              <p class="goal-have">Déjà en banque : <app-money [copper]="d.money" /></p>
+              <h2>{{ 'Objectif : {name}' | t: { name: d.goalName } }} <app-share card="goal" /></h2>
+              <p class="goal-have">{{ 'Déjà en banque :' | t }} <app-money [copper]="d.money" /></p>
             </div>
             <div class="goal-target">
-              <span class="goal-target-label">Objectif</span>
+              <span class="goal-target-label">{{ 'Objectif' | t }}</span>
               <app-money [copper]="d.goal" [big]="true" />
               <span class="goal-left">
                 @if (left() > 0) {
-                  encore <app-money [copper]="left()" />
+                  {{ 'encore' | t }} <app-money [copper]="left()" />
                 } @else {
-                  atteint, bravo à tous !
+                  {{ 'atteint, bravo à tous !' | t }}
                 }
               </span>
             </div>
@@ -90,7 +91,7 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
                   class="goal-chest"
                   [class.open]="ms.at"
                   [style.left.%]="ms.percent"
-                  [attr.title]="ms.percent + ' % ' + (ms.at ? 'atteint' : 'à atteindre')"
+                  [attr.title]="ms.at ? ('{p} % atteint' | t: { p: ms.percent }) : ('{p} % à atteindre' | t: { p: ms.percent })"
                   >{{ ms.at ? '💰' : '🔒' }}</span
                 >
               }
@@ -103,21 +104,21 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
       <div class="bank-week">
         <section class="tooltip week-card">
           <div class="week-head">
-            <h2>📅 Cette semaine</h2>
-            <span class="week-left">fin dans {{ weekLeft() }}</span>
+            <h2>📅 {{ 'Cette semaine' | t }}</h2>
+            <span class="week-left">{{ 'fin dans {time}' | t: { time: weekLeft() } }}</span>
           </div>
-          <p class="muted small week-dates">{{ weekDates() }} · saison hebdo</p>
+          <p class="muted small week-dates">{{ weekDates() }} · {{ 'saison hebdo' | t }}</p>
           <div class="week-figures">
             <div class="week-figure">
-              <span class="muted">Déposé</span>
+              <span class="muted">{{ 'Déposé' | t }}</span>
               <app-money [copper]="d.week.dep" />
             </div>
             <div class="week-figure">
-              <span class="muted">Retiré</span>
+              <span class="muted">{{ 'Retiré' | t }}</span>
               <app-money [copper]="d.week.wd" />
             </div>
             <div class="week-figure net">
-              <span class="muted">Solde</span>
+              <span class="muted">{{ 'Solde' | t }}</span>
               <app-money [copper]="d.week.dep - d.week.wd" [sign]="true" [big]="true" />
             </div>
           </div>
@@ -129,15 +130,15 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
                   <!-- fixed slot left of the name: new (gave nothing last week), else places won / lost -->
                   <span class="week-move-slot">
                     @if (m.entered) {
-                      <span class="week-new" title="N’avait rien donné la semaine dernière">Nouveau</span>
+                      <span class="week-new" [title]="'N’avait rien donné la semaine dernière' | t">{{ 'Nouveau' | t }}</span>
                     } @else if (m.move) {
                       <span
                         class="week-move"
                         [class.down]="m.move < 0"
                         [attr.title]="
-                          (m.move > 0 ? 'gagné ' : 'perdu ') +
-                          (m.move > 0 ? m.move : -m.move) +
-                          ' place(s) depuis la semaine dernière'
+                          m.move > 0
+                            ? ('gagné {n} place(s) depuis la semaine dernière' | t: { n: m.move })
+                            : ('perdu {n} place(s) depuis la semaine dernière' | t: { n: -m.move })
                         "
                         >{{ m.move > 0 ? '▲' : '▼' }}{{ m.move > 0 ? m.move : -m.move }}</span
                       >
@@ -150,21 +151,21 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
               }
             </ol>
           } @else {
-            <p class="muted small">Personne n’a encore donné cette semaine : la première place est libre.</p>
+            <p class="muted small">{{ 'Personne n’a encore donné cette semaine : la première place est libre.' | t }}</p>
           }
         </section>
         <section class="tooltip week-card all-time">
           <div class="week-head">
-            <h2>🏦 Depuis le début</h2>
+            <h2>🏦 {{ 'Depuis le début' | t }}</h2>
           </div>
           <p class="muted small week-dates">
             @if (d.since) {
-              suivi depuis le {{ date(d.since) }}
+              {{ 'suivi depuis le {date}' | t: { date: date(d.since) } }}
             } @else {
-              tout l’historique
+              {{ 'tout l’historique' | t }}
             }
           </p>
-          <p class="muted small">Top 5 en net : déposé moins retiré.</p>
+          <p class="muted small">{{ 'Top 5 en net : déposé moins retiré.' | t }}</p>
           @if (d.topDonors.length) {
             <ol class="week-top">
               @for (m of d.topDonors; track m.id; let i = $index) {
@@ -177,7 +178,7 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
               }
             </ol>
           } @else {
-            <p class="muted small">Personne n’a encore donné.</p>
+            <p class="muted small">{{ 'Personne n’a encore donné.' | t }}</p>
           }
         </section>
       </div>
@@ -186,7 +187,7 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
         <div class="bank-main">
           <section class="tooltip">
             <div class="section-head">
-              <h2>Classement <app-share [card]="'ranking:' + ranking()" /></h2>
+              <h2>{{ 'Classement' | t }} <app-share [card]="'ranking:' + ranking()" /></h2>
               <div class="tabs small-tabs">
                 @for (r of rankings; track r.key) {
                   <button
@@ -194,7 +195,7 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
                     [class.active]="ranking() === r.key"
                     (click)="ranking.set(r.key)"
                   >
-                    {{ r.label }}
+                    {{ r.label | t }}
                   </button>
                 }
               </div>
@@ -218,7 +219,7 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
                         <span class="rank-title">{{ m.title }}</span>
                       }
                       @if (!m.linked) {
-                        <span class="muted small">sans battletag</span>
+                        <span class="muted small">{{ 'sans battletag' | t }}</span>
                       }
                     </span>
                     <span class="rank-gauge"
@@ -227,11 +228,11 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
                     <span class="rank-value">
                       @switch (ranking()) {
                         @case ('streak') {
-                          {{ m.streak }} j
-                          <span class="muted small">(record {{ m.bestStreak }})</span>
+                          {{ '{n} j' | t: { n: m.streak } }}
+                          <span class="muted small">{{ '(record {n})' | t: { n: m.bestStreak } }}</span>
                         }
                         @case ('deposits') {
-                          {{ m.deposits }} dépôt{{ m.deposits > 1 ? 's' : '' }}
+                          {{ m.deposits === 1 ? ('1 dépôt' | t) : ('{n} dépôts' | t: { n: m.deposits }) }}
                         }
                         @case ('dep') {
                           <app-money [copper]="m.dep" />
@@ -255,19 +256,19 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
                     <div class="rank-detail">
                       <div class="detail-share"><app-share [card]="'player:' + m.id" /></div>
                       <div>
-                        <span class="muted">Déposé</span> <app-money [copper]="m.dep" />
+                        <span class="muted">{{ 'Déposé' | t }}</span> <app-money [copper]="m.dep" />
                         <span class="muted small">({{ m.deposits }})</span>
                       </div>
                       <div>
-                        <span class="muted">Retiré</span> <app-money [copper]="m.wd" />
+                        <span class="muted">{{ 'Retiré' | t }}</span> <app-money [copper]="m.wd" />
                         <span class="muted small">({{ m.withdrawals }})</span>
                       </div>
                       <div>
-                        <span class="muted">Solde net</span>
+                        <span class="muted">{{ 'Solde net' | t }}</span>
                         <app-money [copper]="m.net" [sign]="true" />
                       </div>
                       <div>
-                        <span class="muted">Plus gros dépôt</span>
+                        <span class="muted">{{ 'Plus gros dépôt' | t }}</span>
                         @if (m.maxDep) {
                           <app-money [copper]="m.maxDep.copper" />
                           <span class="muted small">{{ date(m.maxDep.at) }}</span>
@@ -276,7 +277,7 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
                         }
                       </div>
                       <div>
-                        <span class="muted">Plus gros retrait</span>
+                        <span class="muted">{{ 'Plus gros retrait' | t }}</span>
                         @if (m.maxWd) {
                           <app-money [copper]="m.maxWd.copper" />
                           <span class="muted small">{{ date(m.maxWd.at) }}</span>
@@ -285,22 +286,22 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
                         }
                       </div>
                       <div>
-                        <span class="muted">Série de dépôts</span> {{ m.streak }} j
-                        <span class="muted small">(record {{ m.bestStreak }} j)</span>
+                        <span class="muted">{{ 'Série de dépôts' | t }}</span> {{ '{n} j' | t: { n: m.streak } }}
+                        <span class="muted small">{{ '(record {n} j)' | t: { n: m.bestStreak } }}</span>
                       </div>
                       <div class="chars">
-                        <span class="muted">Persos</span> {{ m.characters.join(', ') }}
+                        <span class="muted">{{ 'Persos' | t }}</span> {{ m.characters.join(', ') }}
                       </div>
                     </div>
                   }
                 </li>
               } @empty {
-                <li class="muted">Personne pour l’instant.</li>
+                <li class="muted">{{ 'Personne pour l’instant.' | t }}</li>
               }
             </ol>
           </section>
           <section class="tooltip">
-            <h2>30 derniers jours</h2>
+            <h2>{{ '30 derniers jours' | t }}</h2>
             <div class="days">
               @for (day of d.days; track day.day) {
                 <div class="day" [attr.title]="dayTitle(day)">
@@ -310,22 +311,24 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
               }
             </div>
             <p class="muted small">
-              <span class="key dep"></span> dépôts <span class="key wd"></span> retraits
+              <span class="key dep"></span> {{ 'dépôts' | t }} <span class="key wd"></span> {{ 'retraits' | t }}
             </p>
           </section>
           <section class="tooltip">
             <div class="tx-head">
-              <h2>{{ manage() ? 'Toutes les lignes' : 'Dernières transactions' }}</h2>
+              <h2>{{ manage() ? ('Toutes les lignes' | t) : ('Dernières transactions' | t) }}</h2>
               @if (siteAdmin()) {
                 <button type="button" class="btn ghost" (click)="toggleManage()">
-                  {{ manage() ? '✓ Terminé' : '⚙️ Gérer les lignes' }}
+                  {{ manage() ? ('✓ Terminé' | t) : ('⚙️ Gérer les lignes' | t) }}
                 </button>
               }
             </div>
             @if (manage()) {
               <p class="muted small">
-                🛡️ Effort de guilde : compte pour la guilde, pas pour le joueur. 🚫 Ignorer : ne
-                compte nulle part (soldes, records, séries, hauts faits). Recliquer annule.
+                {{
+                  '🛡️ Effort de guilde : compte pour la guilde, pas pour le joueur. 🚫 Ignorer : ne compte nulle part (soldes, records, séries, hauts faits). Recliquer annule.'
+                    | t
+                }}
               </p>
               <ul class="tx-list tx-manage">
                 @for (t of lines()?.slice(0, linesShown()) ?? []; track t.id) {
@@ -339,7 +342,7 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
                       class="btn ghost tx-flag"
                       [class.on]="t.guild"
                       [disabled]="busy() === t.id"
-                      [title]="t.guild ? 'Retirer « effort de guilde »' : 'Marquer « effort de guilde »'"
+                      [title]="t.guild ? ('Retirer « effort de guilde »' | t) : ('Marquer « effort de guilde »' | t)"
                       (click)="flag(t, { guild: !t.guild })"
                     >
                       🛡️
@@ -349,19 +352,19 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
                       class="btn ghost tx-flag"
                       [class.on]="t.ignored"
                       [disabled]="busy() === t.id"
-                      [title]="t.ignored ? 'Rétablir : la ligne compte de nouveau' : 'Ignorer : ne compte nulle part'"
+                      [title]="t.ignored ? ('Rétablir : la ligne compte de nouveau' | t) : ('Ignorer : ne compte nulle part' | t)"
                       (click)="flag(t, { ignored: !t.ignored })"
                     >
                       {{ t.ignored ? '↩' : '🚫' }}
                     </button>
                   </li>
                 } @empty {
-                  <li class="muted">{{ lines() ? 'Aucune transaction.' : 'Chargement…' }}</li>
+                  <li class="muted">{{ lines() ? ('Aucune transaction.' | t) : ('Chargement…' | t) }}</li>
                 }
               </ul>
               @if ((lines()?.length ?? 0) > linesShown()) {
                 <button type="button" class="btn ghost" (click)="linesShown.set(linesShown() + 50)">
-                  Voir 50 de plus ({{ (lines()?.length ?? 0) - linesShown() }} restantes)
+                  {{ 'Voir 50 de plus ({n} restantes)' | t: { n: (lines()?.length ?? 0) - linesShown() } }}
                 </button>
               }
             } @else {
@@ -381,7 +384,7 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
                   <span class="muted small">{{ dateTime(t.at) }}</span>
                 </li>
               } @empty {
-                <li class="muted">Aucune transaction.</li>
+                <li class="muted">{{ 'Aucune transaction.' | t }}</li>
               }
             </ul>
             }
@@ -390,7 +393,7 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
 
         <aside class="bank-side">
           <div class="tooltip highlight patron">
-            <h4>👑 Mécène · {{ d.monthName }}</h4>
+            <h4>👑 {{ 'Mécène' | t }} · {{ d.monthName }}</h4>
             <div class="card-share"><app-share card="patron" /></div>
             @if (d.patron; as p) {
               <div class="highlight-who">
@@ -398,26 +401,26 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
               </div>
               <app-money [copper]="p.net" [sign]="true" [big]="true" />
             } @else {
-              <p class="muted">Personne encore ce mois-ci.</p>
+              <p class="muted">{{ 'Personne encore ce mois-ci.' | t }}</p>
             }
           </div>
           <div class="tooltip highlight rat">
-            <h4>🐀 Rat de banque</h4>
+            <h4>🐀 {{ 'Rat de banque' | t }}</h4>
             <div class="card-share"><app-share card="rat" /></div>
             @if (d.rat; as r) {
               <div class="highlight-who">
                 <app-avatar [src]="r.avatar" [name]="r.name" [size]="36" /> {{ r.name }}
               </div>
               <app-money [copper]="r.net" [sign]="true" [big]="true" />
-              <p class="muted small">le plus petit solde net</p>
+              <p class="muted small">{{ 'le plus petit solde net' | t }}</p>
             } @else {
-              <p class="muted">Personne pour l’instant.</p>
+              <p class="muted">{{ 'Personne pour l’instant.' | t }}</p>
             }
           </div>
           <div class="tooltip">
-            <h4>🏆 Records <app-share card="records" /></h4>
+            <h4>🏆 {{ 'Records' | t }} <app-share card="records" /></h4>
             <div class="record">
-              <span class="muted">Plus gros dépôt</span>
+              <span class="muted">{{ 'Plus gros dépôt' | t }}</span>
               @if (d.records.deposit; as r) {
                 <span
                   >{{ r.name }} <app-money [copper]="r.copper" />
@@ -428,7 +431,7 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
               }
             </div>
             <div class="record">
-              <span class="muted">Plus gros retrait</span>
+              <span class="muted">{{ 'Plus gros retrait' | t }}</span>
               @if (d.records.withdraw; as r) {
                 <span
                   >{{ r.name }} <app-money [copper]="r.copper" />
@@ -439,15 +442,15 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
               }
             </div>
             @if (d.war.count) {
-              <h4>🛡️ Effort de guilde</h4>
+              <h4>🛡️ {{ 'Effort de guilde' | t }}</h4>
               @if (d.war.out) {
                 <div class="record">
-                  <span class="muted">Sorties de guilde</span> <app-money [copper]="d.war.out" />
+                  <span class="muted">{{ 'Sorties de guilde' | t }}</span> <app-money [copper]="d.war.out" />
                 </div>
               }
               @if (d.war.in) {
                 <div class="record">
-                  <span class="muted">Entrées de guilde</span> <app-money [copper]="d.war.in" />
+                  <span class="muted">{{ 'Entrées de guilde' | t }}</span> <app-money [copper]="d.war.in" />
                 </div>
               }
             }
@@ -459,19 +462,19 @@ const RANKINGS: { key: Ranking; label: string; value: (m: BankMember) => number 
                 @for (p of d.neverGave; track p.userId) {
                   <span class="chip"
                     ><app-avatar [src]="p.avatar" [name]="p.name ?? '?'" [size]="20" />
-                    {{ p.name ?? 'membre' }}</span
+                    {{ p.name ?? ('membre' | t) }}</span
                   >
                 }
               </div>
-              <p class="muted small">Un dépôt, même une pièce de cuivre, et tu sors de la liste.</p>
+              <p class="muted small">{{ 'Un dépôt, même une pièce de cuivre, et tu sors de la liste.' | t }}</p>
             } @else {
-              <p class="muted">{{ d.neverGaveDays ? 'Tout le monde a donné récemment 🎉' : 'Tout le monde a déjà donné 🎉' }}</p>
+              <p class="muted">{{ d.neverGaveDays ? ('Tout le monde a donné récemment 🎉' | t) : ('Tout le monde a déjà donné 🎉' | t) }}</p>
             }
           </div>
         </aside>
       </div>
     } @else if (!error()) {
-      <p class="center muted">Ouverture du coffre…</p>
+      <p class="center muted">{{ 'Ouverture du coffre…' | t }}</p>
     }
   `,
 })
@@ -527,13 +530,13 @@ export class BankPage {
     const minutes = Math.max(0, Math.floor((end * 1000 - this.now()) / 60000));
     const days = Math.floor(minutes / 1440);
     const hours = Math.floor((minutes % 1440) / 60);
-    if (days) return `${days} j ${hours} h`;
-    return hours ? `${hours} h ${minutes % 60} min` : `${minutes % 60} min`;
+    if (days) return t('{d} j {h} h', { d: days, h: hours });
+    return hours ? t('{h} h {m} min', { h: hours, m: minutes % 60 }) : t('{m} min', { m: minutes % 60 });
   });
   readonly weekDates = computed(() => {
     const w = this.data()?.week;
     if (!w) return '';
-    const fmt = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' });
+    const fmt = new Intl.DateTimeFormat(locale(), { timeZone: 'Europe/Paris', weekday: 'short', day: 'numeric', month: 'short' });
     // end is next Monday 0:00: the last second belongs to Sunday
     return `${fmt.format(new Date(w.start * 1000))} → ${fmt.format(new Date((w.end - 1) * 1000))}`;
   });
@@ -553,7 +556,7 @@ export class BankPage {
         this.error.set(null);
         requestAnimationFrame(() => setTimeout(() => this.shown.set(true), 50));
       })
-      .catch((err) => this.error.set(`Banque indisponible : ${errorText(err)}`));
+      .catch((err) => this.error.set(t('Banque indisponible : {error}', { error: errorText(err) })));
   }
 
   async toggleManage() {
@@ -598,7 +601,14 @@ export class BankPage {
     return copper ? Math.max(4, (100 * copper) / this.dayMax()) : 0;
   }
   dayTitle(d: { day: string; dep: number; wd: number }) {
-    const fmt = (c: number) => `${(c / 10000).toFixed(2).replace('.', ',')} po`;
-    return `${d.day.split('-').reverse().join('/')} · déposé ${fmt(d.dep)} · retiré ${fmt(d.wd)}`;
+    const fmt = (c: number) => {
+      const n = (c / 10000).toFixed(2);
+      return t('{n} po', { n: locale() === 'fr-FR' ? n.replace('.', ',') : n });
+    };
+    return t('{date} · déposé {dep} · retiré {wd}', {
+      date: d.day.split('-').reverse().join('/'),
+      dep: fmt(d.dep),
+      wd: fmt(d.wd),
+    });
   }
 }

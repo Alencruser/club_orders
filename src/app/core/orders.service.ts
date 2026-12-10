@@ -4,6 +4,7 @@ import { DataService } from './data.service';
 import { Order } from './models';
 import { SessionService } from './session.service';
 import { readStore, writeStore } from './storage';
+import { t } from './i18n';
 
 const FALLBACK_MS = 5 * 60_000;
 
@@ -85,7 +86,7 @@ export class OrdersService {
       this.saveHistory();
       this.error.set(null);
     } catch {
-      this.error.set('Commandes indisponibles : le bot ne répond pas.');
+      this.error.set(t('Commandes indisponibles : le bot ne répond pas.'));
     } finally {
       this.loaded.set(true);
     }

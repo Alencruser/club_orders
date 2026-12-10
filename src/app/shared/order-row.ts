@@ -7,19 +7,20 @@ import { Order } from '../core/models';
 import { isReady, OrdersService } from '../core/orders.service';
 import { ToastService } from '../core/toast.service';
 import { IconComponent, MaterialsComponent, classColor } from './ui';
+import { TPipe, locale, t, tk } from '../core/i18n';
 
 export const STATUS: Record<string, { icon: string; text: string }> = {
-  pending: { icon: '⏳', text: 'En attente' },
-  done: { icon: '✅', text: 'Faite' },
-  refused: { icon: '❌', text: 'Refusée' },
-  cancelled: { icon: '🚫', text: 'Annulée' },
+  pending: { icon: '⏳', text: tk('En attente') },
+  done: { icon: '✅', text: tk('Faite') },
+  refused: { icon: '❌', text: tk('Refusée') },
+  cancelled: { icon: '🚫', text: tk('Annulée') },
 };
 
 // One order: item, quantity, who, status, notes; buyer side (cancel) or artisan side (done, refuse,
 // reply). Its materials fold out.
 @Component({
   selector: 'app-order',
-  imports: [DatePipe, FormsModule, IconComponent, MaterialsComponent],
+  imports: [DatePipe, FormsModule, IconComponent, MaterialsComponent, TPipe],
   template: `
     @let o = order();
     <article class="order tooltip" [class.closed]="o.status !== 'pending'">
@@ -30,78 +31,78 @@ export const STATUS: Record<string, { icon: string; text: string }> = {
             <strong class="q{{ data.quality(o.item.spellId) }}"
               >{{ o.qty }} × {{ o.item.name }}</strong
             >
-            <span class="status s-{{ o.status }}">{{ status().icon }} {{ status().text }}</span>
+            <span class="status s-{{ o.status }}">{{ status().icon }} {{ status().text | t }}</span>
             @if (o.status === 'done' && o.received) {
-              <span class="status s-done" [title]="receivedTitle()">📬 Reçue</span>
+              <span class="status s-done" [title]="receivedTitle()">📬 {{ 'Reçue' | t }}</span>
             } @else if (ready()) {
-              <span class="status s-pending">📦 {{ side() === 'buyer' ? 'À récupérer' : 'À remettre' }}</span>
+              <span class="status s-pending">📦 {{ side() === 'buyer' ? ('À récupérer' | t) : ('À remettre' | t) }}</span>
             }
             @if (fresh()) {
-              <span class="fresh" title="Commande passée il y a moins de 24 heures"
-                >🔥 Nouvelle</span
+              <span class="fresh" [title]="'Commande passée il y a moins de 24 heures' | t"
+                >🔥 {{ 'Nouvelle' | t }}</span
               >
             }
             @if (o.archived) {
               <span
                 class="muted small"
-                title="Gardée dans ce navigateur : le bot l’avait oubliée (avant novembre 2026)"
-                >archivée</span
+                [title]="'Gardée dans ce navigateur : le bot l’avait oubliée (avant novembre 2026)' | t"
+                >{{ 'archivée' | t }}</span
               >
             }
           </div>
           <div class="small muted">
             @if (side() === 'buyer') {
-              chez <span [style.color]="classColor(artisanClass())">{{ o.artisan.name }}</span> ·
-              pour {{ o.buyer.name }}
+              {{ 'chez' | t }} <span [style.color]="classColor(artisanClass())">{{ o.artisan.name }}</span> ·
+              {{ 'pour {name}' | t: { name: o.buyer.name } }}
             } @else {
-              pour <span [style.color]="classColor(o.buyer.class)">{{ o.buyer.name }}</span> · ton
-              perso {{ o.artisan.name }}
+              {{ 'pour' | t }} <span [style.color]="classColor(o.buyer.class)">{{ o.buyer.name }}</span> ·
+              {{ 'ton perso {name}' | t: { name: o.artisan.name } }}
             }
             · {{ (o.status === 'pending' ? o.createdAt : (o.received?.at ?? o.updatedAt)) | date: 'd MMM, HH:mm' }}
           </div>
           @if (o.note) {
-            <div class="small">✉️ « {{ o.note }} »</div>
+            <div class="small">✉️ {{ '« {text} »' | t: { text: o.note } }}</div>
           }
           @if (o.reply && !editing()) {
             <div class="small reply">
-              💬 {{ side() === 'buyer' ? 'Artisan' : 'Ta réponse' }} : « {{ o.reply }} »
+              💬 {{ '{who} : « {text} »' | t: { who: side() === 'buyer' ? ('Artisan' | t) : ('Ta réponse' | t), text: o.reply } }}
             </div>
           }
           @if (o.status === 'refused' && o.reason) {
-            <div class="small refused">Raison : « {{ o.reason }} »</div>
+            <div class="small refused">{{ 'Raison : « {text} »' | t: { text: o.reason } }}</div>
           }
         </div>
         <div class="order-actions">
           <button type="button" class="btn ghost" (click)="open.set(!open())">
-            {{ open() ? 'Masquer' : 'Composants' }}
+            {{ open() ? ('Masquer' | t) : ('Composants' | t) }}
           </button>
           @if (ready()) {
             <button
               type="button"
               class="btn gold"
               [disabled]="busy()"
-              [title]="side() === 'buyer' ? 'Tu as l’objet : la commande est terminée' : 'Tu l’as donné à l’acheteur (courrier ou échange)'"
+              [title]="side() === 'buyer' ? ('Tu as l’objet : la commande est terminée' | t) : ('Tu l’as donné à l’acheteur (courrier ou échange)' | t)"
               (click)="markReceived(true)"
             >
-              📬 {{ side() === 'buyer' ? 'J’ai reçu' : 'Remise' }}
+              📬 {{ side() === 'buyer' ? ('J’ai reçu' | t) : ('Remise' | t) }}
             </button>
           }
           @if (o.status === 'pending' && !o.archived) {
             @if (side() === 'buyer') {
               <button type="button" class="btn danger" [disabled]="busy()" (click)="cancel()">
-                Annuler
+                {{ 'Annuler' | t }}
               </button>
             } @else {
               <button
                 type="button"
                 class="btn ghost"
-                title="Répondre à l’acheteur"
+                [title]="'Répondre à l’acheteur' | t"
                 (click)="startReply()"
               >
-                💬 Répondre
+                💬 {{ 'Répondre' | t }}
               </button>
               <button type="button" class="btn gold" [disabled]="busy()" (click)="settle('done')">
-                Faite
+                {{ 'Faite' | t }}
               </button>
               <button
                 type="button"
@@ -109,7 +110,7 @@ export const STATUS: Record<string, { icon: string; text: string }> = {
                 [disabled]="busy()"
                 (click)="refusing.set(!refusing())"
               >
-                Refuser
+                {{ 'Refuser' | t }}
               </button>
             }
           }
@@ -121,11 +122,11 @@ export const STATUS: Record<string, { icon: string; text: string }> = {
           <input
             name="reply"
             maxlength="200"
-            placeholder="Réponse à l’acheteur (ex. prête vendredi) ; vide : retirée"
+            [placeholder]="'Réponse à l’acheteur (ex. prête vendredi) ; vide : retirée' | t"
             [(ngModel)]="replyText"
           />
-          <button class="btn gold" [disabled]="busy()">Enregistrer</button>
-          <button type="button" class="btn ghost" (click)="editing.set(false)">Fermer</button>
+          <button class="btn gold" [disabled]="busy()">{{ 'Enregistrer' | t }}</button>
+          <button type="button" class="btn ghost" (click)="editing.set(false)">{{ 'Fermer' | t }}</button>
         </form>
       }
       @if (refusing()) {
@@ -133,10 +134,10 @@ export const STATUS: Record<string, { icon: string; text: string }> = {
           <input
             name="reason"
             maxlength="200"
-            placeholder="Raison (facultatif), montrée à l’acheteur"
+            [placeholder]="'Raison (facultatif), montrée à l’acheteur' | t"
             [(ngModel)]="reasonText"
           />
-          <button class="btn danger" [disabled]="busy()">Refuser la commande</button>
+          <button class="btn danger" [disabled]="busy()">{{ 'Refuser la commande' | t }}</button>
         </form>
       }
       @if (open()) {
@@ -174,8 +175,14 @@ export class OrderRowComponent {
   readonly receivedTitle = computed(() => {
     const r = this.order().received;
     if (!r) return '';
-    const who = r.by === 'auto' ? 'd’office, 14 jours après' : `confirmée par ${r.by === 'buyer' ? 'l’acheteur' : 'l’artisan'}${r.name ? ` (${r.name})` : ''}`;
-    return `Reçue le ${new Date(r.at).toLocaleDateString('fr-FR')} : ${who}`;
+    const by = r.by === 'buyer' ? t('l’acheteur') : t('l’artisan');
+    const who =
+      r.by === 'auto'
+        ? t('d’office, 14 jours après')
+        : r.name
+          ? t('confirmée par {by} ({name})', { by, name: r.name })
+          : t('confirmée par {by}', { by });
+    return t('Reçue le {date} : {who}', { date: new Date(r.at).toLocaleDateString(locale()), who });
   });
   readonly materials = computed(() =>
     this.data.materials([{ spell: this.order().item.spellId, qty: this.order().qty }]),
@@ -195,8 +202,8 @@ export class OrderRowComponent {
     try {
       this.orders.upsert(await this.api.received(this.order().id, received));
       if (received)
-        this.toast.done(this.side() === 'buyer' ? '📬 Commande reçue : bien joué !' : '📬 Remise confirmée', () => void this.markReceived(false));
-      else this.toast.ok('↩ Remise annulée : la commande est de nouveau à récupérer');
+        this.toast.done(this.side() === 'buyer' ? t('📬 Commande reçue : bien joué !') : t('📬 Remise confirmée'), () => void this.markReceived(false));
+      else this.toast.ok(t('↩ Remise annulée : la commande est de nouveau à récupérer'));
     } catch (err) {
       this.toast.error(`❌ ${errorText(err)}`);
     } finally {
@@ -205,15 +212,15 @@ export class OrderRowComponent {
   }
 
   async cancel() {
-    await this.run(() => this.api.cancel(this.order().id), 'Commande annulée');
+    await this.run(() => this.api.cancel(this.order().id), t('Commande annulée'));
   }
 
   async settle(status: 'done' | 'refused') {
     const ok = await this.run(
       () => this.api.setStatus(this.order().id, status, this.reasonText),
       status === 'done'
-        ? 'Commande faite : l’acheteur est prévenu'
-        : 'Commande refusée : l’acheteur est prévenu',
+        ? t('Commande faite : l’acheteur est prévenu')
+        : t('Commande refusée : l’acheteur est prévenu'),
     );
     if (ok) this.refusing.set(false);
   }
@@ -221,7 +228,7 @@ export class OrderRowComponent {
   async saveReply() {
     const ok = await this.run(
       () => this.api.reply(this.order().id, this.replyText),
-      'Réponse enregistrée',
+      t('Réponse enregistrée'),
     );
     if (ok) this.editing.set(false);
   }

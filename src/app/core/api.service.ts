@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { t } from './i18n';
 import {
   AdminSecretSanta,
   AchievementsSummary,
@@ -467,8 +468,8 @@ export class ApiService {
 export function errorText(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
     if (err.error?.error) return err.error.error;
-    if (err.status === 0) return 'le bot ne répond pas';
-    return `erreur ${err.status}`;
+    if (err.status === 0) return t('le bot ne répond pas');
+    return t('erreur {status}', { status: err.status });
   }
-  return 'erreur inattendue';
+  return t('erreur inattendue');
 }

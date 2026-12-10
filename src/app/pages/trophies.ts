@@ -3,13 +3,14 @@ import { ApiService, errorText } from '../core/api.service';
 import { AchievementDef, AchievementsSummary, TitleProgress } from '../core/models';
 import { SessionService } from '../core/session.service';
 import { AvatarComponent, MoneyComponent, duration, frDate, liveRefresh } from '../shared/guild-ui';
+import { LocalImgPipe, TPipe, t, tk } from '../core/i18n';
 
 type Player = AchievementsSummary['players'][number];
 
 const CATEGORIES: { key: AchievementDef['cat']; label: string }[] = [
-  { key: 'bank', label: 'Banque' },
-  { key: 'follow', label: 'Suivi' },
-  { key: 'craft', label: 'Atelier' },
+  { key: 'bank', label: tk('Banque') },
+  { key: 'follow', label: tk('Suivi') },
+  { key: 'craft', label: tk('Atelier') },
 ];
 const ICONS: Record<string, string> = {
   'first-coin': '🪙',
@@ -29,10 +30,10 @@ const ICONS: Record<string, string> = {
   master: '🏅',
 };
 const RARITY: Record<string, string> = {
-  common: 'Commun',
-  rare: 'Rare',
-  epic: 'Épique',
-  legendary: 'Légendaire',
+  common: tk('Commun'),
+  rare: tk('Rare'),
+  epic: tk('Épique'),
+  legendary: tk('Légendaire'),
 };
 const MONEY = new Set(['big-fish']);
 const TIME = new Set(['long-road', 'eternal-shadow']);
@@ -42,21 +43,21 @@ const YES_NO = new Set(['penny', 'repentant']);
 // stay short). Left: the members, most trophies first. Right: the chosen member's showcase.
 @Component({
   selector: 'app-trophies',
-  imports: [AvatarComponent, MoneyComponent],
+  imports: [AvatarComponent, MoneyComponent, TPipe, LocalImgPipe],
   template: `
     <div class="page-head">
       <div>
-        <h1 class="page-banner"><img src="/titles/hauts-faits.webp" alt="Hauts faits" /></h1>
+        <h1 class="page-banner"><img [src]="'/titles/hauts-faits.webp' | localImg" [alt]="'Hauts faits' | t" /></h1>
         <p class="muted small">
-          Titres et trophées des membres, gagnés à la banque, en suivi et à l’atelier
+          {{ 'Titres et trophées des membres, gagnés à la banque, en suivi et à l’atelier' | t }}
         </p>
       </div>
       <div class="tabs">
         <button type="button" [class.active]="tab() === 'showcase'" (click)="tab.set('showcase')">
-          Vitrines
+          {{ 'Vitrines' | t }}
         </button>
         <button type="button" [class.active]="tab() === 'gallery'" (click)="tab.set('gallery')">
-          Galerie de la semaine
+          {{ 'Galerie de la semaine' | t }}
         </button>
       </div>
     </div>
@@ -66,55 +67,55 @@ const YES_NO = new Set(['penny', 'repentant']);
     @if (data(); as d) {
       @if (tab() === 'gallery') {
         <p class="muted small">
-          Chaque semaine, du lundi au dimanche, a ses vainqueurs : ils restent accrochés ici.
+          {{ 'Chaque semaine, du lundi au dimanche, a ses vainqueurs : ils restent accrochés ici.' | t }}
         </p>
         <div class="gallery">
           @for (s of d.seasons; track s.week) {
             <article class="tooltip season">
-              <h3>Semaine du {{ date(s.start) }} au {{ date(s.end - 1) }}</h3>
+              <h3>{{ 'Semaine du {from} au {to}' | t: { from: date(s.start), to: date(s.end - 1) } }}</h3>
               <div class="season-winners">
                 <div class="season-winner">
                   <span class="season-icon">👑</span>
-                  <h4>Mécène</h4>
+                  <h4>{{ 'Mécène' | t }}</h4>
                   @if (s.bank; as w) {
                     <strong>{{ w.name }}</strong>
                     <app-money [copper]="w.value" [sign]="true" />
                   } @else {
-                    <span class="muted">Personne</span>
+                    <span class="muted">{{ 'Personne' | t }}</span>
                   }
                 </div>
                 <div class="season-winner">
                   <span class="season-icon">🚶</span>
-                  <h4>Champion du suivi</h4>
+                  <h4>{{ 'Champion du suivi' | t }}</h4>
                   @if (s.follow; as w) {
                     <strong>{{ w.name }}</strong>
                     <span>{{ fmt(w.value) }}</span>
                   } @else {
-                    <span class="muted">Personne</span>
+                    <span class="muted">{{ 'Personne' | t }}</span>
                   }
                 </div>
                 <div class="season-winner">
                   <span class="season-icon">⚒️</span>
-                  <h4>Artisan de la semaine</h4>
+                  <h4>{{ 'Artisan de la semaine' | t }}</h4>
                   @if (s.craft; as w) {
                     <strong>{{ w.name }}</strong>
-                    <span>{{ w.value }} commande(s)</span>
+                    <span>{{ orders(w.value) }}</span>
                   } @else {
-                    <span class="muted">Personne</span>
+                    <span class="muted">{{ 'Personne' | t }}</span>
                   }
                 </div>
               </div>
             </article>
           } @empty {
             <div class="tooltip empty">
-              <p>Aucune semaine terminée pour l’instant : la première se clôt dimanche soir.</p>
+              <p>{{ 'Aucune semaine terminée pour l’instant : la première se clôt dimanche soir.' | t }}</p>
             </div>
           }
         </div>
       } @else {
         <div class="trophy-layout">
           <aside class="tooltip trophy-players">
-            <h4>Membres</h4>
+            <h4>{{ 'Membres' | t }}</h4>
             @for (p of d.players; track p.userId) {
               <button
                 type="button"
@@ -141,47 +142,47 @@ const YES_NO = new Set(['penny', 'repentant']);
                 <div class="grow">
                   <h2>{{ p.name }}</h2>
                   <p class="muted small">
-                    {{ unlocked(p) }} trophée(s) sur {{ d.definitions.length }}
+                    {{ trophies(unlocked(p), d.definitions.length) }}
                   </p>
                 </div>
                 <div class="title-plaques">
                   <div class="title-plaque">
-                    <h4>Banque</h4>
-                    <strong>{{ p.titles.bank.current?.name ?? 'Sans titre' }}</strong>
+                    <h4>{{ 'Banque' | t }}</h4>
+                    <strong>{{ p.titles.bank.current?.name ?? ('Sans titre' | t) }}</strong>
                     @if (p.titles.bank.next; as next) {
                       <span class="title-bar"
                         ><span [style.width.%]="titleShare(p.titles.bank)"></span
                       ></span>
                       <span class="muted small"
-                        >{{ next.name }} à <app-money [copper]="next.min"
+                        >{{ '{name} à' | t: { name: next.name } }} <app-money [copper]="next.min"
                       /></span>
                     }
                   </div>
                   <div class="title-plaque">
-                    <h4>Suivi</h4>
-                    <strong>{{ p.titles.follow.current?.name ?? 'Sans titre' }}</strong>
+                    <h4>{{ 'Suivi' | t }}</h4>
+                    <strong>{{ p.titles.follow.current?.name ?? ('Sans titre' | t) }}</strong>
                     @if (p.titles.follow.next; as next) {
                       <span class="title-bar"
                         ><span [style.width.%]="titleShare(p.titles.follow)"></span
                       ></span>
-                      <span class="muted small">{{ next.name }} à {{ fmt(next.min) }}</span>
+                      <span class="muted small">{{ '{name} à {value}' | t: { name: next.name, value: fmt(next.min) } }}</span>
                     }
                   </div>
                   <div class="title-plaque">
-                    <h4>Atelier</h4>
-                    <strong>{{ p.titles.craft.current?.name ?? 'Sans titre' }}</strong>
+                    <h4>{{ 'Atelier' | t }}</h4>
+                    <strong>{{ p.titles.craft.current?.name ?? ('Sans titre' | t) }}</strong>
                     @if (p.titles.craft.next; as next) {
                       <span class="title-bar"
                         ><span [style.width.%]="titleShare(p.titles.craft)"></span
                       ></span>
-                      <span class="muted small">{{ next.name }} à {{ next.min }} commande(s)</span>
+                      <span class="muted small">{{ '{name} à {value}' | t: { name: next.name, value: orders(next.min) } }}</span>
                     }
                   </div>
                 </div>
               </div>
 
               @for (c of categories; track c.key) {
-                <h3 class="trophy-cat">{{ c.label }}</h3>
+                <h3 class="trophy-cat">{{ c.label | t }}</h3>
                 <div class="trophy-grid">
                   @for (a of defsOf(c.key); track a.id) {
                     @let got = progress(p, a.id);
@@ -198,8 +199,8 @@ const YES_NO = new Set(['penny', 'repentant']);
                         @if (got?.done) {
                           <span class="small trophy-date">{{
                             got?.unlockedAt
-                              ? 'Débloqué le ' + date(got?.unlockedAt ?? 0)
-                              : 'Débloqué'
+                              ? ('Débloqué le {date}' | t: { date: date(got?.unlockedAt ?? 0) })
+                              : ('Débloqué' | t)
                           }}</span>
                         } @else if (got && unit(a) !== 'bool') {
                           <span class="title-bar"
@@ -226,7 +227,7 @@ const YES_NO = new Set(['penny', 'repentant']);
         </div>
       }
     } @else if (!error()) {
-      <p class="center muted">Ouverture de la salle des trophées…</p>
+      <p class="center muted">{{ 'Ouverture de la salle des trophées…' | t }}</p>
     }
   `,
 })
@@ -261,7 +262,7 @@ export class TrophiesPage {
         this.data.set(d);
         this.error.set(null);
       })
-      .catch((err) => this.error.set(`Hauts faits indisponibles : ${errorText(err)}`));
+      .catch((err) => this.error.set(t('Hauts faits indisponibles : {error}', { error: errorText(err) })));
   }
 
   defsOf(cat: AchievementDef['cat']) {
@@ -285,7 +286,13 @@ export class TrophiesPage {
     return a.icon || ICONS[a.id] || '🏆';
   }
   rarity(r: string) {
-    return RARITY[r] ?? r;
+    return RARITY[r] ? t(RARITY[r]) : r;
+  }
+  orders(n: number) {
+    return n === 1 ? t('1 commande') : t('{n} commandes', { n });
+  }
+  trophies(n: number, total: number) {
+    return n <= 1 ? t('{n} trophée sur {total}', { n, total }) : t('{n} trophées sur {total}', { n, total });
   }
   // sent by the bot (tiers created on /admin); the lists below for an older bot
   unit(a: AchievementDef) {

@@ -4,6 +4,7 @@ import { ApiService, errorText } from '../core/api.service';
 import { PairedDevice, PairingCode } from '../core/models';
 import { SessionService } from '../core/session.service';
 import { ToastService } from '../core/toast.service';
+import { LocalImgPipe, TPipe, t } from '../core/i18n';
 
 const COMPANION_RELEASES = 'https://github.com/Alencruser/wall-of-shame-forever/releases/latest';
 
@@ -12,68 +13,73 @@ const COMPANION_RELEASES = 'https://github.com/Alencruser/wall-of-shame-forever/
 // The bot only keeps fingerprints of the codes and of the companions' tokens (pairing.js).
 @Component({
   selector: 'app-devices',
-  imports: [DatePipe],
+  imports: [DatePipe, TPipe, LocalImgPipe],
   template: `
     <div class="page-head">
-      <h1 class="page-banner"><img src="/titles/compagnon.webp" alt="Mon compagnon" /></h1>
+      <h1 class="page-banner"><img [src]="'/titles/compagnon.webp' | localImg" [alt]="'Mon compagnon' | t" /></h1>
     </div>
     @if (!session.me()?.pairing) {
       <section class="tooltip">
-        <p>Le jumelage du compagnon n’est pas encore ouvert sur ce serveur.</p>
+        <p>{{ 'Le jumelage du compagnon n’est pas encore ouvert sur ce serveur.' | t }}</p>
       </section>
     } @else {
       <div class="two-cols">
         <section class="tooltip">
-          <h2>Jumeler un PC</h2>
+          <h2>{{ 'Jumeler un PC' | t }}</h2>
           @if (code(); as c) {
             <div class="pair-code">
               <span class="pair-code-text">{{ c.code }}</span>
-              <button type="button" class="btn ghost" (click)="copy(c.code)">Copier</button>
+              <button type="button" class="btn ghost" (click)="copy(c.code)">{{ 'Copier' | t }}</button>
             </div>
             <p class="small">
-              Valable encore <b>{{ remaining() }}</b>, une seule fois. Tape-le dans le compagnon quand il te le demande.
+              {{ 'Valable encore' | t }} <b>{{ remaining() }}</b
+              >{{ ', une seule fois. Tape-le dans le compagnon quand il te le demande.' | t }}
             </p>
           } @else {
-            <p>Un code à 6 caractères, à taper dans le compagnon. Il marche 10 minutes, une seule fois.</p>
+            <p>{{ 'Un code à 6 caractères, à taper dans le compagnon. Il marche 10 minutes, une seule fois.' | t }}</p>
             <div class="admin-actions">
-              <button type="button" class="btn gold" [disabled]="busy()" (click)="newCode()">Obtenir un code</button>
+              <button type="button" class="btn gold" [disabled]="busy()" (click)="newCode()">{{ 'Obtenir un code' | t }}</button>
             </div>
           }
 
-          <h2>Mes appareils jumelés</h2>
+          <h2>{{ 'Mes appareils jumelés' | t }}</h2>
           @for (d of devices(); track d.id) {
             <div class="pair-device">
               <div>
-                <b>💻 {{ d.name || 'PC sans nom' }}</b>
+                <b>💻 {{ d.name || ('PC sans nom' | t) }}</b>
                 <div class="muted small">
-                  jumelé le {{ d.createdAt | date: 'd MMM y' }} ·
-                  {{ d.lastUsedAt ? 'utilisé ' + ago(d.lastUsedAt) : 'jamais utilisé' }}
+                  {{ 'jumelé le {date}' | t: { date: (d.createdAt | date: 'd MMM y') } }} ·
+                  {{ d.lastUsedAt ? ('utilisé {ago}' | t: { ago: ago(d.lastUsedAt) }) : ('jamais utilisé' | t) }}
                 </div>
               </div>
-              <button type="button" class="btn danger" [disabled]="busy()" (click)="revoke(d)">Couper</button>
+              <button type="button" class="btn danger" [disabled]="busy()" (click)="revoke(d)">{{ 'Couper' | t }}</button>
             </div>
           } @empty {
-            <p class="muted">Aucun appareil jumelé pour l’instant.</p>
+            <p class="muted">{{ 'Aucun appareil jumelé pour l’instant.' | t }}</p>
           }
         </section>
 
         <aside class="tooltip">
-          <h2>Comment faire</h2>
+          <h2>{{ 'Comment faire' | t }}</h2>
           <ol class="small">
             <li>
-              Installe ou mets à jour le <a [href]="companionUrl()" target="_blank" rel="noopener">compagnon</a>
-              sur le PC où tu joues.
+              {{ 'Installe ou mets à jour le' | t }}
+              <a [href]="companionUrl()" target="_blank" rel="noopener">{{ 'compagnon' | t }}</a>
+              {{ 'sur le PC où tu joues.' | t }}
             </li>
-            <li>Clique sur <b>Obtenir un code</b> (ou tape <b>/compagnon</b> sur Discord).</li>
-            <li>Tape le code dans le compagnon quand il te le demande.</li>
-            <li>Ton PC apparaît dans la liste : c’est fini, le compagnon envoie à ton nom.</li>
+            <li>
+              {{ 'Clique sur' | t }} <b>{{ 'Obtenir un code' | t }}</b> {{ '(ou tape' | t }} <b>/compagnon</b>
+              {{ 'sur Discord).' | t }}
+            </li>
+            <li>{{ 'Tape le code dans le compagnon quand il te le demande.' | t }}</li>
+            <li>{{ 'Ton PC apparaît dans la liste : c’est fini, le compagnon envoie à ton nom.' | t }}</li>
           </ol>
           <p class="small">
-            🔒 Ne donne ton code à personne : il permet d’envoyer des événements à ton nom. PC perdu, vendu ou
-            prêté : <b>Couper</b>, il ne peut plus rien envoyer.
+            {{ '🔒 Ne donne ton code à personne : il permet d’envoyer des événements à ton nom. PC perdu, vendu ou prêté :' | t }}
+            <b>{{ 'Couper' | t }}</b>{{ ', il ne peut plus rien envoyer.' | t }}
           </p>
           <p class="small">
-            Ton battletag est appris tout seul au premier envoi du compagnon jumelé : pas besoin de le déclarer.
+            {{ 'Ton battletag est appris tout seul au premier envoi du compagnon jumelé : pas besoin de le déclarer.' | t }}
           </p>
         </aside>
       </div>
@@ -147,7 +153,7 @@ export class DevicesPage {
       this.devices.set(list);
       if (this.code() && list.length > before) {
         this.code.set(null);
-        this.toast.ok('✅ Compagnon jumelé');
+        this.toast.ok(t('✅ Compagnon jumelé'));
       }
     } catch (err) {
       this.toast.error(`❌ ${errorText(err)}`);
@@ -167,17 +173,24 @@ export class DevicesPage {
 
   protected copy(code: string) {
     navigator.clipboard?.writeText(code).then(
-      () => this.toast.ok('📋 Code copié'),
-      () => this.toast.error('❌ Copie impossible : recopie-le à la main'),
+      () => this.toast.ok(t('📋 Code copié')),
+      () => this.toast.error(t('❌ Copie impossible : recopie-le à la main')),
     );
   }
 
   protected async revoke(d: PairedDevice) {
-    if (!confirm(`Couper « ${d.name || 'PC sans nom'} » ?\n\nCe PC ne pourra plus rien envoyer. Pour le réutiliser, il faudra le jumeler à nouveau.`)) return;
+    if (
+      !confirm(
+        t('Couper « {name} » ?\n\nCe PC ne pourra plus rien envoyer. Pour le réutiliser, il faudra le jumeler à nouveau.', {
+          name: d.name || t('PC sans nom'),
+        }),
+      )
+    )
+      return;
     this.busy.set(true);
     try {
       await this.api.revokeMyDevice(d.id);
-      this.toast.ok('✅ Appareil coupé');
+      this.toast.ok(t('✅ Appareil coupé'));
       await this.load();
     } catch (err) {
       this.toast.error(`❌ ${errorText(err)}`);
@@ -188,11 +201,11 @@ export class DevicesPage {
 
   protected ago(ms: number) {
     const min = Math.round((this.now() - ms) / 60000);
-    if (min < 1) return 'à l’instant';
-    if (min < 60) return `il y a ${min} min`;
+    if (min < 1) return t('à l’instant');
+    if (min < 60) return t('il y a {n} min', { n: min });
     const h = Math.round(min / 60);
-    if (h < 24) return `il y a ${h} h`;
+    if (h < 24) return t('il y a {n} h', { n: h });
     const d = Math.round(h / 24);
-    return d === 1 ? 'hier' : `il y a ${d} jours`;
+    return d === 1 ? t('hier') : t('il y a {n} jours', { n: d });
   }
 }

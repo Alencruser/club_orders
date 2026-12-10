@@ -298,6 +298,7 @@ export interface AdminSettingsValues {
   battletags: { minLevel: number; perCard: number; order: 'joined' | 'name' | 'level' }; // the Discord board
   site: { theme: string }; // core/themes.ts
   professionThemes: Record<string, string>; // 'palette' or a theme id, per profession (core/themes.ts)
+  lang?: { bot: '' | 'fr' | 'en' }; // Guild Club: the bot's language on Discord ('' = the Discord server's)
 }
 export interface AdminSettings {
   settings: AdminSettingsValues;

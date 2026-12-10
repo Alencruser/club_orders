@@ -6,6 +6,7 @@ import { charKey, SessionService } from '../core/session.service';
 import { PALETTE, overrideTheme } from '../core/themes';
 import { RecipeCardComponent } from '../shared/recipe-card';
 import { CLASS_NAMES, classColor } from '../shared/ui';
+import { LocalImgPipe, TPipe, t, tk } from '../core/i18n';
 
 // Icon of each profession (Wowhead icons)
 const PROF_ICONS: Record<number, string> = {
@@ -34,29 +35,29 @@ const PAGE = 24;
 // « Type » filter: the armor's material or the weapon's kind (item class 4 armor / 2 weapon and its
 // subclass), in this order in the list; other items have none
 const TYPE_GROUPS: [number, number[], string][] = [
-  [4, [1], 'Tissu'],
-  [4, [2], 'Cuir'],
-  [4, [3], 'Mailles'],
-  [4, [4], 'Plaques'],
-  [4, [5, 6], 'Bouclier'],
-  [4, [7, 8, 9], 'Libram, idole, totem'],
-  [4, [0], 'Divers (bijoux, chemises…)'],
-  [2, [0], 'Hache à une main'],
-  [2, [1], 'Hache à deux mains'],
-  [2, [4], 'Masse à une main'],
-  [2, [5], 'Masse à deux mains'],
-  [2, [7], 'Épée à une main'],
-  [2, [8], 'Épée à deux mains'],
-  [2, [15], 'Dague'],
-  [2, [13], 'Arme de pugilat'],
-  [2, [6], 'Arme d’hast'],
-  [2, [10], 'Bâton'],
-  [2, [2], 'Arc'],
-  [2, [18], 'Arbalète'],
-  [2, [3], 'Arme à feu'],
-  [2, [16], 'Arme de jet'],
-  [2, [19], 'Baguette'],
-  [2, [14, 20], 'Autre arme'],
+  [4, [1], tk('Tissu')],
+  [4, [2], tk('Cuir')],
+  [4, [3], tk('Mailles')],
+  [4, [4], tk('Plaques')],
+  [4, [5, 6], tk('Bouclier')],
+  [4, [7, 8, 9], tk('Libram, idole, totem')],
+  [4, [0], tk('Divers (bijoux, chemises…)')],
+  [2, [0], tk('Hache à une main')],
+  [2, [1], tk('Hache à deux mains')],
+  [2, [4], tk('Masse à une main')],
+  [2, [5], tk('Masse à deux mains')],
+  [2, [7], tk('Épée à une main')],
+  [2, [8], tk('Épée à deux mains')],
+  [2, [15], tk('Dague')],
+  [2, [13], tk('Arme de pugilat')],
+  [2, [6], tk('Arme d’hast')],
+  [2, [10], tk('Bâton')],
+  [2, [2], tk('Arc')],
+  [2, [18], tk('Arbalète')],
+  [2, [3], tk('Arme à feu')],
+  [2, [16], tk('Arme de jet')],
+  [2, [19], tk('Baguette')],
+  [2, [14, 20], tk('Autre arme')],
 ];
 const TYPE_ORDER = TYPE_GROUPS.map(([, , name]) => name);
 function typeGroup(item: { c: number | null; sc: number | null } | null): string {
@@ -67,28 +68,28 @@ function typeGroup(item: { c: number | null; sc: number | null } | null): string
 // « Emplacement » filter: the item's slot (game InventoryType) for armor and weapons, like the Discord
 // filter (bot crafts.js SLOTS), else its category; in this order in the list
 const SLOT_GROUPS: [number[], string][] = [
-  [[1], 'Tête'],
-  [[2], 'Cou'],
-  [[3], 'Épaules'],
-  [[16], 'Dos'],
-  [[5, 20], 'Torse'],
-  [[4], 'Chemise'],
-  [[19], 'Tabard'],
-  [[9], 'Poignets'],
-  [[10], 'Mains'],
-  [[6], 'Taille'],
-  [[7], 'Jambes'],
-  [[8], 'Pieds'],
-  [[11], 'Doigt'],
-  [[12], 'Bijou'],
-  [[13, 21], 'Une main'],
-  [[17], 'Deux mains'],
-  [[22, 23], 'Main gauche'],
-  [[14], 'Bouclier'],
-  [[15, 25, 26], 'Distance'],
-  [[24], 'Munitions'],
+  [[1], tk('Tête')],
+  [[2], tk('Cou')],
+  [[3], tk('Épaules')],
+  [[16], tk('Dos')],
+  [[5, 20], tk('Torse')],
+  [[4], tk('Chemise')],
+  [[19], tk('Tabard')],
+  [[9], tk('Poignets')],
+  [[10], tk('Mains')],
+  [[6], tk('Taille')],
+  [[7], tk('Jambes')],
+  [[8], tk('Pieds')],
+  [[11], tk('Doigt')],
+  [[12], tk('Bijou')],
+  [[13, 21], tk('Une main')],
+  [[17], tk('Deux mains')],
+  [[22, 23], tk('Main gauche')],
+  [[14], tk('Bouclier')],
+  [[15, 25, 26], tk('Distance')],
+  [[24], tk('Munitions')],
 ];
-const CATEGORY_GROUPS = ['Consommables', 'Enchantements', 'Sacs', 'Composants et autres'];
+const CATEGORY_GROUPS = [tk('Consommables'), tk('Enchantements'), tk('Sacs'), tk('Composants et autres')];
 const GROUP_ORDER = [...SLOT_GROUPS.map(([, name]) => name), ...CATEGORY_GROUPS];
 function slotGroup(item: { slot: number; c: number | null } | null): string {
   if (!item) return 'Enchantements'; // recipes without an item
@@ -102,14 +103,14 @@ function slotGroup(item: { slot: number; c: number | null } | null): string {
 // so a page can be shared and the back button works.
 @Component({
   selector: 'app-catalog',
-  imports: [FormsModule, RecipeCardComponent],
+  imports: [FormsModule, RecipeCardComponent, TPipe, LocalImgPipe],
   template: `
     <div class="page-head">
-      <h1 class="page-banner"><img src="/titles/metiers.webp" alt="Mes métiers" /></h1>
+      <h1 class="page-banner"><img [src]="'/titles/metiers.webp' | localImg" [alt]="'Mes métiers' | t" /></h1>
     </div>
     <div class="book">
-      <nav class="book-index tooltip" aria-label="Métiers">
-        <h2>Métiers</h2>
+      <nav class="book-index tooltip" [attr.aria-label]="'Métiers' | t">
+        <h2>{{ 'Métiers' | t }}</h2>
         @for (block of data.catalog()?.blocks ?? []; track block.key) {
           <h3>{{ block.title }}</h3>
           @for (skill of block.skills; track skill) {
@@ -130,7 +131,7 @@ function slotGroup(item: { slot: number; c: number | null } | null): string {
       <section class="book-page">
         <div class="toolbar tooltip">
           <label class="field">
-            <span>Commander pour</span>
+            <span>{{ 'Commander pour' | t }}</span>
             @if (session.characters().length) {
               <select [ngModel]="buyerKey()" (ngModelChange)="session.chooseBuyer($event)">
                 @for (c of session.characters(); track charKey(c)) {
@@ -142,59 +143,59 @@ function slotGroup(item: { slot: number; c: number | null } | null): string {
               </select>
             } @else {
               <input
-                placeholder="Nom de ton perso"
+                [placeholder]="'Nom de ton perso' | t"
                 [ngModel]="session.typedName()"
                 (ngModelChange)="session.setTypedName($event)"
               />
             }
           </label>
           <label class="field grow">
-            <span>Recherche</span>
+            <span>{{ 'Recherche' | t }}</span>
             <input
               type="search"
-              placeholder="Nom d’objet (toutes les recettes si aucun métier choisi)"
+              [placeholder]="'Nom d’objet (toutes les recettes si aucun métier choisi)' | t"
               [ngModel]="search()"
               (ngModelChange)="search.set($event); shown.set(PAGE)"
             />
           </label>
           <label class="field">
-            <span>Qualité</span>
+            <span>{{ 'Qualité' | t }}</span>
             <select [ngModel]="quality()" (ngModelChange)="quality.set(+$event); shown.set(PAGE)">
-              <option [value]="-1">Toutes</option>
-              <option [value]="1">Commune+</option>
-              <option [value]="2">Inhabituelle+</option>
-              <option [value]="3">Rare+</option>
-              <option [value]="4">Épique</option>
+              <option [value]="-1">{{ 'Toutes' | t }}</option>
+              <option [value]="1">{{ 'Commune+' | t }}</option>
+              <option [value]="2">{{ 'Inhabituelle+' | t }}</option>
+              <option [value]="3">{{ 'Rare+' | t }}</option>
+              <option [value]="4">{{ 'Épique' | t }}</option>
             </select>
           </label>
           <label class="field">
-            <span>Emplacement</span>
+            <span>{{ 'Emplacement' | t }}</span>
             <select [ngModel]="slotShown()" (ngModelChange)="slot.set($event); shown.set(PAGE)">
-              <option value="">Tous</option>
+              <option value="">{{ 'Tous' | t }}</option>
               @for (g of slotChoices(); track g) {
-                <option [value]="g">{{ g }}</option>
+                <option [value]="g">{{ g | t }}</option>
               }
             </select>
           </label>
           @if (typeChoices().length) {
             <label class="field">
-              <span>Type</span>
+              <span>{{ 'Type' | t }}</span>
               <select [ngModel]="typeShown()" (ngModelChange)="type.set($event); shown.set(PAGE)">
-                <option value="">Tous</option>
+                <option value="">{{ 'Tous' | t }}</option>
                 @for (g of typeChoices(); track g) {
-                  <option [value]="g">{{ g }}</option>
+                  <option [value]="g">{{ g | t }}</option>
                 }
               </select>
             </label>
           }
           <label class="field small-field">
-            <span>Niveau objet</span>
+            <span>{{ 'Niveau objet' | t }}</span>
             <span class="range">
               <input
                 type="number"
                 min="0"
                 max="60"
-                placeholder="min"
+                [placeholder]="'min' | t"
                 [ngModel]="minLevel()"
                 (ngModelChange)="minLevel.set($event); shown.set(PAGE)"
               />
@@ -202,7 +203,7 @@ function slotGroup(item: { slot: number; c: number | null } | null): string {
                 type="number"
                 min="0"
                 max="60"
-                placeholder="max"
+                [placeholder]="'max' | t"
                 [ngModel]="maxLevel()"
                 (ngModelChange)="maxLevel.set($event); shown.set(PAGE)"
               />
@@ -214,7 +215,7 @@ function slotGroup(item: { slot: number; c: number | null } | null): string {
               [ngModel]="knownOnly()"
               (ngModelChange)="knownOnly.set($event); shown.set(PAGE)"
             />
-            Seulement ce qu’un artisan sait faire
+            {{ 'Seulement ce qu’un artisan sait faire' | t }}
           </label>
         </div>
 
@@ -230,7 +231,7 @@ function slotGroup(item: { slot: number; c: number | null } | null): string {
               [class.active]="!artisan()"
               (click)="go(skill, null)"
             >
-              Tous les artisans
+              {{ 'Tous les artisans' | t }}
             </button>
             @for (a of artisansOf(skill); track a.key) {
               <button
@@ -238,7 +239,7 @@ function slotGroup(item: { slot: number; c: number | null } | null): string {
                 class="chip"
                 [class.active]="a.key === artisan()"
                 (click)="go(skill, a.key)"
-                [attr.title]="a.note ? 'Note : ' + a.note : null"
+                [attr.title]="a.note ? ('Note : {note}' | t: { note: a.note }) : null"
               >
                 <span [style.color]="classColor(a.class)">{{ a.name }}</span>
                 <span class="muted"
@@ -251,29 +252,25 @@ function slotGroup(item: { slot: number; c: number | null } | null): string {
             }
           </div>
           @if (selectedNote(); as note) {
-            <p class="note">📝 Note de l’artisan : {{ note }}</p>
+            <p class="note">📝 {{ 'Note de l’artisan : {note}' | t: { note } }}</p>
           }
         } @else if (!search().trim()) {
           <div class="welcome tooltip">
-            <h2>Bienvenue au comptoir des artisans</h2>
+            <h2>{{ 'Bienvenue au comptoir des artisans' | t }}</h2>
             <p>
-              Choisis un métier dans la liste, puis un artisan, ou cherche un objet. Chaque fiche
-              montre ses composants et qui peut la fabriquer ; commande d’un clic ou remplis ton
-              panier.
+              {{ 'Choisis un métier dans la liste, puis un artisan, ou cherche un objet. Chaque fiche montre ses composants et qui peut la fabriquer ; commande d’un clic ou remplis ton panier.' | t }}
             </p>
             <p class="muted">
-              L’artisan voit ta commande en jeu (addon Wall of Shame Forever) et sur Discord ; tu
-              reçois un message privé quand elle est faite.
+              {{ 'L’artisan voit ta commande en jeu (addon Wall of Shame Forever) et sur Discord ; tu reçois un message privé quand elle est faite.' | t }}
             </p>
           </div>
         }
 
         @if (lockpicking()) {
           <section class="tooltip lockpicking">
-            <h2>Crochetage des voleurs</h2>
+            <h2>{{ 'Crochetage des voleurs' | t }}</h2>
             <p class="muted small">
-              Un coffret verrouillé à ouvrir ? Demande à un voleur dont le crochetage est assez haut : tu mets le
-              coffret dans la fenêtre d’échange, case « Ne sera pas échangé », et il le crochète sans le prendre.
+              {{ 'Un coffret verrouillé à ouvrir ? Demande à un voleur dont le crochetage est assez haut : tu mets le coffret dans la fenêtre d’échange, case « Ne sera pas échangé », et il le crochète sans le prendre.' | t }}
             </p>
             <ol class="lp-list">
               @for (r of rogues(); track r.key) {
@@ -285,18 +282,23 @@ function slotGroup(item: { slot: number; c: number | null } | null): string {
                 </li>
               } @empty {
                 <li class="muted">
-                  Aucun voleur relevé pour l’instant : l’addon (v0.7.2 ou plus) envoie le crochetage à la connexion.
+                  {{ 'Aucun voleur relevé pour l’instant : l’addon (v0.7.2 ou plus) envoie le crochetage à la connexion.' | t }}
                 </li>
               }
             </ol>
           </section>
         } @else if (gathering()) {
           <p class="muted">
-            Métier de récolte : pas de recettes. Les artisans ci-dessus peuvent récolter pour toi,
-            demande-leur directement.
+            {{ 'Métier de récolte : pas de recettes. Les artisans ci-dessus peuvent récolter pour toi, demande-leur directement.' | t }}
           </p>
         } @else if (profession() || search().trim()) {
-          <p class="muted small">{{ list().length }} recette(s)</p>
+          <p class="muted small">
+            @if (list().length === 1) {
+              {{ '1 recette' | t }}
+            } @else {
+              {{ '{n} recettes' | t: { n: list().length } }}
+            }
+          </p>
           <div class="cards">
             @for (spell of list().slice(0, shown()); track spell) {
               <app-recipe-card [spell]="spell" [preferred]="artisan()" />
@@ -304,7 +306,7 @@ function slotGroup(item: { slot: number; c: number | null } | null): string {
           </div>
           @if (list().length > shown()) {
             <button type="button" class="btn more" (click)="shown.set(shown() + PAGE)">
-              Voir plus ({{ list().length - shown() }})
+              {{ 'Voir plus ({n})' | t: { n: list().length - shown() } }}
             </button>
           }
         }
@@ -363,7 +365,7 @@ export class CatalogPage {
         level,
         max,
         share: Math.min(100, (100 * level) / 300),
-        updated: days === null ? '' : days < 1 ? 'aujourd’hui' : `il y a ${days} j`,
+        updated: days === null ? '' : days < 1 ? t('aujourd’hui') : t('il y a {n} j', { n: days }),
       };
     }),
   );
@@ -481,6 +483,6 @@ export class CatalogPage {
   }
 
   className(cls: string) {
-    return CLASS_NAMES[cls.toUpperCase()] ?? cls;
+    return t(CLASS_NAMES[cls.toUpperCase()] ?? cls);
   }
 }

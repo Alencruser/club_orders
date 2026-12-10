@@ -3,26 +3,27 @@ import { ApiService, errorText } from '../core/api.service';
 import { FollowMember, FollowSummary } from '../core/models';
 import { AvatarComponent, duration, liveRefresh } from '../shared/guild-ui';
 import { ShareButtonComponent } from '../shared/share-button';
+import { LocalImgPipe, TPipe, t } from '../core/i18n';
 
 // Follow time: who follows the most (all time or the last 7 days), and for each player everyone they
 // followed, for how long and how many times. Read only, live from the bot.
 @Component({
   selector: 'app-follow',
-  imports: [AvatarComponent, ShareButtonComponent],
+  imports: [AvatarComponent, ShareButtonComponent, TPipe, LocalImgPipe],
   template: `
     <div class="page-head">
       <div>
-        <h1 class="page-banner"><img src="/titles/suivi.webp" alt="Suivi" /></h1>
+        <h1 class="page-banner"><img [src]="'/titles/suivi.webp' | localImg" [alt]="'Suivi' | t" /></h1>
         <p class="muted small">
-          Temps passé en /follow derrière un guildeux, tous les persos d’un membre réunis
+          {{ 'Temps passé en /follow derrière un guildeux, tous les persos d’un membre réunis' | t }}
         </p>
       </div>
       <div class="tabs">
         <button type="button" [class.active]="period() === 'all'" (click)="period.set('all')">
-          Depuis le début
+          {{ 'Depuis le début' | t }}
         </button>
         <button type="button" [class.active]="period() === 'week'" (click)="period.set('week')">
-          Cette semaine
+          {{ 'Cette semaine' | t }}
         </button>
       </div>
     </div>
@@ -33,12 +34,12 @@ import { ShareButtonComponent } from '../shared/share-button';
     @if (data(); as d) {
       <section class="tooltip follow-total">
         <div>
-          <h4>Temps de suivi de la guilde</h4>
+          <h4>{{ 'Temps de suivi de la guilde' | t }}</h4>
           <span class="follow-big">{{ fmt(d.total) }}</span>
         </div>
         @if (ranked()[0]; as first) {
           <div class="follow-crown">
-            <h4>👑 Champion du suivi</h4>
+            <h4>👑 {{ 'Champion du suivi' | t }}</h4>
             <div class="highlight-who">
               <app-avatar [src]="first.avatar" [name]="first.name" [size]="36" /> {{ first.name }}
             </div>
@@ -48,7 +49,7 @@ import { ShareButtonComponent } from '../shared/share-button';
       </section>
 
       <section class="tooltip">
-        <h2>Qui suit le plus <app-share [card]="'follow:' + period()" /></h2>
+        <h2>{{ 'Qui suit le plus' | t }} <app-share [card]="'follow:' + period()" /></h2>
         <ol class="ranking">
           @for (m of ranked(); track m.id; let i = $index) {
             <li [class.open]="open() === m.id" [class.unlinked]="!m.linked">
@@ -68,7 +69,7 @@ import { ShareButtonComponent } from '../shared/share-button';
                     <span class="rank-title">{{ m.title }}</span>
                   }
                   @if (!m.linked) {
-                    <span class="muted small">sans battletag</span>
+                    <span class="muted small">{{ 'sans battletag' | t }}</span>
                   }
                 </span>
                 <span class="rank-gauge"
@@ -77,14 +78,14 @@ import { ShareButtonComponent } from '../shared/share-button';
                 <span class="rank-value"
                   >{{ fmt(time(m)) }}
                   <span class="muted small"
-                    >· {{ m.sessions }} suivi{{ m.sessions > 1 ? 's' : '' }}</span
+                    >· {{ m.sessions === 1 ? ('1 suivi' | t) : ('{n} suivis' | t: { n: m.sessions }) }}</span
                   ></span
                 >
               </button>
               @if (open() === m.id) {
                 <div class="rank-detail follow-detail">
                   <div class="detail-share"><app-share [card]="'followPlayer:' + m.id" /></div>
-                  <h4>Derrière qui (depuis le début)</h4>
+                  <h4>{{ 'Derrière qui (depuis le début)' | t }}</h4>
                   @for (t of m.targets; track t.name) {
                     <div class="target">
                       <span class="grow">
@@ -98,12 +99,12 @@ import { ShareButtonComponent } from '../shared/share-button';
                       ></span>
                       <span class="rank-value"
                         >{{ fmt(t.seconds) }}
-                        <span class="muted small">· {{ t.count }} fois</span></span
+                        <span class="muted small">· {{ '{n} fois' | t: { n: t.count } }}</span></span
                       >
                     </div>
                   }
                   @if (m.characters.length > 1) {
-                    <h4>Par perso</h4>
+                    <h4>{{ 'Par perso' | t }}</h4>
                     <p>
                       @for (c of m.characters; track c.name; let last = $last) {
                         {{ c.name }} <span class="muted">{{ fmt(c.seconds) }}</span>{{
@@ -117,15 +118,17 @@ import { ShareButtonComponent } from '../shared/share-button';
             </li>
           } @empty {
             <li class="muted">
-              Personne n’a encore suivi un guildeux{{
-                period() === 'week' ? ' cette semaine' : ''
-              }}.
+              {{
+                period() === 'week'
+                  ? ('Personne n’a encore suivi un guildeux cette semaine.' | t)
+                  : ('Personne n’a encore suivi un guildeux.' | t)
+              }}
             </li>
           }
         </ol>
       </section>
     } @else if (!error()) {
-      <p class="center muted">Chargement…</p>
+      <p class="center muted">{{ 'Chargement…' | t }}</p>
     }
   `,
 })
@@ -157,7 +160,7 @@ export class FollowPage {
         this.data.set(d);
         this.error.set(null);
       })
-      .catch((err) => this.error.set(`Suivi indisponible : ${errorText(err)}`));
+      .catch((err) => this.error.set(t('Suivi indisponible : {error}', { error: errorText(err) })));
   }
 
   time(m: FollowMember) {

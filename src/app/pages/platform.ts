@@ -5,6 +5,7 @@ import { ApiService, errorText } from '../core/api.service';
 import { PlatformGuild } from '../core/models';
 import { SessionService } from '../core/session.service';
 import { ToastService } from '../core/toast.service';
+import { TPipe, t } from '../core/i18n';
 
 type Filter = 'pending' | 'active' | 'suspended' | 'all';
 const ORDER: Record<string, number> = { pending: 0, active: 1, suspended: 2 };
@@ -14,7 +15,7 @@ const ORDER: Record<string, number> = { pending: 0, active: 1, suspended: 2 };
 // icon of the top bar, or from the server picker when no server is open yet.
 @Component({
   selector: 'app-platform-page',
-  imports: [DatePipe, DecimalPipe, FormsModule],
+  imports: [DatePipe, DecimalPipe, FormsModule, TPipe],
   styles: `
     .platform {
       max-width: 1100px;
@@ -114,12 +115,12 @@ const ORDER: Record<string, number> = { pending: 0, active: 1, suspended: 2 };
   template: `
     <div class="platform">
       <div class="page-head">
-        <h1>🛰️ Plateforme</h1>
+        <h1>🛰️ {{ 'Plateforme' | t }}</h1>
         <div>
           @if (session.status() === 'choose') {
-            <button type="button" class="btn ghost" (click)="session.platformView.set(false)">← Choisir un serveur</button>
+            <button type="button" class="btn ghost" (click)="session.platformView.set(false)">← {{ 'Choisir un serveur' | t }}</button>
           }
-          <button type="button" class="btn ghost" [disabled]="loading()" (click)="load()">🔄 Actualiser</button>
+          <button type="button" class="btn ghost" [disabled]="loading()" (click)="load()">🔄 {{ 'Actualiser' | t }}</button>
         </div>
       </div>
 
@@ -128,32 +129,32 @@ const ORDER: Record<string, number> = { pending: 0, active: 1, suspended: 2 };
       }
 
       <div class="counters">
-        <div class="counter tooltip"><strong>{{ count('pending') }}</strong>⏳ à activer</div>
-        <div class="counter tooltip"><strong>{{ count('active') }}</strong>✅ actifs</div>
-        <div class="counter tooltip"><strong>{{ count('suspended') }}</strong>⛔ suspendus</div>
-        <div class="counter tooltip"><strong>{{ members() | number: '1.0-0' : 'fr' }}</strong>👥 membres (actifs)</div>
+        <div class="counter tooltip"><strong>{{ count('pending') }}</strong>⏳ {{ 'à activer' | t }}</div>
+        <div class="counter tooltip"><strong>{{ count('active') }}</strong>✅ {{ 'actifs' | t }}</div>
+        <div class="counter tooltip"><strong>{{ count('suspended') }}</strong>⛔ {{ 'suspendus' | t }}</div>
+        <div class="counter tooltip"><strong>{{ members() | number: '1.0-0' }}</strong>👥 {{ 'membres (actifs)' | t }}</div>
       </div>
 
       <div class="toolbar">
         <div class="tabs">
-          <button type="button" [class.active]="filter() === 'pending'" (click)="filter.set('pending')">⏳ À activer ({{ count('pending') }})</button>
-          <button type="button" [class.active]="filter() === 'active'" (click)="filter.set('active')">✅ Actifs ({{ count('active') }})</button>
-          <button type="button" [class.active]="filter() === 'suspended'" (click)="filter.set('suspended')">⛔ Suspendus ({{ count('suspended') }})</button>
-          <button type="button" [class.active]="filter() === 'all'" (click)="filter.set('all')">Tous ({{ guilds()?.length ?? 0 }})</button>
+          <button type="button" [class.active]="filter() === 'pending'" (click)="filter.set('pending')">⏳ {{ 'À activer ({n})' | t: { n: count('pending') } }}</button>
+          <button type="button" [class.active]="filter() === 'active'" (click)="filter.set('active')">✅ {{ 'Actifs ({n})' | t: { n: count('active') } }}</button>
+          <button type="button" [class.active]="filter() === 'suspended'" (click)="filter.set('suspended')">⛔ {{ 'Suspendus ({n})' | t: { n: count('suspended') } }}</button>
+          <button type="button" [class.active]="filter() === 'all'" (click)="filter.set('all')">{{ 'Tous ({n})' | t: { n: guilds()?.length ?? 0 } }}</button>
         </div>
-        <input type="search" placeholder="🔎 Rechercher un serveur, un propriétaire, un identifiant…" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+        <input type="search" [placeholder]="'🔎 Rechercher un serveur, un propriétaire, un identifiant…' | t" [ngModel]="query()" (ngModelChange)="query.set($event)" />
       </div>
 
       <div class="tooltip" style="padding: 0.6rem 0.8rem; overflow-x: auto">
         <table class="admin-table">
           <thead>
             <tr>
-              <th>Serveur</th>
-              <th>Statut</th>
-              <th class="num">Membres</th>
-              <th>Propriétaire</th>
-              <th>Ajouté</th>
-              <th>Activé</th>
+              <th>{{ 'Serveur' | t }}</th>
+              <th>{{ 'Statut' | t }}</th>
+              <th class="num">{{ 'Membres' | t }}</th>
+              <th>{{ 'Propriétaire' | t }}</th>
+              <th>{{ 'Ajouté' | t }}</th>
+              <th>{{ 'Activé' | t }}</th>
               <th></th>
             </tr>
           </thead>
@@ -168,10 +169,10 @@ const ORDER: Record<string, number> = { pending: 0, active: 1, suspended: 2 };
                       <span class="no-icon">{{ (g.name || '?').charAt(0) }}</span>
                     }
                     <div>
-                      <strong>{{ g.name || 'Serveur sans nom' }}</strong>
-                      <span class="id muted" title="Copier l’identifiant" (click)="copy(g.id)">{{ g.id }}</span>
+                      <strong>{{ g.name || ('Serveur sans nom' | t) }}</strong>
+                      <span class="id muted" [title]="'Copier l’identifiant' | t" (click)="copy(g.id)">{{ g.id }}</span>
                       @if (!g.present) {
-                        <span class="gone">⚠️ bot retiré du serveur</span>
+                        <span class="gone">⚠️ {{ 'bot retiré du serveur' | t }}</span>
                       }
                     </div>
                   </div>
@@ -183,23 +184,25 @@ const ORDER: Record<string, number> = { pending: 0, active: 1, suspended: 2 };
                 <td>{{ g.activatedAt ? (g.activatedAt | date: 'd MMM y') : '—' }}</td>
                 <td class="actions">
                   @if (g.status === 'active') {
-                    <button type="button" class="btn ghost" [disabled]="busy() === g.id" (click)="set(g, 'suspended')">Suspendre</button>
+                    <button type="button" class="btn ghost" [disabled]="busy() === g.id" (click)="set(g, 'suspended')">{{ 'Suspendre' | t }}</button>
                   } @else {
                     <button type="button" class="btn gold" [disabled]="busy() === g.id || !g.present" (click)="set(g, 'active')">
-                      {{ g.status === 'suspended' ? 'Réactiver' : 'Activer' }}
+                      {{ g.status === 'suspended' ? ('Réactiver' | t) : ('Activer' | t) }}
                     </button>
                   }
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="7" class="muted center">{{ guilds() ? 'Aucun serveur ici.' : 'Chargement…' }}</td>
+                <td colspan="7" class="muted center">{{ guilds() ? ('Aucun serveur ici.' | t) : ('Chargement…' | t) }}</td>
               </tr>
             }
           </tbody>
         </table>
       </div>
-      <p class="muted small">Activer lance tout pour le serveur (salons, tableaux, commandes) et prévient son propriétaire en privé. Suspendre ne laisse que /setup.</p>
+      <p class="muted small">
+        {{ 'Activer lance tout pour le serveur (salons, tableaux, commandes) et prévient son propriétaire en privé. Suspendre ne laisse que /setup.' | t }}
+      </p>
     </div>
   `,
 })
@@ -213,7 +216,11 @@ export class PlatformPage {
   readonly busy = signal<string | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly LABELS: Record<string, string | undefined> = { pending: '⏳ en attente', active: '✅ actif', suspended: '⛔ suspendu' };
+  readonly LABELS: Record<string, string | undefined> = {
+    pending: t('⏳ en attente'),
+    active: t('✅ actif'),
+    suspended: t('⛔ suspendu'),
+  };
 
   readonly members = computed(() => (this.guilds() ?? []).filter((g) => g.status === 'active').reduce((n, g) => n + (g.members ?? 0), 0));
   readonly shown = computed(() => {
@@ -247,11 +254,11 @@ export class PlatformPage {
   }
 
   async set(g: PlatformGuild, status: 'active' | 'suspended') {
-    if (status === 'suspended' && !confirm(`Suspendre ${g.name} ? Le bot n’y fera plus rien jusqu’à une nouvelle activation.`)) return;
+    if (status === 'suspended' && !confirm(t('Suspendre {name} ? Le bot n’y fera plus rien jusqu’à une nouvelle activation.', { name: g.name }))) return;
     this.busy.set(g.id);
     try {
       await this.api.platformSetStatus(g.id, status);
-      this.toast.ok(status === 'active' ? `✅ ${g.name} activé, son propriétaire est prévenu` : `⛔ ${g.name} suspendu`);
+      this.toast.ok(status === 'active' ? t('✅ {name} activé, son propriétaire est prévenu', { name: g.name }) : t('⛔ {name} suspendu', { name: g.name }));
       await this.load();
     } catch (err) {
       this.error.set(errorText(err));
@@ -261,6 +268,6 @@ export class PlatformPage {
   }
 
   copy(id: string) {
-    navigator.clipboard?.writeText(id).then(() => this.toast.ok('Identifiant copié'), () => {});
+    navigator.clipboard?.writeText(id).then(() => this.toast.ok(t('Identifiant copié')), () => {});
   }
 }

@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { ApiService, errorText } from '../core/api.service';
 import { AddonImportRow } from '../core/models';
 import { classColor } from './ui';
+import { TPipe, t, tk } from '../core/i18n';
 
 // Only what the bot needs from the addon's SavedVariables file: the professions table, the professions
 // readings of the outbox ("2|P|…", for each character's class, level and battletag) and the armory readings
@@ -47,11 +48,11 @@ function professionsTable(text: string): string | null {
 }
 
 const STATUS: Record<AddonImportRow['status'], { icon: string; text: string }> = {
-  mine: { icon: '✅', text: 'déjà relié à ce compte' },
-  link: { icon: '🔗', text: 'sera relié à ce compte' },
-  pending: { icon: '⏳', text: 'en attente d’un admin' },
-  other: { icon: '⛔', text: 'relié à un autre joueur : ignoré' },
-  trashed: { icon: '🪦', text: 'à la corbeille : ignoré' },
+  mine: { icon: '✅', text: tk('déjà relié à ce compte') },
+  link: { icon: '🔗', text: tk('sera relié à ce compte') },
+  pending: { icon: '⏳', text: tk('en attente d’un admin') },
+  other: { icon: '⛔', text: tk('relié à un autre joueur : ignoré') },
+  trashed: { icon: '🪦', text: tk('à la corbeille : ignoré') },
 };
 
 // 📤 Import of the addon's file, for a player without the companion: choose the file, see what the bot
@@ -59,6 +60,7 @@ const STATUS: Record<AddonImportRow['status'], { icon: string; text: string }> =
 // imports for this player (📇 Annuaire); empty: the player imports his own file.
 @Component({
   selector: 'app-addon-import',
+  imports: [TPipe],
   styles: `
     .ai-drop {
       display: block;
@@ -104,13 +106,13 @@ const STATUS: Record<AddonImportRow['status'], { icon: string; text: string }> =
       (drop)="drop($event)"
     >
       <input type="file" accept=".lua" (change)="pick($event)" />
-      📂 <b>{{ fileName() ?? 'Choisis le fichier WallOfShameForever.lua' }}</b>
+      📂 <b>{{ fileName() ?? ('Choisis le fichier WallOfShameForever.lua' | t) }}</b>
       <br />
-      <span class="muted small">ou glisse-le ici</span>
+      <span class="muted small">{{ 'ou glisse-le ici' | t }}</span>
     </label>
 
     @if (busy()) {
-      <p class="muted small">Lecture du fichier…</p>
+      <p class="muted small">{{ 'Lecture du fichier…' | t }}</p>
     }
     @if (error(); as e) {
       <p class="refused">❌ {{ e }}</p>
@@ -122,59 +124,59 @@ const STATUS: Record<AddonImportRow['status'], { icon: string; text: string }> =
           <li [class.ai-off]="r.status === 'other' || r.status === 'trashed'">
             <b [style.color]="classColor(r.class)">{{ r.name }}</b>
             @if (r.level) {
-              <span class="muted small"> niv. {{ r.level }}</span>
+              <span class="muted small"> {{ 'niv. {n}' | t: { n: r.level } }}</span>
             }
             @if (r.professions.length) {
               <div class="small">
-                📖 Grimoire :
+                {{ '📖 Grimoire :' | t }}
                 @for (p of r.professions; track p.name; let last = $last) {
                   {{ p.name }} {{ p.level ?? '?' }}/{{ p.max ?? '?' }}
                   @if (p.recipes !== null) {
-                    ({{ p.recipes }} recette(s))
+                    {{ recipes(p.recipes) }}
                   }
                   @if (!last) {
                     ·
                   }
                 }
                 @if (r.grimoire === 'same') {
-                  <span class="muted">· déjà à jour</span>
+                  <span class="muted">· {{ 'déjà à jour' | t }}</span>
                 }
               </div>
             }
             @if (r.armory; as a) {
               <div class="small">
-                🛡️ Armurerie :
+                {{ '🛡️ Armurerie :' | t }}
                 @switch (a.state) {
                   @case ('new') {
-                    {{ a.items }} objet(s){{ a.talents ? ', talents' : '' }}
+                    {{ items(a.items) }}{{ a.talents ? (', talents' | t) : '' }}
                   }
                   @case ('off') {
-                    partage coupé dans l’addon : retirée du site
+                    {{ 'partage coupé dans l’addon : retirée du site' | t }}
                   }
                   @default {
-                    <span class="muted">déjà à jour</span>
+                    <span class="muted">{{ 'déjà à jour' | t }}</span>
                   }
                 }
               </div>
             }
             @if (r.battletag) {
-              <div class="small">🏷️ Battletag {{ r.battletag }} : sera relié à ce compte</div>
+              <div class="small">{{ '🏷️ Battletag {tag} : sera relié à ce compte' | t: { tag: r.battletag } }}</div>
             }
-            <div class="small">{{ status(r).icon }} {{ status(r).text }}</div>
+            <div class="small">{{ status(r).icon }} {{ status(r).text | t }}</div>
           </li>
         }
       </ul>
       @if (done(); as d) {
         <p class="ok">
-          ✅ {{ d.saved }} perso(s) enregistré(s)
+          {{ savedText(d.saved) }}
           @if (d.waiting) {
-            · ⏳ {{ d.waiting }} en attente d’un admin
+            {{ '· ⏳ {n} en attente d’un admin' | t: { n: d.waiting } }}
           }
         </p>
       } @else if (useful()) {
-        <button type="button" class="btn gold" [disabled]="busy()" (click)="save()">📤 Enregistrer</button>
+        <button type="button" class="btn gold" [disabled]="busy()" (click)="save()">{{ '📤 Enregistrer' | t }}</button>
       } @else {
-        <p class="muted small">Rien de nouveau dans ce fichier : tout est déjà à jour.</p>
+        <p class="muted small">{{ 'Rien de nouveau dans ce fichier : tout est déjà à jour.' | t }}</p>
       }
     }
   `,
@@ -207,6 +209,19 @@ export class AddonImportComponent {
     return STATUS[r.status];
   }
 
+  recipes(n: number) {
+    return n === 1 ? t('(1 recette)') : t('({n} recettes)', { n });
+  }
+
+  items(n: number | undefined) {
+    n ??= 0;
+    return n === 1 ? t('1 objet') : t('{n} objets', { n });
+  }
+
+  savedText(n: number) {
+    return n <= 1 ? t('✅ {n} perso enregistré', { n }) : t('✅ {n} persos enregistrés', { n });
+  }
+
   pick(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file) void this.read(file);
@@ -224,12 +239,13 @@ export class AddonImportComponent {
     this.rows.set(null);
     this.done.set(null);
     this.error.set(null);
-    if (file.size > 20 * 1024 * 1024) return this.error.set('Fichier trop gros : ce n’est pas celui de l’addon.');
+    if (file.size > 20 * 1024 * 1024) return this.error.set(t('Fichier trop gros : ce n’est pas celui de l’addon.'));
     const slim = slimAddonFile(await file.text());
     if (!slim) {
       return this.error.set(
-        'Ni métier ni armurerie dans ce fichier. Vérifie que c’est bien WallOfShameForever.lua du dossier SavedVariables, ' +
-          'et qu’en jeu tu t’es connecté avec l’addon, as ouvert chaque fenêtre de métier une fois, puis fait /reload.',
+        t(
+          'Ni métier ni armurerie dans ce fichier. Vérifie que c’est bien WallOfShameForever.lua du dossier SavedVariables, et qu’en jeu tu t’es connecté avec l’addon, as ouvert chaque fenêtre de métier une fois, puis fait /reload.',
+        ),
       );
     }
     this.text = slim;

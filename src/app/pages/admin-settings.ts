@@ -5,8 +5,10 @@ import { AdminSettings, AdminSettingsValues } from '../core/models';
 import { SessionService } from '../core/session.service';
 import { DEFAULT_THEME, PALETTE, PROFESSIONS, SITE_THEMES, SiteTheme, applyTheme } from '../core/themes';
 import { ToastService } from '../core/toast.service';
+import { EditionService } from '../core/edition.service';
+import { TPipe, t, tk } from '../core/i18n';
 
-type Section = Exclude<keyof AdminSettingsValues, 'site' | 'professionThemes'>;
+type Section = Exclude<keyof AdminSettingsValues, 'site' | 'professionThemes' | 'lang'>;
 
 // One field of a settings block: the bot's key, its label and a hint
 interface Field {
@@ -21,48 +23,47 @@ interface Field {
 
 const BLOCKS: Record<Section, { title: string; intro: string; fields: Field[] }> = {
   battletags: {
-    title: '🏷️ Carte des battletags',
-    intro: 'La carte publique des battletags sur Discord, redessinée dès l’enregistrement.',
+    title: tk('🏷️ Carte des battletags'),
+    intro: tk('La carte publique des battletags sur Discord, redessinée dès l’enregistrement.'),
     fields: [
-      { key: 'minLevel', label: 'Persos montrés à partir du niveau', hint: 'les plus bas sont cachés de la carte', off: 'tous les persos', unit: 'niveau' },
-      { key: 'perCard', label: 'Persos par joueur, au plus', hint: 'puis « +N autre(s) »', unit: 'persos' },
+      { key: 'minLevel', label: tk('Persos montrés à partir du niveau'), hint: tk('les plus bas sont cachés de la carte'), off: tk('tous les persos'), unit: tk('niveau') },
+      { key: 'perCard', label: tk('Persos par joueur, au plus'), hint: tk('puis « +N autre(s) »'), unit: tk('persos') },
       {
         key: 'order',
-        label: 'Ordre des joueurs',
+        label: tk('Ordre des joueurs'),
         hint: '',
         choices: [
-          { value: 'joined', label: 'Ordre d’inscription' },
-          { value: 'name', label: 'Alphabétique' },
-          { value: 'level', label: 'Plus haut niveau d’abord' },
+          { value: 'joined', label: tk('Ordre d’inscription') },
+          { value: 'name', label: tk('Alphabétique') },
+          { value: 'level', label: tk('Plus haut niveau d’abord') },
         ],
       },
     ],
   },
   versions: {
-    title: '🛡️ Versions minimales',
-    intro:
-      'Garde-fou : un envoi d’un addon ou d’un compagnon plus ancien (ou sans version connue, compagnon avant 0.7.5) ' +
-      'n’est pas rangé. Le compagnon le garde et le renvoie : il passe dès que le joueur est à jour. Les bloqués ' +
-      'apparaissent dans 📦 Versions.',
+    title: tk('🛡️ Versions minimales'),
+    intro: tk(
+      'Garde-fou : un envoi d’un addon ou d’un compagnon plus ancien (ou sans version connue, compagnon avant 0.7.5) n’est pas rangé. Le compagnon le garde et le renvoie : il passe dès que le joueur est à jour. Les bloqués apparaissent dans 📦 Versions.',
+    ),
     fields: [
-      { key: 'minAddon', label: 'Addon au moins', hint: 'ex. 0.6.6', off: 'aucun minimum', version: true },
-      { key: 'minCompanion', label: 'Compagnon au moins', hint: 'ex. 0.7.5', off: 'aucun minimum', version: true },
+      { key: 'minAddon', label: tk('Addon au moins'), hint: tk('ex. 0.6.6'), off: tk('aucun minimum'), version: true },
+      { key: 'minCompanion', label: tk('Compagnon au moins'), hint: tk('ex. 0.7.5'), off: tk('aucun minimum'), version: true },
     ],
   },
   spy: {
-    title: '⏱️ Messages automatiques des espions',
-    intro: 'Communs aux trois espions (bot principal, Espion bot, tourne-disque), pendant une session vocale.',
+    title: tk('⏱️ Messages automatiques des espions'),
+    intro: tk('Communs aux trois espions (bot principal, Espion bot, tourne-disque), pendant une session vocale.'),
     fields: [
-      { key: 'statusMin', label: 'Statut automatique toutes les', hint: 'dans le salon des rapports', off: 'pas de statut automatique' },
-      { key: 'reminderMin', label: 'Rappel au hasard après', hint: 'sans message dans le chat du salon vocal', off: 'pas de rappel' },
+      { key: 'statusMin', label: tk('Statut automatique toutes les'), hint: tk('dans le salon des rapports'), off: tk('pas de statut automatique') },
+      { key: 'reminderMin', label: tk('Rappel au hasard après'), hint: tk('sans message dans le chat du salon vocal'), off: tk('pas de rappel') },
     ],
   },
   activity: {
-    title: '📅 Activités',
-    intro: 'Les cartes d’activité et le rappel aux remplaçants.',
+    title: tk('📅 Activités'),
+    intro: tk('Les cartes d’activité et le rappel aux remplaçants.'),
     fields: [
-      { key: 'remindBeforeMin', label: 'Rappel aux remplaçants', hint: 'avant le rendez-vous, s’il reste des places', off: 'pas de rappel' },
-      { key: 'expireAfterMin', label: 'La carte disparaît', hint: 'après l’heure du rendez-vous' },
+      { key: 'remindBeforeMin', label: tk('Rappel aux remplaçants'), hint: tk('avant le rendez-vous, s’il reste des places'), off: tk('pas de rappel') },
+      { key: 'expireAfterMin', label: tk('La carte disparaît'), hint: tk('après l’heure du rendez-vous') },
     ],
   },
 };
@@ -71,7 +72,7 @@ const BLOCKS: Record<Section, { title: string; intro: string; fields: Field[] }>
 // Values in minutes; 0 turns off what can be turned off.
 @Component({
   selector: 'app-admin-settings-block',
-  imports: [FormsModule],
+  imports: [FormsModule, TPipe],
   styles: `
     .set-row {
       display: grid;
@@ -93,42 +94,42 @@ const BLOCKS: Record<Section, { title: string; intro: string; fields: Field[] }>
   `,
   template: `
     <section class="tooltip admin-card">
-      <h2>{{ block().title }}</h2>
-      <p class="muted small">{{ block().intro }}</p>
+      <h2>{{ block().title | t }}</h2>
+      <p class="muted small">{{ block().intro | t }}</p>
       @if (data(); as d) {
         @for (f of block().fields; track f.key) {
           <div class="set-row">
             <span>
-              {{ f.label }}
-              <span class="muted small">{{ f.hint }}</span><br />
+              {{ f.label | t }}
+              <span class="muted small">{{ f.hint | t }}</span><br />
               <span class="muted small">
                 @if (f.version) {
-                  {{ values[f.key] ? 'refusé en dessous de ' + values[f.key] : f.off }}
+                  {{ values[f.key] ? ('refusé en dessous de {version}' | t: { version: values[f.key] }) : (f.off ? (f.off | t) : '') }}
                 } @else if (f.choices) {
-                  par défaut : {{ choiceLabel(f, '' + defaultOf(d, f.key)) }}
+                  {{ 'par défaut : {value}' | t: { value: choiceLabel(f, '' + defaultOf(d, f.key)) } }}
                 } @else if (f.unit) {
-                  {{ f.off && !+values[f.key] ? f.off + ' · ' : '' }}par défaut {{ defaultOf(d, f.key) || 'aucun' }} · {{ range(d, f.key, f.unit) }}
+                  {{ f.off && !+values[f.key] ? (f.off | t) + ' · ' : '' }}{{ 'par défaut {value}' | t: { value: defaultOf(d, f.key) || ('aucun' | t) } }} · {{ range(d, f.key, f.unit) }}
                 } @else {
                   @if (f.off && values[f.key] === 0) {
-                    {{ f.off }} ·
+                    {{ f.off | t }} ·
                   } @else {
                     {{ human(+values[f.key]) }} ·
                   }
-                  par défaut {{ human(+defaultOf(d, f.key)) }} · {{ range(d, f.key) }}
+                  {{ 'par défaut {value}' | t: { value: human(+defaultOf(d, f.key)) } }} · {{ range(d, f.key) }}
                 }
               </span>
             </span>
             <span class="set-value">
               @if (f.version) {
-                <input [(ngModel)]="values[f.key]" maxlength="12" placeholder="aucun" />
+                <input [(ngModel)]="values[f.key]" maxlength="12" [placeholder]="'aucun' | t" />
               } @else if (f.choices) {
                 <select [(ngModel)]="values[f.key]">
                   @for (c of f.choices; track c.value) {
-                    <option [ngValue]="c.value">{{ c.label }}</option>
+                    <option [ngValue]="c.value">{{ c.label | t }}</option>
                   }
                 </select>
               } @else if (f.unit) {
-                <input type="number" [(ngModel)]="values[f.key]" [min]="0" step="1" /> {{ f.unit }}
+                <input type="number" [(ngModel)]="values[f.key]" [min]="0" step="1" /> {{ f.unit | t }}
               } @else {
                 <input type="number" [(ngModel)]="values[f.key]" [min]="0" [step]="5" /> min
               }
@@ -136,16 +137,16 @@ const BLOCKS: Record<Section, { title: string; intro: string; fields: Field[] }>
           </div>
         }
         <div class="admin-actions">
-          <button type="button" class="btn gold" [disabled]="busy() || !changed()" (click)="save()">Enregistrer</button>
-          <button type="button" class="btn ghost" [disabled]="busy()" (click)="reset(d)">Valeurs par défaut</button>
+          <button type="button" class="btn gold" [disabled]="busy() || !changed()" (click)="save()">{{ 'Enregistrer' | t }}</button>
+          <button type="button" class="btn ghost" [disabled]="busy()" (click)="reset(d)">{{ 'Valeurs par défaut' | t }}</button>
         </div>
         @if (section() === 'spy') {
-          <p class="muted small">L’Espion bot et le tourne-disque prennent le changement en moins d’une minute.</p>
+          <p class="muted small">{{ 'L’Espion bot et le tourne-disque prennent le changement en moins d’une minute.' | t }}</p>
         }
       } @else if (error(); as e) {
         <p class="refused">❌ {{ e }}</p>
       } @else {
-        <p class="muted small">Chargement…</p>
+        <p class="muted small">{{ 'Chargement…' | t }}</p>
       }
     </section>
   `,
@@ -196,7 +197,7 @@ export class AdminSettingsBlockComponent {
     if (limit === 'version' || typeof limit[0] === 'string') return '';
     const [min, max, off] = limit as [number, number, boolean];
     const show = (n: number) => (unit ? String(n) : this.human(n));
-    return `${show(min)} à ${show(max)}${off ? ', 0 pour tous' : ''}`;
+    return off ? t('{min} à {max}, 0 pour tous', { min: show(min), max: show(max) }) : t('{min} à {max}', { min: show(min), max: show(max) });
   }
 
   choiceLabel(f: Field, value: string) {
@@ -223,7 +224,7 @@ export class AdminSettingsBlockComponent {
         Object.entries(this.values).map(([k, v]) => [k, versionKeys.has(k) ? String(v ?? '').trim() : Math.round(Number(v))]),
       );
       this.apply(await this.api.adminSaveSettings(this.section(), values));
-      this.toast.ok('✅ Réglages enregistrés.');
+      this.toast.ok(t('✅ Réglages enregistrés.'));
     } catch (err) {
       this.toast.error(`❌ ${errorText(err)}`);
     } finally {
@@ -236,7 +237,7 @@ export class AdminSettingsBlockComponent {
 // « Enregistrer » keeps it for everyone (bot settings.js, section site), leaving without saving puts it back.
 @Component({
   selector: 'app-admin-theme',
-  imports: [FormsModule],
+  imports: [FormsModule, TPipe],
   styles: `
     .themes {
       display: grid;
@@ -291,52 +292,55 @@ export class AdminSettingsBlockComponent {
   `,
   template: `
     <section class="tooltip admin-card">
-      <h2>🎨 Thème du site</h2>
+      <h2>🎨 {{ 'Thème du site' | t }}</h2>
       <p class="muted small">
-        Les couleurs du site pour tout le serveur : fond, cadres, rubans et onglets. Clique pour l’essayer sur tout le
-        site, puis enregistre. La page Métiers garde la couleur du métier choisi.
+        {{
+          'Les couleurs du site pour tout le serveur : fond, cadres, rubans et onglets. Clique pour l’essayer sur tout le site, puis enregistre. La page Métiers garde la couleur du métier choisi.'
+            | t
+        }}
       </p>
       <div class="themes">
-        @for (t of themes; track t.id) {
-          <button type="button" class="theme" [class.on]="picked() === t.id" (click)="pick(t.id)" [attr.aria-pressed]="picked() === t.id">
-            <span class="swatch" [style.background]="swatch(t)">
-              <span class="swatch-ribbon" [style.background]="t.ribbon"></span>
+        @for (th of themes; track th.id) {
+          <button type="button" class="theme" [class.on]="picked() === th.id" (click)="pick(th.id)" [attr.aria-pressed]="picked() === th.id">
+            <span class="swatch" [style.background]="swatch(th)">
+              <span class="swatch-ribbon" [style.background]="th.ribbon"></span>
             </span>
             <span>
-              {{ t.name }}
-              @if (t.id === saved()) {
-                <span class="muted small">· actuel</span>
+              {{ th.name | t }}
+              @if (th.id === saved()) {
+                <span class="muted small">· {{ 'actuel' | t }}</span>
               }
             </span>
           </button>
         }
       </div>
       <div class="admin-actions">
-        <button type="button" class="btn gold" [disabled]="busy() || picked() === saved()" (click)="save()">Enregistrer</button>
-        <button type="button" class="btn ghost" [disabled]="busy() || picked() === saved()" (click)="pick(saved())">Annuler</button>
+        <button type="button" class="btn gold" [disabled]="busy() || picked() === saved()" (click)="save()">{{ 'Enregistrer' | t }}</button>
+        <button type="button" class="btn ghost" [disabled]="busy() || picked() === saved()" (click)="pick(saved())">{{ 'Annuler' | t }}</button>
       </div>
 
-      <h2>⚒️ Page Métiers</h2>
+      <h2>⚒️ {{ 'Page Métiers' | t }}</h2>
       <p class="muted small">
-        Pour chaque métier : sa couleur (fond et cartes, rubans du thème du site) ou un des thèmes (fond, cartes,
-        rubans et onglets). Le fond reste lisse, les cartes gardent leurs paillettes. Pour voir le résultat, ouvre le
-        métier sur la page Métiers après avoir enregistré.
+        {{
+          'Pour chaque métier : sa couleur (fond et cartes, rubans du thème du site) ou un des thèmes (fond, cartes, rubans et onglets). Le fond reste lisse, les cartes gardent leurs paillettes. Pour voir le résultat, ouvre le métier sur la page Métiers après avoir enregistré.'
+            | t
+        }}
       </p>
       @for (p of professions; track p.key) {
         <div class="prof-row">
           <span class="dot" [style.background]="dot(p.key, profs[p.key])"></span>
-          <span>{{ p.name }}</span>
+          <span>{{ p.name | t }}</span>
           <select [ngModel]="profs[p.key]" (ngModelChange)="setProf(p.key, $event)">
-            <option [ngValue]="palette">Couleur du métier</option>
-            @for (t of themes; track t.id) {
-              <option [ngValue]="t.id">{{ t.name }}</option>
+            <option [ngValue]="palette">{{ 'Couleur du métier' | t }}</option>
+            @for (th of themes; track th.id) {
+              <option [ngValue]="th.id">{{ th.name | t }}</option>
             }
           </select>
         </div>
       }
       <div class="admin-actions">
-        <button type="button" class="btn gold" [disabled]="busy() || !profsChanged()" (click)="saveProfs()">Enregistrer</button>
-        <button type="button" class="btn ghost" [disabled]="busy() || !profsChanged()" (click)="resetProfs()">Annuler</button>
+        <button type="button" class="btn gold" [disabled]="busy() || !profsChanged()" (click)="saveProfs()">{{ 'Enregistrer' | t }}</button>
+        <button type="button" class="btn ghost" [disabled]="busy() || !profsChanged()" (click)="resetProfs()">{{ 'Annuler' | t }}</button>
       </div>
     </section>
   `,
@@ -367,8 +371,8 @@ export class AdminThemeComponent {
 
   // the profession's own colour, or the chosen theme's frame colours
   dot(key: string, choice: string) {
-    const t = SITE_THEMES.find((x) => x.id === choice);
-    return t ? this.swatch(t) : `var(--${key})`;
+    const th = SITE_THEMES.find((x) => x.id === choice);
+    return th ? this.swatch(th) : `var(--${key})`;
   }
 
   setProf(key: string, value: string) {
@@ -395,7 +399,7 @@ export class AdminThemeComponent {
       this.savedProfs.set(v);
       this.profs = { ...v };
       this.session.me.update((me) => (me ? { ...me, professionThemes: v } : me));
-      this.toast.ok('✅ Thèmes des métiers enregistrés.');
+      this.toast.ok(t('✅ Thèmes des métiers enregistrés.'));
     } catch (err) {
       this.toast.error(`❌ ${errorText(err)}`);
     } finally {
@@ -403,8 +407,8 @@ export class AdminThemeComponent {
     }
   }
 
-  swatch(t: SiteTheme) {
-    return `radial-gradient(ellipse at 40% 30%, ${t.bg[0]}, ${t.bg[1]} 55%, ${t.bg[2]} 100%)`;
+  swatch(th: SiteTheme) {
+    return `radial-gradient(ellipse at 40% 30%, ${th.bg[0]}, ${th.bg[1]} 55%, ${th.bg[2]} 100%)`;
   }
 
   pick(id: string) {
@@ -418,7 +422,57 @@ export class AdminThemeComponent {
       const all = await this.api.adminSaveSettings('site', { theme: this.picked() });
       this.saved.set(all.settings.site.theme);
       this.session.me.update((me) => (me ? { ...me, theme: all.settings.site.theme } : me));
-      this.toast.ok('✅ Thème enregistré pour tout le serveur.');
+      this.toast.ok(t('✅ Thème enregistré pour tout le serveur.'));
+    } catch (err) {
+      this.toast.error(`❌ ${errorText(err)}`);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}
+
+// 🌐 The bot's language on Discord (Guild Club only; Bagarre stays French): the same as /setup langue:.
+// Each player still picks the site's language with the FR / EN button.
+@Component({
+  selector: 'app-admin-lang',
+  imports: [TPipe],
+  template: `
+    <section class="tooltip admin-card">
+      <h2>🌐 {{ 'Langue du bot' | t }}</h2>
+      <p class="muted small">
+        {{ 'La langue des messages du bot sur Discord (salons, messages privés, commandes). Le site, lui, suit chaque joueur : bouton FR / EN en haut.' | t }}
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+        @for (l of langs; track l.value) {
+          <button type="button" class="btn" [class.gold]="saved() === l.value" [class.ghost]="saved() !== l.value" [disabled]="busy()" (click)="save(l.value)">
+            {{ l.label | t }}
+          </button>
+        }
+      </div>
+    </section>
+  `,
+})
+export class AdminLangComponent {
+  private api = inject(ApiService);
+  private toast = inject(ToastService);
+  readonly langs = [
+    { value: '' as const, label: tk('Automatique (langue du serveur Discord)') },
+    { value: 'fr' as const, label: 'Français' },
+    { value: 'en' as const, label: 'English' },
+  ];
+  readonly saved = signal<'' | 'fr' | 'en' | null>(null);
+  readonly busy = signal(false);
+
+  constructor() {
+    this.api.adminSettings().then((all) => this.saved.set(all.settings.lang?.bot ?? ''), () => {});
+  }
+
+  async save(value: '' | 'fr' | 'en') {
+    this.busy.set(true);
+    try {
+      const all = await this.api.adminSaveSettings('lang', { bot: value });
+      this.saved.set(all.settings.lang?.bot ?? '');
+      this.toast.ok(t('✅ Langue du bot enregistrée.'));
     } catch (err) {
       this.toast.error(`❌ ${errorText(err)}`);
     } finally {
@@ -431,9 +485,12 @@ export class AdminThemeComponent {
 // of 🕵️ Espionnage.
 @Component({
   selector: 'app-admin-settings',
-  imports: [AdminSettingsBlockComponent, AdminThemeComponent],
+  imports: [AdminSettingsBlockComponent, AdminThemeComponent, AdminLangComponent],
   template: `
     <div class="admin-grid">
+      @if (!edition.bagarre()) {
+        <app-admin-lang />
+      }
       <app-admin-theme />
       <app-admin-settings-block section="battletags" />
       <app-admin-settings-block section="versions" />
@@ -442,4 +499,6 @@ export class AdminThemeComponent {
     </div>
   `,
 })
-export class AdminSettingsComponent {}
+export class AdminSettingsComponent {
+  protected edition = inject(EditionService);
+}
