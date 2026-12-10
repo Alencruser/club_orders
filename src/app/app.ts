@@ -9,6 +9,7 @@ import { OrdersService, refreshOrders } from './core/orders.service';
 import { EditionService } from './core/edition.service';
 import { GuildPickerComponent } from './shared/guild-picker';
 import { PlatformPage } from './pages/platform';
+import { LandingPage } from './pages/landing';
 import { SessionService } from './core/session.service';
 import { applyTheme, savedTheme } from './core/themes';
 import { ToastService } from './core/toast.service';
@@ -27,7 +28,7 @@ const LOGIN_ERRORS: Record<string, string> = {
   selector: 'app-root',
   // Échap ferme le menu ☰, où que soit le focus
   host: { '(document:keydown.escape)': 'menuOpen.set(false)' },
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, FeedbackDialogComponent, GuildPickerComponent, PlatformPage, TPipe, LocalImgPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, FeedbackDialogComponent, GuildPickerComponent, PlatformPage, LandingPage, TPipe, LocalImgPipe],
   template: `
     <header class="topbar">
       <a routerLink="/" class="brand" [title]="edition.brand()">
@@ -216,27 +217,33 @@ const LOGIN_ERRORS: Record<string, string> = {
           <p class="center muted">{{ 'Chargement…' | t }}</p>
         }
         @case ('out') {
-          <div class="login tooltip">
-            <img src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg" alt="" />
-            <h1>{{ 'Le comptoir des artisans' | t }}</h1>
-            <p>
-              {{ (edition.bagarre() ? 'Commande tes objets aux artisans du club, suis tes commandes et prépare tes composants.' : 'Commande tes objets aux artisans de ta guilde, suis tes commandes et prépare tes composants.') | t }}
-            </p>
-            @if (loginError(); as error) {
-              <p class="refused">{{ error | t }}</p>
+          @if (!edition.bagarre()) {
+            @defer {
+              <app-landing [error]="loginError()" />
             }
-            <a class="btn discord" [href]="api.loginUrl()">{{ 'Se connecter avec Discord' | t }}</a>
-            @if (edition.bagarre()) {
-              <p class="muted small">
-                Réservé aux membres du serveur Discord du club. Le site ne lit que ton pseudo et ton
-                avatar.
+          } @else {
+            <div class="login tooltip">
+              <img src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg" alt="" />
+              <h1>{{ 'Le comptoir des artisans' | t }}</h1>
+              <p>
+                {{ (edition.bagarre() ? 'Commande tes objets aux artisans du club, suis tes commandes et prépare tes composants.' : 'Commande tes objets aux artisans de ta guilde, suis tes commandes et prépare tes composants.') | t }}
               </p>
-            } @else {
-              <p class="muted small">
-                {{ 'Réservé aux membres d’un serveur Discord qui utilise Guild Club. Le site lit ton pseudo, ton avatar et la liste de tes serveurs, seulement pour te proposer ceux qui l’utilisent.' | t }}
-              </p>
-            }
-          </div>
+              @if (loginError(); as error) {
+                <p class="refused">{{ error | t }}</p>
+              }
+              <a class="btn discord" [href]="api.loginUrl()">{{ 'Se connecter avec Discord' | t }}</a>
+              @if (edition.bagarre()) {
+                <p class="muted small">
+                  Réservé aux membres du serveur Discord du club. Le site ne lit que ton pseudo et ton
+                  avatar.
+                </p>
+              } @else {
+                <p class="muted small">
+                  {{ 'Réservé aux membres d’un serveur Discord qui utilise Guild Club. Le site lit ton pseudo, ton avatar et la liste de tes serveurs, seulement pour te proposer ceux qui l’utilisent.' | t }}
+                </p>
+              }
+            </div>
+          }
         }
         @case ('choose') {
           @if (session.platformView()) {

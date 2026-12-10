@@ -9,6 +9,7 @@ export interface EditionInfo {
   edition: Edition;
   brand: string;
   features: { voice: boolean; secretSanta: boolean }; // Bagarre-only extras
+  invite?: string | null; // Guild Club: « Add to Discord » link of the public home page (bot invite)
 }
 
 // Guessed from the address until the bot answers (no « Bagarre club » flash on guild-club.tusmo.dev)
@@ -25,6 +26,7 @@ export class EditionService {
   readonly brand = computed(() => this.info().brand);
   readonly bagarre = computed(() => this.info().edition === 'bagarre');
   readonly features = computed(() => this.info().features);
+  readonly invite = computed(() => this.info().invite ?? null);
 
   constructor() {
     this.http.get<EditionInfo>('/api/edition').subscribe({ next: (e) => this.info.set(e), error: () => {} });

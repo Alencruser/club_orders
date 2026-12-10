@@ -8,6 +8,7 @@ import { EN as fun } from './fun';
 import { EN as admin } from './admin';
 import { EN as adminScore } from './admin-score';
 import { EN as adminMisc } from './admin-misc';
+import { EN as landing } from './landing';
 
 export const EN: Record<string, string> = {
   ...shell,
@@ -18,4 +19,5 @@ export const EN: Record<string, string> = {
   ...admin,
   ...adminScore,
   ...adminMisc,
+  ...landing,
 };
