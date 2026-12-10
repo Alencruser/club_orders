@@ -7,8 +7,8 @@ import { ToastService } from '../core/toast.service';
 
 // 🎅 Secret Santa tab of /admin (pages/admin.ts): paste the Discord names of the participants, the bot draws one
 // loop (nobody draws themselves, no pair offering to each other). Each one sees only their own person, on the
-// home page (scratch card, in place of the guild challenge). This tab shows who takes part and who scratched,
-// never who offers to whom: an admin who takes part doesn't learn anything either.
+// home page (scratch card, in place of the guild challenge; scratched is remembered by each browser only). This tab
+// shows who takes part, never who offers to whom: an admin who takes part doesn't learn anything either.
 @Component({
   selector: 'app-admin-santa',
   imports: [DatePipe, FormsModule],
@@ -51,14 +51,13 @@ import { ToastService } from '../core/toast.service';
         <section class="tooltip">
           <h2>🎅 Tirage en cours</h2>
           <p class="muted small">
-            Tiré le {{ v.drawnAt | date: 'd MMMM à HH:mm' }} · {{ scratched(v) }} / {{ v.participants.length }} ticket(s)
-            gratté(s). Personne, ici non plus, ne voit qui offre à qui.
+            Tiré le {{ v.drawnAt | date: 'd MMMM à HH:mm' }} · {{ v.participants.length }} participants. Personne, ici
+            non plus, ne voit qui offre à qui.
           </p>
           <ul class="santa-list">
             @for (p of v.participants; track p.userId) {
               <li>
                 <b>{{ p.name }}</b>
-                <span class="small">{{ p.scratchedAt ? '✅ gratté le ' + (p.scratchedAt | date: 'd/MM à HH:mm') : '⏳ pas encore gratté' }}</span>
               </li>
             }
           </ul>
@@ -74,7 +73,7 @@ import { ToastService } from '../core/toast.service';
           Un pseudo Discord par ligne (nom d’utilisateur, nom affiché ou surnom sur le serveur). Le bot tire une seule
           boucle dans un ordre au hasard : personne ne se tire lui-même et personne ne s’offre mutuellement.
           @if (v.active) {
-            <b>Refaire le tirage remplace le précédent</b> : les tickets déjà grattés sont à regratter.
+            <b>Refaire le tirage remplace le précédent</b> : chacun a un nouveau ticket à gratter.
           }
         </p>
         <textarea [(ngModel)]="names" placeholder="AzsH.&#10;chefemreg&#10;Faresco"></textarea>
@@ -108,9 +107,6 @@ export class AdminSantaComponent {
   }
   count() {
     return this.list().length;
-  }
-  scratched(v: AdminSecretSanta) {
-    return v.participants.filter((p) => p.scratchedAt).length;
   }
 
   async draw() {

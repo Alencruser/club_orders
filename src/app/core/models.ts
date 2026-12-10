@@ -743,7 +743,7 @@ export interface HomeData {
   secretSanta?: HomeSecretSanta | null;
 }
 export interface HomeSecretSanta {
-  scratched: boolean;
+  drawnAt: number; // the draw: the browser remembers per draw that the ticket is scratched
   to: {
     userId: string;
     name: string;
@@ -751,11 +751,11 @@ export interface HomeSecretSanta {
     characters: { name: string; realm: string; class: string; level: number | null }[];
   };
 }
-// 🎅 Secret Santa tab of /admin: who takes part and who scratched, never who offers to whom
+// 🎅 Secret Santa tab of /admin: who takes part, never who offers to whom
 export interface AdminSecretSanta {
   active: boolean;
   drawnAt?: number;
-  participants: { userId: string; name: string; scratchedAt: number | null }[];
+  participants: { userId: string; name: string }[];
 }
 
 // Admin page (bot: admin-web.js, /api/admin/*, SITE_ADMINS only). Dates in ms.

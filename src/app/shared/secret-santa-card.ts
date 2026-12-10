@@ -1,6 +1,6 @@
-import { AfterViewInit, Component, ElementRef, inject, input, signal, viewChild } from '@angular/core';
-import { ApiService } from '../core/api.service';
+import { AfterViewInit, Component, ElementRef, OnInit, input, signal, viewChild } from '@angular/core';
 import { HomeSecretSanta } from '../core/models';
+import { readStore, writeStore } from '../core/storage';
 import { CLASS_NAMES, classColor } from './ui';
 
 const REVEAL_AT = 0.55; // share of the gold layer scratched off before the reveal
@@ -8,8 +8,8 @@ const CONFETTI = ['#ffd100', '#f8d77c', '#c0392b', '#ffffff', '#2e8b57', '#e67e2
 
 // 🎅 Secret Santa on the home page: the poster of the event with a gold scratch area in its middle. Scratching
 // (mouse or finger) uncovers who to offer a gift to; past REVEAL_AT, a burst of confetti and the ticket turns into
-// a card with that member's Discord avatar and name. Clicking it lists their characters. Once scratched, the bot
-// remembers it (/api/secret-santa/scratch): the card stays uncovered on every device.
+// a card with that member's Discord avatar and name. Clicking it lists their characters. Once scratched, only this
+// browser remembers it (localStorage, per draw: a new draw shows the ticket again); the bot keeps only the draw.
 @Component({
   selector: 'app-secret-santa-card',
   styles: `
@@ -218,7 +218,7 @@ const CONFETTI = ['#ffd100', '#f8d77c', '#c0392b', '#ffffff', '#2e8b57', '#e67e2
             <span class="ss-for">🎁 Tu offres un cadeau à</span>
             <span class="ss-name">{{ data().to.name }}</span>
           </div>
-          @if (!data().scratched) {
+          @if (!scratched) {
             <canvas
               #layer
               [class.gone]="revealed()"
@@ -288,8 +288,7 @@ const CONFETTI = ['#ffd100', '#f8d77c', '#c0392b', '#ffffff', '#2e8b57', '#e67e2
     }
   `,
 })
-export class SecretSantaCardComponent implements AfterViewInit {
-  private api = inject(ApiService);
+export class SecretSantaCardComponent implements OnInit, AfterViewInit {
   readonly data = input.required<HomeSecretSanta>();
   private readonly layer = viewChild<ElementRef<HTMLCanvasElement>>('layer');
 
@@ -318,8 +317,17 @@ export class SecretSantaCardComponent implements AfterViewInit {
   private last: { x: number; y: number } | null = null;
   private moves = 0;
 
+  private get storeKey() {
+    return `secretSanta.scratched.${this.data().drawnAt}`;
+  }
+  scratched = false;
+
+  ngOnInit() {
+    this.scratched = readStore<boolean>(this.storeKey, false);
+  }
+
   ngAfterViewInit() {
-    if (this.data().scratched) {
+    if (this.scratched) {
       this.flipped.set(true);
       return;
     }
@@ -425,7 +433,7 @@ export class SecretSantaCardComponent implements AfterViewInit {
     this.revealed.set(true);
     this.drawing = false;
     this.bursting.set(true);
-    this.api.secretSantaScratch().catch(() => {}); // kept by the bot; shown uncovered anyway
+    writeStore(this.storeKey, true);
     setTimeout(() => this.flipped.set(true), 1500);
     setTimeout(() => this.bursting.set(false), 1700);
   }

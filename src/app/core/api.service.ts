@@ -389,9 +389,6 @@ export class ApiService {
     return this.get<HomeData>('/api/home');
   }
   // 🎅 Secret Santa
-  secretSantaScratch() {
-    return this.post<{ ok: boolean }>('/api/secret-santa/scratch', {});
-  }
   adminSecretSanta() {
     return this.get<AdminSecretSanta>('/api/admin/secret-santa');
   }
