@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, output, signal } from '@angular/core';
 import { ApiService, errorText } from '../core/api.service';
 import { PlatformGuild } from '../core/models';
 
@@ -34,6 +34,10 @@ import { PlatformGuild } from '../core/models';
         min-width: 0;
       }
     }
+    .platform-title {
+      margin: 0 0 0.3rem;
+      color: var(--gold);
+    }
     .status-pending {
       color: #ffb347;
     }
@@ -45,7 +49,7 @@ import { PlatformGuild } from '../core/models';
     }
   `,
   template: `
-    <h2>🛰️ Plateforme</h2>
+    <h3 class="platform-title">🛰️ Plateforme</h3>
     <p class="muted small">Les serveurs qui ont ajouté Guild Club. Activer lance tout pour le serveur et prévient son propriétaire.</p>
     @if (error(); as e) {
       <p class="refused">{{ e }}</p>
@@ -87,6 +91,8 @@ export class PlatformPanelComponent {
   readonly guilds = signal<PlatformGuild[] | null>(null);
   readonly busy = signal<string | null>(null);
   readonly error = signal<string | null>(null);
+  // a server was activated or suspended: the picker above re-reads the servers it may open
+  readonly changed = output<void>();
   readonly LABELS: Record<string, string> = { pending: '⏳ en attente', active: '✅ actif', suspended: '⛔ suspendu' };
 
   constructor() {
@@ -107,6 +113,7 @@ export class PlatformPanelComponent {
     try {
       await this.api.platformSetStatus(g.id, status);
       this.load();
+      this.changed.emit();
     } catch (err) {
       this.error.set(errorText(err));
     } finally {

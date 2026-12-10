@@ -11,6 +11,13 @@ import { PlatformPanelComponent } from './platform-panel';
   selector: 'app-guild-picker',
   imports: [PlatformPanelComponent],
   styles: `
+    .picker-actions {
+      margin-top: 0.8rem;
+    }
+    .platform-card {
+      margin-top: 1rem;
+      max-width: 640px;
+    }
     .guilds {
       display: flex;
       flex-direction: column;
@@ -72,15 +79,19 @@ import { PlatformPanelComponent } from './platform-panel';
       } @else {
         <p class="muted">Chargement…</p>
       }
-      @if (current()) {
-        <button type="button" class="btn ghost" (click)="session.status.set('in')">Annuler</button>
-      } @else {
-        <button type="button" class="btn ghost" (click)="session.logout()">Se déconnecter</button>
-      }
-      @if (platform()) {
-        <app-platform-panel />
-      }
+      <div class="picker-actions">
+        @if (current()) {
+          <button type="button" class="btn ghost" (click)="session.status.set('in')">Annuler</button>
+        } @else {
+          <button type="button" class="btn ghost" (click)="session.logout()">Se déconnecter</button>
+        }
+      </div>
     </div>
+    @if (platform()) {
+      <div class="login tooltip platform-card">
+        <app-platform-panel (changed)="reload()" />
+      </div>
+    }
   `,
 })
 export class GuildPickerComponent {
@@ -93,6 +104,11 @@ export class GuildPickerComponent {
   readonly error = signal<string | null>(null);
 
   constructor() {
+    this.reload();
+  }
+
+  // servers this account may open now (also after an activation on the 🛰️ Plateforme panel below)
+  reload() {
     this.api
       .myGuilds()
       .then((r) => {
