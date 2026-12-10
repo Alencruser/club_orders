@@ -5,6 +5,7 @@ import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from
 import { TitleStrategy, provideRouter } from '@angular/router';
 
 import { BrandTitleStrategy } from './core/edition.service';
+import { currentLang } from './core/i18n';
 
 import { routes } from './app.routes';
 
@@ -15,7 +16,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(withFetch()),
-    { provide: LOCALE_ID, useValue: 'fr' },
+    { provide: LOCALE_ID, useFactory: currentLang }, // dates and numbers of the Angular pipes (core/i18n.ts)
     { provide: TitleStrategy, useExisting: BrandTitleStrategy }, // « page · Bagarre club » or « · Guild Club »
   ],
 };

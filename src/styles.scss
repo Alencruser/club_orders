@@ -3858,3 +3858,15 @@ body::before {
   content-visibility: auto;
   contain-intrinsic-size: auto 240px;
 }
+
+// FR / EN button next to the brand (Guild Club only, core/i18n.ts): the language it switches to
+.icon-btn.lang-btn {
+  width: auto;
+  min-width: 38px;
+  padding: 0 0.45rem;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--gold);
+}

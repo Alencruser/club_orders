@@ -12,7 +12,9 @@ import { PlatformPage } from './pages/platform';
 import { SessionService } from './core/session.service';
 import { applyTheme, savedTheme } from './core/themes';
 import { ToastService } from './core/toast.service';
+import { LocalImgPipe, TPipe, canChooseLang, currentLang, setLang, t } from './core/i18n';
 
+// French keys (core/i18n.ts), translated when shown
 const LOGIN_ERRORS: Record<string, string> = {
   'not-member': 'Ce compte Discord n’est pas membre du serveur du club.',
   cancelled: 'Connexion annulée.',
@@ -25,7 +27,7 @@ const LOGIN_ERRORS: Record<string, string> = {
   selector: 'app-root',
   // Échap ferme le menu ☰, où que soit le focus
   host: { '(document:keydown.escape)': 'menuOpen.set(false)' },
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, FeedbackDialogComponent, GuildPickerComponent, PlatformPage],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, FeedbackDialogComponent, GuildPickerComponent, PlatformPage, TPipe, LocalImgPipe],
   template: `
     <header class="topbar">
       <a routerLink="/" class="brand" [title]="edition.brand()">
@@ -36,14 +38,25 @@ const LOGIN_ERRORS: Record<string, string> = {
           <span class="brand-name">{{ edition.brand() }}</span>
         }
       </a>
+      @if (canChooseLang) {
+        <button
+          type="button"
+          class="icon-btn lang-btn"
+          [title]="otherLang === 'en' ? 'Show the site in English' : 'Afficher le site en français'"
+          [attr.aria-label]="otherLang === 'en' ? 'English' : 'Français'"
+          (click)="switchLang()"
+        >
+          {{ otherLang === 'en' ? 'EN' : 'FR' }}
+        </button>
+      }
       @if (session.status() === 'in') {
         <button
           type="button"
           class="burger"
           [attr.aria-expanded]="menuOpen()"
           aria-controls="site-menu"
-          title="Menu : artisanat, guilde, perso & fun"
-          aria-label="Menu"
+          [title]="'Menu : artisanat, guilde, perso & fun' | t"
+          [attr.aria-label]="'Menu' | t"
           (click)="menuOpen.set(!menuOpen())"
         >
           <span></span><span></span><span></span>
@@ -52,8 +65,8 @@ const LOGIN_ERRORS: Record<string, string> = {
           }
         </button>
         <nav class="nav nav-images">
-          <a routerLink="/panier" routerLinkActive="active" title="Panier">
-            <img src="/nav/panier.webp" alt="Panier" />
+          <a routerLink="/panier" routerLinkActive="active" [title]="'Panier' | t">
+            <img [src]="'/nav/panier.webp' | localImg" [alt]="'Panier' | t" />
             @if (cart.count()) {
               <span class="badge">{{ cart.count() }}</span>
             }
@@ -63,8 +76,8 @@ const LOGIN_ERRORS: Record<string, string> = {
           <button
             type="button"
             class="icon-btn"
-            title="Une idée ou un problème ? Envoie une suggestion ou signale un bug à l’équipe du site"
-            aria-label="Suggestion ou bug"
+            [title]="'Une idée ou un problème ? Envoie une suggestion ou signale un bug à l’équipe du site' | t"
+            [attr.aria-label]="'Suggestion ou bug' | t"
             (click)="feedbackOpen.set(true)"
           >
             💡
@@ -74,8 +87,8 @@ const LOGIN_ERRORS: Record<string, string> = {
               routerLink="/plateforme"
               routerLinkActive="active"
               class="icon-btn feedback-link"
-              title="Plateforme Guild Club : les serveurs qui ont ajouté le bot, leur activation"
-              aria-label="Plateforme Guild Club"
+              [title]="'Plateforme Guild Club : les serveurs qui ont ajouté le bot, leur activation' | t"
+              [attr.aria-label]="'Plateforme Guild Club' | t"
             >
               🛰️
             </a>
@@ -85,8 +98,8 @@ const LOGIN_ERRORS: Record<string, string> = {
               routerLink="/admin"
               routerLinkActive="active"
               class="icon-btn feedback-link"
-              title="Tableau de bord du bot (visible seulement par vous deux)"
-              aria-label="Tableau de bord du bot"
+              [title]="(edition.bagarre() ? 'Tableau de bord du bot (visible seulement par vous deux)' : 'Tableau de bord du bot (visible seulement par les admins du serveur)') | t"
+              [attr.aria-label]="'Tableau de bord du bot' | t"
             >
               ⚙️
             </a>
@@ -96,8 +109,8 @@ const LOGIN_ERRORS: Record<string, string> = {
               routerLink="/feedback"
               routerLinkActive="active"
               class="icon-btn feedback-link"
-              title="Suggestions et bugs reçus (visible seulement par vous deux)"
-              aria-label="Suggestions et bugs reçus"
+              [title]="'Suggestions et bugs reçus (visible seulement par vous deux)' | t"
+              [attr.aria-label]="'Suggestions et bugs reçus' | t"
             >
               📋
               @if (feedbackNew()) {
@@ -111,8 +124,8 @@ const LOGIN_ERRORS: Record<string, string> = {
           <button
             type="button"
             class="icon-btn logout"
-            title="Se déconnecter du site"
-            aria-label="Déconnexion"
+            [title]="'Se déconnecter du site' | t"
+            [attr.aria-label]="'Déconnexion' | t"
             (click)="session.logout()"
           >
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -134,27 +147,27 @@ const LOGIN_ERRORS: Record<string, string> = {
       <div class="drawer-backdrop" [class.open]="menuOpen()" (click)="menuOpen.set(false)"></div>
       <aside id="site-menu" class="drawer" [class.open]="menuOpen()" [attr.aria-hidden]="!menuOpen()" (keydown.escape)="menuOpen.set(false)">
         <div class="drawer-head">
-          <strong>Menu</strong>
-          <button type="button" class="icon-btn" aria-label="Fermer le menu" (click)="menuOpen.set(false)">✕</button>
+          <strong>{{ 'Menu' | t }}</strong>
+          <button type="button" class="icon-btn" [attr.aria-label]="'Fermer le menu' | t" (click)="menuOpen.set(false)">✕</button>
         </div>
         <section class="nav-section">
-          <h3>⚒️ Artisanat</h3>
+          <h3>⚒️ {{ 'Artisanat' | t }}</h3>
           <nav class="nav-drawer">
-            <a routerLink="/metiers" routerLinkActive="active" title="Métiers : les recettes et les artisans de la guilde"><img src="/nav/metiers.webp" alt="Mes métiers" /></a>
-            <a routerLink="/atelier" routerLinkActive="active" title="Mon atelier">
-              <img src="/nav/atelier.webp" alt="Mon atelier" />
+            <a routerLink="/metiers" routerLinkActive="active" [title]="'Métiers : les recettes et les artisans de la guilde' | t"><img [src]="'/nav/metiers.webp' | localImg" [alt]="'Mes métiers' | t" /></a>
+            <a routerLink="/atelier" routerLinkActive="active" [title]="'Mon atelier' | t">
+              <img [src]="'/nav/atelier.webp' | localImg" [alt]="'Mon atelier' | t" />
               @if (orders.receivedPending().length) {
                 <span class="badge">{{ orders.receivedPending().length }}</span>
               }
             </a>
-            <a routerLink="/panier" routerLinkActive="active" title="Panier">
-              <img src="/nav/panier.webp" alt="Panier" />
+            <a routerLink="/panier" routerLinkActive="active" [title]="'Panier' | t">
+              <img [src]="'/nav/panier.webp' | localImg" [alt]="'Panier' | t" />
               @if (cart.count()) {
                 <span class="badge">{{ cart.count() }}</span>
               }
             </a>
-            <a routerLink="/commandes" routerLinkActive="active" title="Mes commandes">
-              <img src="/nav/commandes.webp" alt="Mes commandes" />
+            <a routerLink="/commandes" routerLinkActive="active" [title]="'Mes commandes' | t">
+              <img [src]="'/nav/commandes.webp' | localImg" [alt]="'Mes commandes' | t" />
               @if (orders.placedPending().length) {
                 <span class="badge dim">{{ orders.placedPending().length }}</span>
               }
@@ -162,36 +175,36 @@ const LOGIN_ERRORS: Record<string, string> = {
           </nav>
         </section>
         <section class="nav-section">
-          <h3>🏰 Guilde</h3>
+          <h3>🏰 {{ 'Guilde' | t }}</h3>
           <nav class="nav-drawer">
-            <a routerLink="/banque" routerLinkActive="active" title="Banque de guilde"><img src="/nav/banque.webp" alt="Banque" /></a>
-            <a routerLink="/suivi" routerLinkActive="active" title="Suivi"><img src="/nav/suivi.webp" alt="Suivi" /></a>
-            <a routerLink="/armurerie" routerLinkActive="active" title="Armurerie"><img src="/nav/armurerie.webp" alt="Armurerie" /></a>
-            <a routerLink="/tableau-d-honneur" routerLinkActive="active" title="Tableau d’honneur : le score d’entraide de la guilde"><img src="/nav/tableau-d-honneur.webp" alt="Tableau d’honneur" /></a>
-            <a routerLink="/defis" routerLinkActive="active" title="Défis de guilde"><img src="/nav/defis.webp" alt="Défis" /></a>
+            <a routerLink="/banque" routerLinkActive="active" [title]="'Banque de guilde' | t"><img [src]="'/nav/banque.webp' | localImg" [alt]="'Banque' | t" /></a>
+            <a routerLink="/suivi" routerLinkActive="active" [title]="'Suivi' | t"><img [src]="'/nav/suivi.webp' | localImg" [alt]="'Suivi' | t" /></a>
+            <a routerLink="/armurerie" routerLinkActive="active" [title]="'Armurerie' | t"><img [src]="'/nav/armurerie.webp' | localImg" [alt]="'Armurerie' | t" /></a>
+            <a routerLink="/tableau-d-honneur" routerLinkActive="active" [title]="'Tableau d’honneur : le score d’entraide de la guilde' | t"><img [src]="'/nav/tableau-d-honneur.webp' | localImg" [alt]="'Tableau d’honneur' | t" /></a>
+            <a routerLink="/defis" routerLinkActive="active" [title]="'Défis de guilde' | t"><img [src]="'/nav/defis.webp' | localImg" [alt]="'Défis' | t" /></a>
           </nav>
         </section>
         <section class="nav-section">
-          <h3>🎉 Perso &amp; fun</h3>
+          <h3>🎉 {{ 'Perso & fun' | t }}</h3>
           <nav class="nav-drawer">
-            <a routerLink="/hauts-faits" routerLinkActive="active" title="Hauts faits"><img src="/nav/hauts-faits.webp" alt="Hauts faits" /></a>
-            <a routerLink="/importer" routerLinkActive="active" title="Importer mon addon, sans compagnon"><img src="/nav/importer.webp" alt="Importer mon addon" /></a>
+            <a routerLink="/hauts-faits" routerLinkActive="active" [title]="'Hauts faits' | t"><img [src]="'/nav/hauts-faits.webp' | localImg" [alt]="'Hauts faits' | t" /></a>
+            <a routerLink="/importer" routerLinkActive="active" [title]="'Importer mon addon, sans compagnon' | t"><img [src]="'/nav/importer.webp' | localImg" [alt]="'Importer mon addon' | t" /></a>
             @if (session.me()?.pairing) {
-              <a routerLink="/appareils" routerLinkActive="active" title="Mon compagnon : jumeler un PC, voir et couper mes appareils"><img src="/nav/compagnon.webp" alt="Mon compagnon" /></a>
+              <a routerLink="/appareils" routerLinkActive="active" [title]="'Mon compagnon : jumeler un PC, voir et couper mes appareils' | t"><img [src]="'/nav/compagnon.webp' | localImg" [alt]="'Mon compagnon' | t" /></a>
             }
           </nav>
         </section>
         @if (session.me()?.platform) {
           <section class="nav-section">
-            <h3>🛰️ Plateforme</h3>
-            <a routerLink="/plateforme" class="btn ghost" (click)="menuOpen.set(false)">Serveurs Guild Club</a>
+            <h3>🛰️ {{ 'Plateforme' | t }}</h3>
+            <a routerLink="/plateforme" class="btn ghost" (click)="menuOpen.set(false)">{{ 'Serveurs Guild Club' | t }}</a>
           </section>
         }
         @if ((session.me()?.guilds?.length ?? 0) > 1) {
           <section class="nav-section">
-            <h3>🔀 Serveur</h3>
-            <p class="muted small">Ouvert : {{ session.me()?.guild?.name }}</p>
-            <button type="button" class="btn ghost" (click)="menuOpen.set(false); session.status.set('choose')">Changer de serveur</button>
+            <h3>🔀 {{ 'Serveur' | t }}</h3>
+            <p class="muted small">{{ 'Ouvert : {name}' | t: { name: session.me()?.guild?.name } }}</p>
+            <button type="button" class="btn ghost" (click)="menuOpen.set(false); session.status.set('choose')">{{ 'Changer de serveur' | t }}</button>
           </section>
         }
       </aside>
@@ -200,20 +213,19 @@ const LOGIN_ERRORS: Record<string, string> = {
     <main [class]="'theme-' + theme()">
       @switch (session.status()) {
         @case ('loading') {
-          <p class="center muted">Chargement…</p>
+          <p class="center muted">{{ 'Chargement…' | t }}</p>
         }
         @case ('out') {
           <div class="login tooltip">
             <img src="https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg" alt="" />
-            <h1>Le comptoir des artisans</h1>
+            <h1>{{ 'Le comptoir des artisans' | t }}</h1>
             <p>
-              Commande tes objets aux artisans du club, suis tes commandes et prépare tes
-              composants.
+              {{ (edition.bagarre() ? 'Commande tes objets aux artisans du club, suis tes commandes et prépare tes composants.' : 'Commande tes objets aux artisans de ta guilde, suis tes commandes et prépare tes composants.') | t }}
             </p>
             @if (loginError(); as error) {
-              <p class="refused">{{ error }}</p>
+              <p class="refused">{{ error | t }}</p>
             }
-            <a class="btn discord" [href]="api.loginUrl()">Se connecter avec Discord</a>
+            <a class="btn discord" [href]="api.loginUrl()">{{ 'Se connecter avec Discord' | t }}</a>
             @if (edition.bagarre()) {
               <p class="muted small">
                 Réservé aux membres du serveur Discord du club. Le site ne lit que ton pseudo et ton
@@ -221,8 +233,7 @@ const LOGIN_ERRORS: Record<string, string> = {
               </p>
             } @else {
               <p class="muted small">
-                Réservé aux membres d’un serveur Discord qui utilise Guild Club. Le site lit ton pseudo,
-                ton avatar et la liste de tes serveurs, seulement pour te proposer ceux qui l’utilisent.
+                {{ 'Réservé aux membres d’un serveur Discord qui utilise Guild Club. Le site lit ton pseudo, ton avatar et la liste de tes serveurs, seulement pour te proposer ceux qui l’utilisent.' | t }}
               </p>
             }
           </div>
@@ -232,7 +243,7 @@ const LOGIN_ERRORS: Record<string, string> = {
             @defer {
               <app-platform-page />
             } @placeholder {
-              <p class="center muted">Chargement…</p>
+              <p class="center muted">{{ 'Chargement…' | t }}</p>
             }
           } @else {
             <app-guild-picker />
@@ -240,19 +251,19 @@ const LOGIN_ERRORS: Record<string, string> = {
         }
         @case ('error') {
           <div class="login tooltip">
-            <h1>Le bot ne répond pas</h1>
-            <p>Réessaie dans un moment.</p>
-            <button type="button" class="btn gold" (click)="session.load()">Réessayer</button>
+            <h1>{{ 'Le bot ne répond pas' | t }}</h1>
+            <p>{{ 'Réessaie dans un moment.' | t }}</p>
+            <button type="button" class="btn gold" (click)="session.load()">{{ 'Réessayer' | t }}</button>
           </div>
         }
         @default {
           @if (data.error(); as error) {
             <p class="refused center">
               {{ error }}
-              <button type="button" class="btn ghost" (click)="data.load()">Réessayer</button>
+              <button type="button" class="btn ghost" (click)="data.load()">{{ 'Réessayer' | t }}</button>
             </p>
           } @else if (!data.catalog()) {
-            <p class="center muted">Ouverture des métiers…</p>
+            <p class="center muted">{{ 'Ouverture des métiers…' | t }}</p>
           } @else {
             <router-outlet />
           }
@@ -269,7 +280,7 @@ const LOGIN_ERRORS: Record<string, string> = {
         @if (t.undo) {
           <div class="toast {{ t.kind }} toast-undoable">
             <span>{{ t.text }}</span>
-            <button type="button" class="btn ghost" (click)="toast.dismiss(t.id); t.undo()">↩ Annuler</button>
+            <button type="button" class="btn ghost" (click)="toast.dismiss(t.id); t.undo()">{{ '↩ Annuler' | t }}</button>
           </div>
         } @else if (t.kind !== 'warn') {
           <button type="button" class="toast {{ t.kind }}" (click)="toast.dismiss(t.id)">
@@ -282,8 +293,8 @@ const LOGIN_ERRORS: Record<string, string> = {
     @for (t of toast.toasts(); track t.id) {
       @if (t.kind === 'warn') {
         <div class="nono-stage" aria-live="assertive">
-          <button type="button" class="toast-nono" (click)="toast.dismiss(t.id)" title="Fermer">
-            <img src="/nono-colere.webp" alt="Nono en colère" width="190" height="182" />
+          <button type="button" class="toast-nono" (click)="toast.dismiss(t.id)" [title]="'Fermer' | t">
+            <img src="/nono-colere.webp" [alt]="'Nono en colère' | t" width="190" height="182" />
             <span class="bubble">{{ t.text }}</span>
           </button>
         </div>
@@ -300,6 +311,12 @@ export class App {
   protected api = inject(ApiService);
   protected edition = inject(EditionService); // brand in the top bar (Bagarre logo or Guild Club name)
   readonly feedbackOpen = signal(false);
+  // FR / EN button (Guild Club only; Bagarre club stays in French): saves the choice and reloads
+  protected readonly canChooseLang = canChooseLang();
+  protected readonly otherLang = currentLang() === 'fr' ? 'en' : 'fr';
+  protected switchLang() {
+    setLang(this.otherLang);
+  }
   // ☰ menu (drawer on the left), closed on every page change
   readonly menuOpen = signal(false);
   // FEEDBACK_ADMINS only: count of the suggestions and bugs still « À voir »
@@ -367,19 +384,19 @@ export class App {
     if (!v || v.status === 'ok') return;
     if (v.status === 'unknown') {
       this.toast.warn(
-        'Grrr ! Je ne vois pas tes versions : ton compagnon est trop vieux (ou éteint). Mets-le à jour : menu du compagnon (icône près de l’horloge) > Check for updates !',
+        t('Grrr ! Je ne vois pas tes versions : ton compagnon est trop vieux (ou éteint). Mets-le à jour : menu du compagnon (icône près de l’horloge) > Check for updates !'),
       );
       return;
     }
     const parts = [
       v.addonBehind
-        ? `l’addon (v${v.addon ?? '?'} → v${v.latest.addon}) : mets-le à jour dans l’app CurseForge`
+        ? t('l’addon (v{have} → v{latest}) : mets-le à jour dans l’app CurseForge', { have: v.addon ?? '?', latest: v.latest.addon })
         : null,
       v.companionBehind
-        ? `le compagnon (${v.companion ?? '?'} → ${v.latest.companion}) : menu du compagnon > Check for updates`
+        ? t('le compagnon ({have} → {latest}) : menu du compagnon > Check for updates', { have: v.companion ?? '?', latest: v.latest.companion })
         : null,
     ].filter(Boolean);
-    if (parts.length) this.toast.warn(`Grrr ! T’es pas à jour : ${parts.join(' ; ')} !`);
+    if (parts.length) this.toast.warn(t('Grrr ! T’es pas à jour : {parts} !', { parts: parts.join(' ; ') }));
   }
 
   private async countFeedback() {

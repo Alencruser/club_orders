@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
+import { t } from './i18n';
 
 export type Edition = 'bagarre' | 'public';
 export interface EditionInfo {
@@ -46,6 +47,7 @@ export class BrandTitleStrategy extends TitleStrategy {
   }
 
   override updateTitle(snapshot: RouterStateSnapshot) {
-    this.page.set(this.buildTitle(snapshot) ?? '');
+    const title = this.buildTitle(snapshot);
+    this.page.set(title ? t(title) : ''); // route titles are French keys (app.routes.ts)
   }
 }
