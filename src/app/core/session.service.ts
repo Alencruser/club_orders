@@ -14,6 +14,8 @@ export class SessionService {
 
   // choose: logged in, server not chosen yet (Guild Club, several servers: shared/guild-picker.ts)
   readonly status = signal<'loading' | 'in' | 'out' | 'choose' | 'error'>('loading');
+  // Guild Club platform admin without an open server: the 🛰️ Plateforme page in place of the picker
+  readonly platformView = signal(false);
   readonly me = signal<Me | null>(null);
   private readonly chosen = signal<string | null>(readStore('co.buyer', null));
   // Name typed when the bot knows none of this member's characters

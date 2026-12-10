@@ -35,5 +35,7 @@ export const routes: Routes = [
   { path: 'appareils', loadComponent: () => import('./pages/devices').then((m) => m.DevicesPage), title: 'Mon compagnon' },
   { path: 'importer', loadComponent: () => import('./pages/import').then((m) => m.ImportPage), title: 'Importer mon addon' },
   { path: 'feedback', loadComponent: () => import('./pages/feedback').then((m) => m.FeedbackPage), title: 'Retours' },
+  // Guild Club, PLATFORM_ADMINS only (the bot answers 404 to anyone else)
+  { path: 'plateforme', loadComponent: () => import('./pages/platform').then((m) => m.PlatformPage), title: 'Plateforme' },
   { path: '**', redirectTo: '' },
 ];

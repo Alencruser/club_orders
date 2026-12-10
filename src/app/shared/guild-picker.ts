@@ -1,22 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { ApiService, errorText } from '../core/api.service';
 import { GuildChoice } from '../core/models';
 import { SessionService } from '../core/session.service';
-import { PlatformPanelComponent } from './platform-panel';
 
 // Guild Club: the player is in several servers that use the bot. Shown after the Discord login (no server
 // chosen yet) and from the ☰ menu (« Changer de serveur »). The page reloads after the choice: every list
 // on the site belongs to one server.
 @Component({
   selector: 'app-guild-picker',
-  imports: [PlatformPanelComponent],
   styles: `
     .picker-actions {
       margin-top: 0.8rem;
-    }
-    .platform-card {
-      margin-top: 1rem;
-      max-width: 640px;
     }
     .guilds {
       display: flex;
@@ -80,6 +75,9 @@ import { PlatformPanelComponent } from './platform-panel';
         <p class="muted">Chargement…</p>
       }
       <div class="picker-actions">
+        @if (platform()) {
+          <button type="button" class="btn gold" (click)="openPlatform()">🛰️ Plateforme</button>
+        }
         @if (current()) {
           <button type="button" class="btn ghost" (click)="session.status.set('in')">Annuler</button>
         } @else {
@@ -87,16 +85,13 @@ import { PlatformPanelComponent } from './platform-panel';
         }
       </div>
     </div>
-    @if (platform()) {
-      <div class="login tooltip platform-card">
-        <app-platform-panel (changed)="reload()" />
-      </div>
-    }
+
   `,
 })
 export class GuildPickerComponent {
   private api = inject(ApiService);
   protected session = inject(SessionService);
+  private router = inject(Router);
   readonly guilds = signal<GuildChoice[] | null>(null);
   readonly current = signal<string | null>(null);
   readonly platform = signal(false);
@@ -117,6 +112,14 @@ export class GuildPickerComponent {
         this.platform.set(Boolean(r.platform));
       })
       .catch((err) => this.error.set(errorText(err)));
+  }
+
+  // no server open: the page replaces the picker; a server open: the normal /plateforme page
+  openPlatform() {
+    if (this.current()) {
+      this.session.status.set('in');
+      this.router.navigateByUrl('/plateforme');
+    } else this.session.platformView.set(true);
   }
 
   async choose(g: GuildChoice) {

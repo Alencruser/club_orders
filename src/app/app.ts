@@ -8,6 +8,7 @@ import { DataService } from './core/data.service';
 import { OrdersService, refreshOrders } from './core/orders.service';
 import { EditionService } from './core/edition.service';
 import { GuildPickerComponent } from './shared/guild-picker';
+import { PlatformPage } from './pages/platform';
 import { SessionService } from './core/session.service';
 import { applyTheme, savedTheme } from './core/themes';
 import { ToastService } from './core/toast.service';
@@ -24,7 +25,7 @@ const LOGIN_ERRORS: Record<string, string> = {
   selector: 'app-root',
   // Échap ferme le menu ☰, où que soit le focus
   host: { '(document:keydown.escape)': 'menuOpen.set(false)' },
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, FeedbackDialogComponent, GuildPickerComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, FeedbackDialogComponent, GuildPickerComponent, PlatformPage],
   template: `
     <header class="topbar">
       <a routerLink="/" class="brand" [title]="edition.brand()">
@@ -67,6 +68,17 @@ const LOGIN_ERRORS: Record<string, string> = {
           >
             💡
           </button>
+          @if (session.me()?.platform) {
+            <a
+              routerLink="/plateforme"
+              routerLinkActive="active"
+              class="icon-btn feedback-link"
+              title="Plateforme Guild Club : les serveurs qui ont ajouté le bot, leur activation"
+              aria-label="Plateforme Guild Club"
+            >
+              🛰️
+            </a>
+          }
           @if (session.me()?.siteAdmin) {
             <a
               routerLink="/admin"
@@ -171,7 +183,7 @@ const LOGIN_ERRORS: Record<string, string> = {
         @if (session.me()?.platform) {
           <section class="nav-section">
             <h3>🛰️ Plateforme</h3>
-            <button type="button" class="btn ghost" (click)="menuOpen.set(false); session.status.set('choose')">Serveurs Guild Club</button>
+            <a routerLink="/plateforme" class="btn ghost" (click)="menuOpen.set(false)">Serveurs Guild Club</a>
           </section>
         }
         @if ((session.me()?.guilds?.length ?? 0) > 1) {
@@ -215,7 +227,15 @@ const LOGIN_ERRORS: Record<string, string> = {
           </div>
         }
         @case ('choose') {
-          <app-guild-picker />
+          @if (session.platformView()) {
+            @defer {
+              <app-platform-page />
+            } @placeholder {
+              <p class="center muted">Chargement…</p>
+            }
+          } @else {
+            <app-guild-picker />
+          }
         }
         @case ('error') {
           <div class="login tooltip">

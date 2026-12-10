@@ -30,6 +30,7 @@ export interface PlatformGuild {
   icon: string | null;
   members: number | null;
   present: boolean; // the bot is still on the server
+  owner: { id: string; name: string | null } | null; // server owner (support, payment)
 }
 
 // A Discord server the player may open (bot: web.js, /api/me/guilds)
