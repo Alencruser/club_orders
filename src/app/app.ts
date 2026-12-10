@@ -32,6 +32,7 @@ const LOGIN_ERRORS: Record<string, string> = {
         @if (edition.bagarre()) {
           <img src="/bagarre-club.webp" alt="Bagarre club" />
         } @else {
+          <img src="/guild-club/logo.webp" alt="Guild Club" />
           <span class="brand-name">{{ edition.brand() }}</span>
         }
       </a>

@@ -2695,6 +2695,17 @@ h1.page-banner,
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
   object-fit: cover;
 }
+.brand img[src*='guild-club'] {
+  width: auto;
+  height: 52px;
+  margin: -4px 0; // a bit taller than the bar's other icons, without making the bar grow
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+}
+@media (max-width: 640px) {
+  .brand:has(img[src*='guild-club']) .brand-name {
+    display: none; // the logo already reads « Guild Club »
+  }
+}
 .topbar:has(.nav-images) {
   padding-bottom: 0.6rem;
 }
