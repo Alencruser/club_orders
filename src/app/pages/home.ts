@@ -4,6 +4,7 @@ import { ApiService, errorText } from '../core/api.service';
 import { OrdersService } from '../core/orders.service';
 import { HomeData, HomeEvent, HomePerson } from '../core/models';
 import { AvatarComponent, MoneyComponent, duration, frDate, liveRefresh } from '../shared/guild-ui';
+import { SecretSantaCardComponent } from '../shared/secret-santa-card';
 import { classColor } from '../shared/ui';
 import { ToastService } from '../core/toast.service';
 
@@ -18,7 +19,7 @@ const RARITY: Record<string, string> = {
 // workshop, my next achievements, upcoming outings, latest versions, how to start, the members.
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, AvatarComponent, MoneyComponent],
+  imports: [RouterLink, AvatarComponent, MoneyComponent, SecretSantaCardComponent],
   template: `
     @if (error(); as e) {
       <p class="refused">{{ e }}</p>
@@ -43,7 +44,7 @@ const RARITY: Record<string, string> = {
         </div>
       </section>
 
-      <div class="home-top">
+      <div class="home-top" [class.with-santa]="d.secretSanta">
         <a routerLink="/banque" class="tooltip home-card">
           <h4>💰 Objectif de la banque</h4>
           @if (d.bank.money !== null) {
@@ -64,6 +65,16 @@ const RARITY: Record<string, string> = {
           }
         </a>
 
+        @if (d.secretSanta; as santa) {
+          <!-- 🎅 Secret Santa : à la place du défi, pour les participants -->
+          <section class="tooltip home-santa">
+            @defer {
+              <app-secret-santa-card [data]="santa" />
+            } @placeholder {
+              <img src="/secret-santa.webp" alt="Le Secret Santa du Bagarre Club" style="width: 100%; border-radius: 8px" />
+            }
+          </section>
+        } @else {
         <a routerLink="/defis" class="tooltip home-card">
           <h4>⚔️ Défi de guilde</h4>
           @if (d.challenges[0]; as c) {
@@ -86,6 +97,7 @@ const RARITY: Record<string, string> = {
             <p class="muted">Aucun défi en cours.</p>
           }
         </a>
+        }
 
         <a routerLink="/hauts-faits" class="tooltip home-card">
           <h4>🏛️ Cette semaine</h4>

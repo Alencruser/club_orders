@@ -2968,6 +2968,13 @@ $da-texture:
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.2rem;
   margin-bottom: 1.2rem;
+  // 🎅 Secret Santa in the middle: twice as wide (its poster is 2:1)
+  &.with-santa {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+.home-santa {
+  padding: 0.5rem;
 }
 .home-card {
   display: block;
@@ -3098,6 +3105,7 @@ $da-texture:
 }
 @media (max-width: 900px) {
   .home-top,
+  .home-top.with-santa,
   .home-grid {
     grid-template-columns: minmax(0, 1fr);
   }

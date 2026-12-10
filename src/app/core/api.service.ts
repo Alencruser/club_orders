@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
+  AdminSecretSanta,
   AchievementsSummary,
   AdminBank,
   AdminCompanions,
@@ -386,6 +387,19 @@ export class ApiService {
 
   home() {
     return this.get<HomeData>('/api/home');
+  }
+  // 🎅 Secret Santa
+  secretSantaScratch() {
+    return this.post<{ ok: boolean }>('/api/secret-santa/scratch', {});
+  }
+  adminSecretSanta() {
+    return this.get<AdminSecretSanta>('/api/admin/secret-santa');
+  }
+  adminSecretSantaDraw(names: string[]) {
+    return this.post<AdminSecretSanta>('/api/admin/secret-santa/draw', { names });
+  }
+  adminSecretSantaStop() {
+    return this.post<AdminSecretSanta>('/api/admin/secret-santa/stop', {});
   }
 
   achievements() {

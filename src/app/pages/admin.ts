@@ -24,9 +24,10 @@ import { AdminTiersComponent } from './admin-tiers';
 import { AdminFollowComponent } from './admin-follow';
 import { AdminSettingsComponent } from './admin-settings';
 import { AdminLogComponent } from './admin-log';
+import { AdminSantaComponent } from './admin-santa';
 
-type Tab = 'status' | 'channels' | 'anomalies' | 'versions' | 'bank' | 'directory' | 'pairing' | 'spy' | 'follow' | 'tiers' | 'score' | 'settings' | 'data' | 'tools';
-const TABS: Tab[] = ['status', 'channels', 'anomalies', 'versions', 'bank', 'directory', 'pairing', 'spy', 'follow', 'tiers', 'score', 'settings', 'data', 'tools'];
+type Tab = 'status' | 'channels' | 'anomalies' | 'versions' | 'bank' | 'directory' | 'pairing' | 'spy' | 'follow' | 'tiers' | 'score' | 'santa' | 'settings' | 'data' | 'tools';
+const TABS: Tab[] = ['status', 'channels', 'anomalies', 'versions', 'bank', 'directory', 'pairing', 'spy', 'follow', 'tiers', 'score', 'santa', 'settings', 'data', 'tools'];
 
 // The tabs in 5 menus, each with a plain-French help (❓): who reads it isn't always a developer
 interface TabInfo {
@@ -64,6 +65,7 @@ const GROUPS: TabGroup[] = [
     tabs: [
       { key: 'bank', label: '🏦 Banque', help: 'L’objectif de la barre de la banque (nom et montant) et la liste « Jamais donné » : depuis combien de jours, et qui ne doit pas y apparaître.' },
       { key: 'score', label: '🏅 Score', help: 'Le score d’entraide (les joueurs le voient sur la page 🎖️ Tableau d’honneur, sans les rôles) : dons d’objets pondérés par l’effort (niveau de l’objet ÷ niveau du donneur), or à la banque selon la tranche de niveau, fabrications. Clique un membre pour voir le détail du calcul, et règle la pondération en bas.' },
+      { key: 'santa', label: '🎅 Secret Santa', help: 'Colle les pseudos Discord des participants et tire au sort : chacun découvre à qui offrir un cadeau en grattant son ticket sur l’accueil du site (à la place du défi de guilde). Personne, ici non plus, ne voit qui offre à qui.' },
       { key: 'tiers', label: '🏆 Paliers', help: 'Ajoute un haut fait sur ce que le bot mesure déjà (ex. un dépôt de 10 po). Ceux qui l’ont déjà le débloquent tout de suite, dans une seule annonce.' },
     ],
   },
@@ -114,7 +116,7 @@ const AUTO_REFRESH_MS = 60 * 1000;
       max-width: 60rem;
     }
   `,
-  imports: [DatePipe, FormsModule, AdminDataComponent, AdminToolsComponent, AdminBankComponent, AdminDirectoryComponent, AdminSpyComponent, AdminFollowComponent, AdminTiersComponent, AdminSettingsComponent, AdminLogComponent, AdminScoreComponent, AdminPairingComponent],
+  imports: [DatePipe, FormsModule, AdminDataComponent, AdminToolsComponent, AdminBankComponent, AdminDirectoryComponent, AdminSpyComponent, AdminFollowComponent, AdminTiersComponent, AdminSettingsComponent, AdminLogComponent, AdminScoreComponent, AdminPairingComponent, AdminSantaComponent],
   template: `
     @if (state(); as s) {
       <div class="page-head">
@@ -479,6 +481,9 @@ const AUTO_REFRESH_MS = 60 * 1000;
       }
       @if (tab() === 'tiers') {
         <app-admin-tiers />
+      }
+      @if (tab() === 'santa') {
+        <app-admin-santa />
       }
       @if (tab() === 'directory') {
         <app-admin-directory />

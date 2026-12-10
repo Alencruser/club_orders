@@ -739,6 +739,23 @@ export interface HomeData {
       macIntel: string | null;
     } | null;
   } | null;
+  // 🎅 who I offer a gift to; absent or null when I don't take part
+  secretSanta?: HomeSecretSanta | null;
+}
+export interface HomeSecretSanta {
+  scratched: boolean;
+  to: {
+    userId: string;
+    name: string;
+    avatar: string | null;
+    characters: { name: string; realm: string; class: string; level: number | null }[];
+  };
+}
+// 🎅 Secret Santa tab of /admin: who takes part and who scratched, never who offers to whom
+export interface AdminSecretSanta {
+  active: boolean;
+  drawnAt?: number;
+  participants: { userId: string; name: string; scratchedAt: number | null }[];
 }
 
 // Admin page (bot: admin-web.js, /api/admin/*, SITE_ADMINS only). Dates in ms.
