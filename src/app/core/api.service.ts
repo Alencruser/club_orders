@@ -10,7 +10,6 @@ import {
   AdminChannel,
   AdminDirectory,
   AdminMemberHit,
-  AdminSpy,
   AdminTiers,
   AdminFollow,
   AdminScore,
@@ -263,20 +262,12 @@ export class ApiService {
     return this.post<AdminBank>('/api/admin/bank/nevergave', { days, excluded });
   }
 
-  // 🕵️ Espionnage tab
-  adminSpy() {
-    return this.get<AdminSpy>('/api/admin/spy');
-  }
-  adminSpyAction(bot: string, action: 'start' | 'stop' | 'report' | 'post', channelId: string | null, kind?: string) {
-    return this.post<{ result: unknown; spy: AdminSpy }>('/api/admin/spy/action', { bot, action, channelId, kind });
-  }
-
   // 📜 Journal des actions (État tab), most recent first
   async adminLog() {
     return (await this.get<{ entries: AdminLogEntry[] }>('/api/admin/log')).entries;
   }
 
-  // ⚙️ Réglages (and the shared block of 🕵️ Espionnage)
+  // ⚙️ Réglages
   adminSettings() {
     return this.get<AdminSettings>('/api/admin/settings');
   }

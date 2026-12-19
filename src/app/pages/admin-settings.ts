@@ -50,14 +50,6 @@ const BLOCKS: Record<Section, { title: string; intro: string; fields: Field[] }>
       { key: 'minCompanion', label: tk('Compagnon au moins'), hint: tk('ex. 0.7.5'), off: tk('aucun minimum'), version: true },
     ],
   },
-  spy: {
-    title: tk('⏱️ Messages automatiques des espions'),
-    intro: tk('Communs aux trois espions (bot principal, Espion bot, tourne-disque), pendant une session vocale.'),
-    fields: [
-      { key: 'statusMin', label: tk('Statut automatique toutes les'), hint: tk('dans le salon des rapports'), off: tk('pas de statut automatique') },
-      { key: 'reminderMin', label: tk('Rappel au hasard après'), hint: tk('sans message dans le chat du salon vocal'), off: tk('pas de rappel') },
-    ],
-  },
   activity: {
     title: tk('📅 Activités'),
     intro: tk('Les cartes d’activité et le rappel aux remplaçants.'),
@@ -68,7 +60,7 @@ const BLOCKS: Record<Section, { title: string; intro: string; fields: Field[] }>
   },
 };
 
-// A block of server settings (bot settings.js), used by the ⚙️ Réglages tab and on top of 🕵️ Espionnage.
+// A block of server settings (bot settings.js), used by the ⚙️ Réglages tab.
 // Values in minutes; 0 turns off what can be turned off.
 @Component({
   selector: 'app-admin-settings-block',
@@ -140,9 +132,6 @@ const BLOCKS: Record<Section, { title: string; intro: string; fields: Field[] }>
           <button type="button" class="btn gold" [disabled]="busy() || !changed()" (click)="save()">{{ 'Enregistrer' | t }}</button>
           <button type="button" class="btn ghost" [disabled]="busy()" (click)="reset(d)">{{ 'Valeurs par défaut' | t }}</button>
         </div>
-        @if (section() === 'spy') {
-          <p class="muted small">{{ 'L’Espion bot et le tourne-disque prennent le changement en moins d’une minute.' | t }}</p>
-        }
       } @else if (error(); as e) {
         <p class="refused">❌ {{ e }}</p>
       } @else {
@@ -481,8 +470,7 @@ export class AdminLangComponent {
   }
 }
 
-// ⚙️ Réglages tab of /admin (pages/admin.ts): the settings with no other home. The spies' block is also on top
-// of 🕵️ Espionnage.
+// ⚙️ Réglages tab of /admin (pages/admin.ts): the settings with no other home.
 @Component({
   selector: 'app-admin-settings',
   imports: [AdminSettingsBlockComponent, AdminThemeComponent, AdminLangComponent],
@@ -495,7 +483,6 @@ export class AdminLangComponent {
       <app-admin-settings-block section="battletags" />
       <app-admin-settings-block section="versions" />
       <app-admin-settings-block section="activity" />
-      <app-admin-settings-block section="spy" />
     </div>
   `,
 })

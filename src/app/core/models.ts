@@ -13,7 +13,7 @@ export interface Me {
   pairing?: boolean; // companion pairing open (bot on PostgreSQL): « Mon compagnon » page
   edition?: 'bagarre' | 'public'; // bot: edition.js (also GET /api/edition, core/edition.service.ts)
   brand?: string;
-  features?: { voice: boolean; secretSanta: boolean }; // Bagarre-only extras
+  features?: { secretSanta: boolean }; // Bagarre-only extras
   platform?: boolean; // Guild Club platform admin (PLATFORM_ADMINS): ☰ 🛰️ Plateforme
   guilds?: GuildChoice[]; // servers this account may open (Guild Club: several → ☰ « Changer de serveur »)
   theme?: string; // site colour theme chosen in /admin (core/themes.ts)
@@ -266,33 +266,8 @@ export interface BankMember {
   bestStreak: number;
   characters: string[];
 }
-// 🕵️ Espionnage tab of /admin. startedAt / now in ms, talk times (ms) in ms.
-export interface AdminSpyBot {
-  key: 'main' | 'espion' | 'music';
-  label: string;
-  command: string;
-  online: boolean;
-  error?: string;
-  bot?: { name: string; avatar: string | null };
-  resident?: { channelId: string; channelName: string | null } | null;
-  reportChannelId?: string | null;
-  defaultReportChannelId?: string | null;
-  session?: {
-    channelId: string;
-    channelName: string;
-    startedAt: number;
-    startedBy: string | null;
-    participants: { userId: string; name: string; ms: number; present: boolean }[];
-  } | null;
-  voiceChannels?: { id: string; name: string; humans: number; bot: boolean; joinable: boolean }[];
-}
-export interface AdminSpy {
-  bots: AdminSpyBot[];
-  now: number;
-}
 // Server settings changed on /admin (bot settings.js), in minutes; 0 turns off what can be turned off
 export interface AdminSettingsValues {
-  spy: { statusMin: number; reminderMin: number };
   activity: { remindBeforeMin: number; expireAfterMin: number };
   versions: { minAddon: string; minCompanion: string }; // '' = no minimum
   battletags: { minLevel: number; perCard: number; order: 'joined' | 'name' | 'level' }; // the Discord board

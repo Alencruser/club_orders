@@ -19,7 +19,6 @@ import { AdminScoreComponent } from './admin-score';
 import { AdminPairingComponent } from './admin-pairing';
 import { AdminBankComponent } from './admin-bank';
 import { AdminDirectoryComponent } from './admin-directory';
-import { AdminSpyComponent } from './admin-spy';
 import { AdminTiersComponent } from './admin-tiers';
 import { AdminFollowComponent } from './admin-follow';
 import { AdminSettingsComponent } from './admin-settings';
@@ -28,8 +27,8 @@ import { AdminSantaComponent } from './admin-santa';
 import { EditionService } from '../core/edition.service';
 import { TPipe, t, tk } from '../core/i18n';
 
-type Tab = 'status' | 'channels' | 'anomalies' | 'versions' | 'bank' | 'directory' | 'pairing' | 'spy' | 'follow' | 'tiers' | 'score' | 'santa' | 'settings' | 'data' | 'tools';
-const TABS: Tab[] = ['status', 'channels', 'anomalies', 'versions', 'bank', 'directory', 'pairing', 'spy', 'follow', 'tiers', 'score', 'santa', 'settings', 'data', 'tools'];
+type Tab = 'status' | 'channels' | 'anomalies' | 'versions' | 'bank' | 'directory' | 'pairing' | 'follow' | 'tiers' | 'score' | 'santa' | 'settings' | 'data' | 'tools';
+const TABS: Tab[] = ['status', 'channels', 'anomalies', 'versions', 'bank', 'directory', 'pairing', 'follow', 'tiers', 'score', 'santa', 'settings', 'data', 'tools'];
 
 // The tabs in 5 menus, each with a plain-French help (❓): who reads it isn't always a developer
 interface TabInfo {
@@ -76,8 +75,7 @@ const GROUPS: TabGroup[] = [
     label: tk('⚙️ Configuration'),
     tabs: [
       { key: 'channels', label: tk('🔗 Salons'), help: tk('Dans quel salon Discord le bot poste chaque chose : morts, level-ups, banque, classement… Choisis un salon et enregistre.') },
-      { key: 'settings', label: tk('⚙️ Réglages'), help: tk('Les réglages du bot : la carte des battletags, les versions minimales de l’addon et du compagnon, les activités, les messages automatiques des espions.') },
-      { key: 'spy', label: '🕵️ Espionnage', help: 'Les bots qui comptent le temps de parole dans les salons vocaux : lance-les, arrête-les, demande un rapport.' },
+      { key: 'settings', label: tk('⚙️ Réglages'), help: tk('Les réglages du bot : la carte des battletags, les versions minimales de l’addon et du compagnon, les activités.') },
       { key: 'tools', label: tk('🛠️ Outils'), help: tk('Les outils techniques : filtres du compagnon, tableau des métiers, mise à jour des recettes, tests des salons. À toucher si quelque chose ne marche plus.') },
     ],
   },
@@ -118,7 +116,7 @@ const AUTO_REFRESH_MS = 60 * 1000;
       max-width: 60rem;
     }
   `,
-  imports: [DatePipe, FormsModule, AdminDataComponent, AdminToolsComponent, AdminBankComponent, AdminDirectoryComponent, AdminSpyComponent, AdminFollowComponent, AdminTiersComponent, AdminSettingsComponent, AdminLogComponent, AdminScoreComponent, AdminPairingComponent, AdminSantaComponent, TPipe],
+  imports: [DatePipe, FormsModule, AdminDataComponent, AdminToolsComponent, AdminBankComponent, AdminDirectoryComponent, AdminFollowComponent, AdminTiersComponent, AdminSettingsComponent, AdminLogComponent, AdminScoreComponent, AdminPairingComponent, AdminSantaComponent, TPipe],
   template: `
     @if (state(); as s) {
       <div class="page-head">
@@ -468,9 +466,6 @@ const AUTO_REFRESH_MS = 60 * 1000;
       @if (tab() === 'data') {
         <app-admin-data (changed)="load(true)" />
       }
-      @if (tab() === 'spy' && edition.features().voice) {
-        <app-admin-spy />
-      }
       @if (tab() === 'follow') {
         <app-admin-follow />
       }
@@ -604,11 +599,11 @@ export class AdminPage {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly tab = signal<Tab>(this.tabFromHash());
-  // Bagarre-only tabs (🕵️ Espionnage, 🎅 Secret Santa) hidden on Guild Club (core/edition.service.ts)
+  // Bagarre-only tab (🎅 Secret Santa) hidden on Guild Club (core/edition.service.ts)
   protected edition = inject(EditionService);
   readonly groups = computed(() => {
     const f = this.edition.features();
-    const hidden = new Set<Tab>([...(f.voice ? [] : (['spy'] as Tab[])), ...(f.secretSanta ? [] : (['santa'] as Tab[]))]);
+    const hidden = new Set<Tab>(f.secretSanta ? [] : ['santa']);
     return GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter((tb) => !hidden.has(tb.key)) })).filter((g) => g.tabs.length);
   });
   readonly helpOpen = signal(false);

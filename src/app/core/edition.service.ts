@@ -8,14 +8,14 @@ export type Edition = 'bagarre' | 'public';
 export interface EditionInfo {
   edition: Edition;
   brand: string;
-  features: { voice: boolean; secretSanta: boolean }; // Bagarre-only extras
+  features: { secretSanta: boolean }; // Bagarre-only extras
   invite?: string | null; // Guild Club: « Add to Discord » link of the public home page (bot invite)
 }
 
 // Guessed from the address until the bot answers (no « Bagarre club » flash on guild-club.tusmo.dev)
 const GUESS: EditionInfo = location.hostname.startsWith('guild-club')
-  ? { edition: 'public', brand: 'Guild Club', features: { voice: false, secretSanta: false } }
-  : { edition: 'bagarre', brand: 'Bagarre club', features: { voice: true, secretSanta: true } };
+  ? { edition: 'public', brand: 'Guild Club', features: { secretSanta: false } }
+  : { edition: 'bagarre', brand: 'Bagarre club', features: { secretSanta: true } };
 
 // Which edition this site talks to (bot: edition.js, GET /api/edition, no login needed): the brand in the
 // top bar and the page titles, and the Bagarre-only admin tabs.

@@ -45,8 +45,8 @@ export const EN: Record<string, string> = {
   'Dans quel salon Discord le bot poste chaque chose : morts, level-ups, banque, classement… Choisis un salon et enregistre.':
     'Which Discord channel the bot posts each thing in: deaths, level-ups, bank, ranking… Pick a channel and save.',
   '⚙️ Réglages': '⚙️ Settings',
-  'Les réglages du bot : la carte des battletags, les versions minimales de l’addon et du compagnon, les activités, les messages automatiques des espions.':
-    'The bot’s settings: the battletag board, the minimum addon and companion versions, activities, the spies’ automatic messages.',
+  'Les réglages du bot : la carte des battletags, les versions minimales de l’addon et du compagnon, les activités.':
+    'The bot’s settings: the battletag board, the minimum addon and companion versions, activities.',
   '🛠️ Outils': '🛠️ Tools',
   'Les outils techniques : filtres du compagnon, tableau des métiers, mise à jour des recettes, tests des salons. À toucher si quelque chose ne marche plus.':
     'The technical tools: companion filters, professions board, recipe update, channel tests. Use them if something stops working.',
@@ -194,14 +194,6 @@ export const EN: Record<string, string> = {
   'aucun minimum': 'no minimum',
   'Compagnon au moins': 'Companion at least',
   'ex. 0.7.5': 'e.g. 0.7.5',
-  '⏱️ Messages automatiques des espions': '⏱️ Spies’ automatic messages',
-  'Communs aux trois espions (bot principal, Espion bot, tourne-disque), pendant une session vocale.':
-    'Shared by the three spies (main bot, Spy bot, record player), during a voice session.',
-  'Statut automatique toutes les': 'Automatic status every',
-  'dans le salon des rapports': 'in the reports channel',
-  'pas de statut automatique': 'no automatic status',
-  'Rappel au hasard après': 'Random reminder after',
-  'sans message dans le chat du salon vocal': 'with no message in the voice channel’s chat',
   'pas de rappel': 'no reminder',
   '📅 Activités': '📅 Activities',
   'Les cartes d’activité et le rappel aux remplaçants.': 'Activity cards and the reminder to substitutes.',
@@ -213,8 +205,6 @@ export const EN: Record<string, string> = {
   'par défaut : {value}': 'default: {value}',
   'par défaut {value}': 'default {value}',
   'Valeurs par défaut': 'Default values',
-  'L’Espion bot et le tourne-disque prennent le changement en moins d’une minute.':
-    'The Spy bot and the record player pick up the change in less than a minute.',
   '{min} à {max}': '{min} to {max}',
   '{min} à {max}, 0 pour tous': '{min} to {max}, 0 for all',
   '✅ Réglages enregistrés.': '✅ Settings saved.',
